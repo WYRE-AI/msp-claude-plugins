@@ -2963,7 +2963,7 @@ export const plugins: Plugin[] = [
     id: 'cloudops-pack',
     name: 'Cloudops Pack',
     vendor: 'Cloudops-pack',
-    description: 'Cloud & Network Infrastructure — cross-vendor network and cloud infrastructure operations: device/network health, network performance optimization that keeps sites secure, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.',
+    description: 'Cloud & Network Infrastructure: cross-vendor network and cloud infrastructure operations: device/network health, network performance optimization that keeps sites secure, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.',
     category: 'workflow-pack',
     maturity: 'beta',
     features: [
