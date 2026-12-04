@@ -12,8 +12,10 @@ detection — on top of whatever infrastructure data your connected tools
 return.
 
 This pack is about the **infrastructure substrate itself**: is the network
-healthy, is capacity adequate, is cloud spend under control. It does not
-manage tickets, and it does not reason about application code or deploys —
+healthy, is capacity adequate, is cloud spend under control. Its
+assessments are read-only and it does not manage tickets; the one exception
+is that `network-optimize` can create a PSA ticket a tech has approved, after
+a duplicate search. It does not reason about application code or deploys —
 see the Boundary section below for how it relates to the other packs in this
 marketplace.
 
@@ -71,8 +73,10 @@ same holds in reverse for cloud-only environments.
 **Commands**
 - `/cloudops-pack:network-sweep` — full network health sweep (no arguments)
 - `/cloudops-pack:network-optimize [client_or_site]`: network performance
-  review for one client or site, or every client (default: all); draft
-  tickets and config suggestions only, nothing is changed
+  review for one client or site, or every client (default: all). The
+  assessment is read-only and changes no device; it returns draft tickets and
+  config suggestions, and creates a PSA ticket only after a duplicate search
+  and the tech's approval of that specific ticket
 - `/cloudops-pack:capacity-check [resource_type]` — capacity forecast, scoped
   to a resource type (`compute`, `storage`, `database`) or everything
   (default: all)
@@ -87,7 +91,8 @@ Here's the explicit split:
 **vs. `ops-pack` (MSP Operations)** — `ops-pack` is service-desk/ticket
 focused: board health, dispatch prioritization, SLA monitoring, and shift
 handoffs against whatever PSA you have connected. It answers "is the queue
-under control." `cloudops-pack` doesn't touch tickets or PSAs at all — it
+under control." `cloudops-pack` doesn't manage tickets or queues (its only
+PSA write is a single tech-approved ticket from `network-optimize`); it
 answers "is the infrastructure itself healthy," independent of whether
 anyone has filed a ticket about it. A down switch that nobody has reported
 yet is exactly the kind of finding `cloudops-pack` surfaces that `ops-pack`
@@ -97,7 +102,10 @@ has no visibility into.
 clients run this named exploited device." `network-optimization` reports
 firmware age, internet-reachable management, flat networks and open guest
 Wi-Fi as security findings while it looks at performance, and hands any named
-exploited product to `exposure-sweep` instead of matching CVEs itself.
+exploited product to `exposure-sweep` instead of matching CVEs itself. That
+handoff depends on `exposure-sweep`, which ships in `secops-pack` once its
+change merges; until then the handoff is pending and the report names the
+product for a tech to check by hand.
 
 **vs. `devops-pack` (if connected in your marketplace)** — `devops-pack` is
 application-layer: incident response, deploy health, and SLO/reliability

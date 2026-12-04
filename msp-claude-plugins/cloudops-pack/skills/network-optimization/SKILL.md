@@ -56,7 +56,11 @@ own right, not as tuning ideas.
    [references/security-guardrails.md](references/security-guardrails.md).
 2. **Read-only.** Use list, get, and statistics tools only. Do not log into
    devices, push config, reboot, run speed tests or probes, or schedule
-   firmware. If the connected tool exposes a write action, do not call it.
+   firmware. Meraki `execute_api` is allowed only for capabilities that
+   `semantic_search` identifies as list, get, or statistics operations. If a
+   connected tool exposes a write action, do not call it. The only exception
+   is creating a PSA ticket under rule 5, after tech approval and a duplicate
+   search.
 3. **Missing data is "not assessed."** No reading, no history, a tool that
    does not return the field, or a collector that is offline means the
    check is not assessed for that site. Never infer healthy from silence.
@@ -101,7 +105,8 @@ so.
 
 Work through the domains below. Thresholds, data sources, and examples are in
 [references/performance-checks.md](references/performance-checks.md). Use
-history windows of 7 to 30 days; one reading is not a trend.
+history windows of 7 to 30 days, and up to 90 days for capacity trends (the
+two-period comparison needs at least 60); one reading is not a trend.
 
 | Domain | Question |
 |---|---|
@@ -114,9 +119,25 @@ history windows of 7 to 30 days; one reading is not a trend.
 | VPN and SD-WAN | Are tunnels stable and traffic taking the right path? |
 | Capacity | When will the busiest link, AP, or uplink run out? |
 
-Mark each site-and-domain cell as **Finding**, **No issue found**, or **Not
-assessed (reason)**. "No issue found" requires an actual reading in the
-window.
+Mark each site-and-domain cell as **Finding**, **No issue found**,
+**Partially assessed (missing checks)**, or **Not assessed (reason)**. Track
+each check in the domain separately. "No issue found" requires an actual
+reading in the window for every check in that domain; a Wi-Fi signal reading
+with no channel, roaming, or client-density data is Partially assessed and
+lists those three. Record each cell like this (fake values):
+
+```json
+{
+  "site": "Contoso - Main Office",
+  "domain": "wifi",
+  "status": "partially_assessed",
+  "checks": [
+    {"check": "client_density", "status": "finding", "evidence": "AP-2F-EAST: 41 active clients, busy hour, 6 of 7 days", "source": "meraki execute_api"},
+    {"check": "channel_plan_2_4ghz", "status": "no_issue_found", "evidence": "4 APs on channels 1, 6, 11; utilization below 30%", "source": "meraki execute_api"},
+    {"check": "roaming", "status": "not_assessed", "reason": "connected tool returned no per-client signal history"}
+  ]
+}
+```
 
 ### 3. Check the security side of every finding
 
@@ -181,7 +202,8 @@ the top findings across all sites.
 - **A call fails mid-run:** report what was gathered, name the failed source,
   and mark its cells Not assessed. One failed source does not hide the rest.
 - **History is too short for a trend:** report the current reading, label the
-  capacity cell Not assessed, and say how many days of history exist.
+  capacity cell Not assessed (fewer than 60 days means no two-period
+  comparison), and say how many days of history exist.
 - **Domotz collector offline:** everything behind it is Not assessed, not
   down and not healthy.
 - **Rate limits on statistics calls:** shorten the window or narrow to the

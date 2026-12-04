@@ -8,7 +8,7 @@ Every check needs a reading inside the window; no reading means Not assessed.
 
 | Check | Default finding | Where to read it |
 |---|---|---|
-| Sustained peak use | Busy-hour use above 70% of the link for several days is a watch item; above 85% is a finding | Interface or uplink statistics (for example `auvik_statistics_interface`), Meraki uplink statuses and usage, firewall WAN interface counters |
+| Sustained peak use | Busy-hour use above 70% of the link for several days is a watch item; above 85% is a finding | Interface or uplink statistics (for example `auvik_statistics_interface`, admin tier in Conduit: without the grant, request it or mark the check Not assessed), Meraki uplink statuses and usage, firewall WAN interface counters |
 | Contracted vs. actual | Provisioned speed well below the documented circuit speed, or negotiated at 100 Mbps on a gigabit circuit | PSA or documentation for the circuit, interface speed fields |
 | Asymmetric saturation | Upload saturated while download is fine (backups, cloud sync, video calls) | Directional counters, not just a combined figure |
 | Failover exists | Only one active uplink at a site that depends on voice, cloud apps, or VPN | Uplink inventory per appliance or firewall |
@@ -44,7 +44,7 @@ their own priority markings. They should not.
 
 | Check | Default finding |
 |---|---|
-| Channel plan on 2.4 GHz | Channels other than 1, 6, 11, or neighbouring APs on the same channel |
+| Channel plan on 2.4 GHz | Channels other than 1, 6, 11. Same-channel reuse between neighbouring APs is normal at dense sites; flag it only with evidence of contention (overlapping coverage plus measured high utilization or interference on that channel) |
 | Channel width | 40 MHz or wider on 2.4 GHz; 80 MHz or wider where many APs are close together |
 | Channel utilization | Above 50% sustained, with interference or neighbour networks as the main share |
 | Client density | More than about 30 active clients on one AP, or more than about 15 on a voice-heavy AP |
@@ -120,10 +120,10 @@ apps. Not allowed: weaker ciphers, shorter keys, or turning off encryption.
 
 ## 8. Capacity trends
 
-Use at least 30 days, preferably 90, of busy-hour utilization per link, AP,
+Use at least 60 days, preferably 90, of busy-hour utilization per link, AP,
 and switch uplink. Compare the last 30 days to the 30 before. Project the
 date a link reaches 80% busy-hour use at the observed growth rate and report
-it as a range, not a date. Fewer than 30 days of history means Not assessed
+it as a range, not a date. Fewer than 60 days of history means Not assessed
 for trend, with the current reading still reported.
 
 Capacity is also firewall CPU, session table, and VPN tunnel counts when the

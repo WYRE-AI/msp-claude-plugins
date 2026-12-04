@@ -32,7 +32,7 @@ compensating control. The report does not endorse these.
 
 | Domain | Status | Note |
 |---|---|---|
-| Internet links and failover | Finding / No issue found / Not assessed | [reason or source] |
+| Internet links and failover | Finding / No issue found / Partially assessed / Not assessed | [reason, missing checks, or source] |
 | Latency, jitter, loss, prioritization | | |
 | Wi-Fi | | |
 | Wired errors, duplex, loops, spanning tree | | |
@@ -41,7 +41,9 @@ compensating control. The report does not endorse these.
 | VPN and SD-WAN | | |
 | Capacity trend | | |
 
-"No issue found" appears only where a reading in the window supports it.
+"No issue found" appears only where a reading in the window supports every
+check in that domain. Otherwise use Partially assessed and list the missing
+checks.
 
 ## Portfolio run
 

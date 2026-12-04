@@ -32,8 +32,9 @@ and RMM tools are connected through the gateway. Changes nothing.
 3. **Run the `network-optimization` skill per site.** Cover internet links and
    failover; latency, jitter, loss, and prioritization; Wi-Fi; wired errors,
    duplex, loops, and spanning tree; firmware; DNS; VPN and SD-WAN; and
-   capacity trends. Use 7 to 30 days of history. Mark any check with no
-   reading as Not assessed.
+   capacity trends. Use 7 to 30 days of history, and up to 90 days for
+   capacity trends (at least 60 for the two-period comparison). Mark any
+   check with no reading as Not assessed.
 
 4. **Check the security side.** For every finding confirm the fix keeps or
    improves security. Move anything that would weaken a control to
