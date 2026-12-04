@@ -31,8 +31,8 @@
   },
   "totals": {
     "packs": 106,
-    "skills": 486,
-    "commands": 314,
+    "skills": 487,
+    "commands": 315,
     "agents": 173
   },
   "packs": [
@@ -5127,8 +5127,8 @@
     {
       "name": "cloudops-pack",
       "displayName": "Cloud & Network Infrastructure",
-      "version": "0.1.3",
-      "description": "Cloud & Network Infrastructure — cross-vendor network and cloud infrastructure operations: device/network health, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.",
+      "version": "0.2.0",
+      "description": "Cloud & Network Infrastructure: cross-vendor network and cloud infrastructure operations: device/network health, network performance optimization that keeps sites secure, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.",
       "category": "workflow-pack",
       "tags": [
         "workflow-pack",
@@ -5159,6 +5159,10 @@
         {
           "id": "network-health-sweep",
           "path": "msp-claude-plugins/cloudops-pack/skills/network-health-sweep/SKILL.md"
+        },
+        {
+          "id": "network-optimization",
+          "path": "msp-claude-plugins/cloudops-pack/skills/network-optimization/SKILL.md"
         }
       ],
       "commands": [
@@ -5169,6 +5173,10 @@
         {
           "id": "cost-report",
           "path": "msp-claude-plugins/cloudops-pack/commands/cost-report.md"
+        },
+        {
+          "id": "network-optimize",
+          "path": "msp-claude-plugins/cloudops-pack/commands/network-optimize.md"
         },
         {
           "id": "network-sweep",

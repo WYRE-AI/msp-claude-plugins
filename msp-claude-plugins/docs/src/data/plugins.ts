@@ -2963,18 +2963,20 @@ export const plugins: Plugin[] = [
     id: 'cloudops-pack',
     name: 'Cloudops Pack',
     vendor: 'Cloudops-pack',
-    description: 'Cloud & Network Infrastructure — cross-vendor network and cloud infrastructure operations: device/network health, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.',
+    description: 'Cloud & Network Infrastructure: cross-vendor network and cloud infrastructure operations: device/network health, network performance optimization that keeps sites secure, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.',
     category: 'workflow-pack',
     maturity: 'beta',
     features: [
       'Cloud Capacity Planning',
       'Cloud Cost Management',
-      'Network Health Sweep'
+      'Network Health Sweep',
+      'Network Optimization'
     ],
     skills: [
       { name: 'cloud-capacity-planning', description: 'Right-sizing and capacity forecasting for cloud resources on whatever platforms (Azure, DigitalOcean) are connected: the per-platform over-provisioned and under-provisioned signals, growth-trend-based forecasting toward a projected exhaustion window, and the discipline that separates a genuine capacity risk from normal variance — require a trend not a spike, distinguish burst-tolerant from sustained-critical resources, and always state the observation window behind a forecast.' },
       { name: 'cloud-cost-management', description: 'Cloud spend anomaly detection and reclaimable-spend hunting on whatever platforms (Azure, DigitalOcean) are connected: the signals that make a spend increase an anomaly rather than expected cost, the per-platform orphaned/idle resource catalog (unattached storage, idle load balancers, stopped-but-not-deallocated compute, idle managed databases, orphaned network resources), and how to build a monthly cost trend view — or a clearly labeled inventory-and-list-pricing estimate when a platform exposes no billing data.' },
-      { name: 'network-health-sweep', description: 'A normalized device and network health sweep across whatever network-monitoring tools (Auvik, Meraki, Domotz) are connected: each vendor family\'s data model and native status fields mapped into one Down/Degraded/Unknown/Healthy taxonomy, default interface error and utilization thresholds, topology-change detection, and why an offline Domotz collector renders its devices "unknown" rather than "down".' }
+      { name: 'network-health-sweep', description: 'A normalized device and network health sweep across whatever network-monitoring tools (Auvik, Meraki, Domotz) are connected: each vendor family\'s data model and native status fields mapped into one Down/Degraded/Unknown/Healthy taxonomy, default interface error and utilization thresholds, topology-change detection, and why an offline Domotz collector renders its devices "unknown" rather than "down".' },
+      { name: 'network-optimization', description: 'A read-only, per-site network performance review that ranks what to fix by impact and keeps every recommendation at least as secure as the site is today: internet link use and failover, latency, jitter, loss and voice/video prioritization, Wi-Fi channels and roaming, duplex and spanning-tree problems, firmware age, DNS speed, VPN and SD-WAN paths, and capacity trends, read from whatever network and firewall tools are connected.' }
     ],
     agents: [
       { name: 'capacity-forecaster', description: 'Use this agent when an MSP needs to know whether current cloud resource capacity will hold up under growth, or which resources are already over- or under-provisioned.' },
@@ -2984,6 +2986,7 @@ export const plugins: Plugin[] = [
     commands: [
       { name: '/capacity-check', description: 'Capacity forecast for cloud resources, scoped to a resource type or covering everything connected' },
       { name: '/cost-report', description: 'Cloud cost anomaly and reclaimable-spend report for a given window' },
+      { name: '/network-optimize', description: 'Read-only network performance review for one client or site, or every client, ranked by impact, with draft tickets and config suggestions that keep or improve security' },
       { name: '/network-sweep', description: 'Full network health sweep across all connected network-monitoring tools — devices down, degraded links, and topology changes' }
     ],
     apiInfo: {
