@@ -1033,7 +1033,7 @@
     },
     {
       "name": "cloudops-pack",
-      "description": "Cloud & Network Infrastructure — cross-vendor network and cloud infrastructure operations: device/network health, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.",
+      "description": "Cloud & Network Infrastructure — cross-vendor network and cloud infrastructure operations: device/network health, network performance optimization that keeps sites secure, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.",
       "source": {
         "source": "local",
         "path": "./msp-claude-plugins/cloudops-pack"
