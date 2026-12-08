@@ -13,7 +13,7 @@ For each finding, in order of impact:
 
 1. **[Tier] [Short title]** (Also a security finding, when true)
    - **Where:** [device / interface / SSID / link]
-   - **Evidence:** [reading, window, source, date]
+   - **Evidence:** [reading, window, source, date; check id]
    - **Impact:** [reach and what users notice] | **Confidence:** [multi-day / single reading / inferred]
    - **Recommended change:** [plain words]
    - **Setting and location:** [exact setting, console path]
@@ -32,23 +32,19 @@ compensating control. The report does not endorse these.
 
 | Domain | Status | Note |
 |---|---|---|
-| Internet links and failover | Finding / No issue found / Partially assessed / Not assessed | [reason, missing checks, or source] |
-| Latency, jitter, loss, prioritization | | |
-| Wi-Fi | | |
-| Wired errors, duplex, loops, spanning tree | | |
-| Firmware | | |
-| DNS | | |
-| VPN and SD-WAN | | |
-| Capacity (trend, busy-hour use, firewall load) | | |
+| Internet links and failover (`internet_links`) | Finding / No issue found / Partially assessed / Not assessed | [Not assessed checks with reasons, not-applicable checks, sources] |
+| Latency, jitter, loss, prioritization (`quality`) | | |
+| Wi-Fi (`wifi`) | | |
+| Wired (`wired`) | | |
+| Firmware (`firmware`) | | |
+| DNS (`dns`) | | |
+| VPN and SD-WAN (`vpn_sdwan`) | | |
+| Capacity (`capacity`) | | |
 
-Each cell takes the first status that applies, the same order as SKILL.md
-step 2: Finding if any check is a finding (list missing checks in the Note);
-Not assessed if no check has a reading; Partially assessed if some checks
-have readings, none is a finding, and others are missing (list them); No
-issue found only if every check has a reading and none is a finding. A
-missing reading affects only its own check: in capacity, fewer than 60 days
-of history makes only the trend check Not assessed, and in DNS missing
-timing makes only the response time check Not assessed.
+Check and domain status follow SKILL.md step 2 exactly; this template does
+not restate the rules. A check counts as assessed only with the minimum
+evidence in performance-checks.md. The Note lists every Not assessed check
+with its reason, whatever the cell status.
 
 ### Handoffs
 
@@ -61,7 +57,7 @@ safe or exploited.
 ## Portfolio run
 
 Open with a table, one row per site: site, top finding, tier, security
-finding yes or no, not-assessed count. Then the top ten findings across all
+finding yes or no, partially assessed count, not assessed count. Then the top ten findings across all
 sites, then the per-site reports. Group repeated findings (the same firmware
 gap on twelve sites) into one entry with a site list and one shared
 recommendation.

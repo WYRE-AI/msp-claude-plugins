@@ -32,14 +32,13 @@ and RMM tools are connected through the gateway. Changes nothing.
 3. **Run the `network-optimization` skill per site.** Cover internet links and
    failover; latency, jitter, loss, and prioritization; Wi-Fi; wired errors,
    duplex, loops, and spanning tree; firmware; DNS; VPN and SD-WAN; and
-   capacity trends. Use 7 to 30 days of history, and up to 90 days for
-   capacity trends (at least 60 for the two-period comparison). Mark any
-   check with no reading as Not assessed; a missing reading affects only its
-   own check. Each domain then takes the first status that applies: Finding
-   if any check is a finding (list missing checks), Not assessed if no check
-   has a reading, Partially assessed if some checks have readings and none
-   is a finding (list missing checks), and No issue found only if every check
-   has a reading and none is a finding.
+   capacity trends. Use 7 to 30 days of history, and 60 to 90 days for the
+   capacity trend. Set each check's status from its minimum evidence, then
+   each domain's status, exactly as the skill's step 2 defines: a check
+   below its minimum evidence is Not assessed unless what is there already
+   shows a problem, and a domain is Finding if any check is a Finding, Not
+   assessed if every check is, Partially assessed if some checks are clean
+   and some Not assessed, and No issue found only if every check is clean.
 
 4. **Check the security side.** For every finding confirm the fix keeps or
    improves security. Move anything that would weaken a control to
