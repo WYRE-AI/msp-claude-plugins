@@ -981,7 +981,7 @@
     },
     {
       "name": "compliance-pack",
-      "description": "Compliance — evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires.",
+      "description": "Compliance: evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires, plus AI governance readiness reviews.",
       "source": {
         "source": "local",
         "path": "./msp-claude-plugins/compliance-pack"

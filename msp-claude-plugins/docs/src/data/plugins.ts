@@ -2827,15 +2827,17 @@ export const plugins: Plugin[] = [
     id: 'compliance-pack',
     name: 'Compliance Pack',
     vendor: 'Compliance-pack',
-    description: 'Compliance — evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires.',
+    description: 'Compliance: evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires, plus AI governance readiness reviews.',
     category: 'workflow-pack',
     maturity: 'beta',
     features: [
+      'Ai Governance Readiness',
       'Evidence Mapping',
       'Insurance Questionnaires',
       'Standards Drift'
     ],
     skills: [
+      { name: 'ai-governance-readiness', description: 'A read-only, per-client review of how well a client governs its use of AI, built from live evidence in whatever tools are connected: who owns AI decisions, which tools are approved, who can reach what, which data AI can see, whether use is monitored, how rollouts and support are handled, and whether people are prepared.' },
       { name: 'evidence-mapping', description: 'Tracing a compliance control (CIS, SOC 2, HIPAA, or a cyber-insurance questionnaire line item) to concrete, retrievable tool evidence: which vendor family can observe what — CIPP for live M365/Entra configuration, Liongard for point-in-time infrastructure state, IT Glue/Hudu for documentation — a representative control-to-tool-call map, and the evidentiary weights that separate Configured from Documented, Contradicted, and Unable to Verify.' },
       { name: 'insurance-questionnaires', description: 'Drafting tool-verified answers to cyber-insurance renewal, new-business, and underwriter security questionnaires: the standard recurring question set (MFA everywhere including privileged accounts, EDR coverage ratio, tested and immutable backups, documented and tested IR plan, security awareness training), which connected tools actually answer each one, and the evidence-backed / documented-only / unable-to-verify labeling discipline that keeps an answer defensible during a claim investigation.' },
       { name: 'standards-drift', description: 'Detecting configuration drift against an established baseline: CIPP standards checks and Best Practice Analyser results, Liongard change detections and inspection timelines, the three conditions that make a diff real drift rather than noise, the signals that separate intentional or authorized change from unauthorized weakening (ticket correlation, reversion pattern, direction of change), and the priority order for ranking several drift findings at once.' }
@@ -2846,6 +2848,7 @@ export const plugins: Plugin[] = [
       { name: 'questionnaire-autofiller', description: 'Use this agent when a client needs its cyber-insurance renewal or new-business questionnaire drafted using live tool evidence rather than best-guess answers.' }
     ],
     commands: [
+      { name: '/ai-readiness', description: 'Read-only AI governance readiness review for a client, from live evidence in whatever tools are connected, with draft fixes for a tech to approve' },
       { name: '/drift-report', description: 'Report control and configuration drift since the last known-good baseline for a client or the whole portfolio' },
       { name: '/evidence-pack', description: 'Build a source-cited compliance evidence package for a client against a named framework' },
       { name: '/questionnaire', description: 'Draft evidence-backed answers to the standard cyber-insurance questionnaire for a client' }
