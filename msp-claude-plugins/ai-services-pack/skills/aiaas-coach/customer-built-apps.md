@@ -94,7 +94,7 @@ Coach the MSP to explain each item in plain language to the customer. These are 
 9. Change control: version control, a review step before changes go live, and a rule for when the AI tool may modify production.
 10. Ownership and documentation: a named owner, a one-page runbook (what it does, where it runs, who to call, how to restore), and an offboarding plan if the builder leaves.
 11. Exit and end-of-life: when and how will the app be retired, and what happens to its data?
-12. A light security review: check for obvious issues such as exposed endpoints, missing authentication, weak input handling, and secrets in code. For anything that handles sensitive data or faces the public, recommend an independent security review or penetration test. State plainly that a light review is not a guarantee.
+12. A light security review: check for obvious issues such as exposed endpoints, missing authentication, weak input handling, and secrets in code. For anything that handles sensitive data or faces the public, recommend an independent security review or penetration test. State plainly that a light review is not a guarantee. If the app uses AI, treat anything it reads (email, files, web pages, tickets, chat) as untrusted input, and do not let the same app both read untrusted input and send externally or change systems without a person approving the action.
 
 ## Packaging this as a paid, defined service (the MSP chooses)
 

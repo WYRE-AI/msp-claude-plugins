@@ -43,6 +43,7 @@ Four layers. Ask the MSP to say what they would check at each before showing the
 - Anything that changes a system, spends money, sends something externally, or touches people's employment or health needs a person's approval.
 - Rate limits, spend limits, and timeouts stop runaway behavior (see spend-limits.md).
 - A kill switch: a documented way to disable an agent or connection quickly, and who can do it.
+- Prompt injection: treat anything an agent reads (email, files, web pages, tickets, chat) as untrusted input, because it can carry hidden instructions. Never give one agent both untrusted input and the right to send externally or change systems unless a person approves each of those actions.
 
 ### Layer 4: Logging and evidence
 - Record what was asked, which model or agent acted, what it accessed, what it changed, and who approved it, at the level of detail the customer has agreed to and the law allows.
@@ -72,23 +73,23 @@ MSPs already hold ticket, asset, contract, and monitoring data in the PSA and RM
 - What reports can be given to a customer, and can they be branded?
 - How is it priced, and what is the minimum commitment?
 - What certifications or audits does the vendor hold, and can you see the reports?
+- How does it defend against prompt injection, where content an AI reads (an email, file, web page, or ticket) carries hidden instructions?
 - What does it not cover?
 
 ## Tools to consider
 Listed in alphabetical order. This is not a ranking and not a recommendation. Descriptions are summarized from each vendor's own public website and were checked in December 2026. Features, plans, and prices change, so verify with the vendor before quoting anything to a customer. Several of these are narrow in scope (for example, browser only or Microsoft 365 only), so match the scope to the customer's environment and the policy decisions above.
 
-- Bitdefender GravityZone AI Visibility and Control: builds an inventory of AI apps, local models, agents, and MCP components on managed endpoints, with risk scores, using the GravityZone console, multi-tenant platform, and its existing controls.
-- Frostbridge: an AI governance platform that sits between people and AI tools to screen sensitive data, restrict agent and MCP actions, route requests to models, and record decisions, with tenant controls for MSPs.
-- Kipio (the vendor styles it KIPIO): a multi-tenant AI operations and security platform that discovers AI apps and agents across client environments, enforces usage policies, and keeps audit logs, deployed through RMM or MDM tools.
-- Lemhi: an AI assessment and governance program for MSPs that scans Microsoft 365 tenants, surveys staff, produces shadow AI findings and policy templates, and supports monthly reviews, without blocking or monitoring prompts.
-- Longwave: an MSP-focused AI governance platform that discovers AI use across browsers and desktops, enforces approved or blocked policies, redacts sensitive data, and produces branded reports, deployed through RMM or MDM tools.
-- Portal26 Managed Intelligence Platform: a multi-tenant control plane for MSPs that discovers AI usage across clients, assesses risk and compliance, and supports billable services alongside its partner training program.
-- Shadow Defend: a multi-tenant platform that applies per-client AI policies and risk rules to browser-based AI use on managed devices through a browser extension, with per-tenant alerts and metered billing.
-- ThreatDown AI Detection and Response: inventories AI tools on endpoints that already run ThreatDown, shows activity by user and device, lets administrators mark tools as authorized or unauthorized, and produces audit reports.
-- ThreatMate Shadow AI Detection: finds AI websites, desktop apps, browser extensions, and Microsoft 365 connected AI apps across clients, using its agent and discovery extension, without recording prompts or page content.
+- Bitdefender GravityZone AI Visibility and Control: builds an inventory of AI apps, local models, agents, and MCP components on managed endpoints, with risk scores, using the GravityZone console, multi-tenant platform, and its existing controls. Source: https://www.bitdefender.com/en-us/business/products/gravityzone-ai-visibility-and-control
+- Frostbridge: an AI governance platform that sits between people and AI tools to screen sensitive data, restrict agent and MCP actions, route requests to models, and record decisions, with tenant controls for MSPs. Source: https://www.frostbridge.ai/
+- Kipio (the vendor styles it KIPIO): a multi-tenant AI operations and security platform that discovers AI apps and agents across client environments, enforces usage policies, and keeps audit logs, deployed through RMM or MDM tools. Source: https://www.kipio.com/platform
+- Lemhi: an AI assessment and governance program for MSPs that scans Microsoft 365 tenants, surveys staff, produces shadow AI findings and policy templates, and supports monthly reviews, without blocking or monitoring prompts. Source: https://www.lemhi.com/platform/
+- Longwave: an MSP-focused AI governance platform that discovers AI use across browsers and desktops, enforces approved or blocked policies, redacts sensitive data, and produces branded reports, deployed through RMM or MDM tools. Source: https://www.longwavehq.com/
+- Portal26 Managed Intelligence Platform: a multi-tenant control plane for MSPs that discovers AI usage across clients, assesses risk and compliance, and supports billable services alongside its partner training program. Source: https://portal26.ai/managed-intelligence-platform/
+- Shadow Defend: a multi-tenant platform that applies per-client AI policies and risk rules to browser-based AI use on managed devices through a browser extension, with per-tenant alerts and metered billing. Source: https://shadowdefend.com/solutions/msp/
+- ThreatDown AI Detection and Response: inventories AI tools on endpoints that already run ThreatDown, shows activity by user and device, lets administrators mark tools as authorized or unauthorized, and produces audit reports. Source: https://www.threatdown.com/products/ai-detection-and-response/
+- ThreatMate Shadow AI Detection: finds AI websites, desktop apps, browser extensions, and Microsoft 365 connected AI apps across clients, using its agent and discovery extension, without recording prompts or page content. Source: https://www.threatmate.com/platform/shadow-ai
 
 Notes for the coach
-- Frostbridge and Longwave fill the same role, a governance layer between people and AI tools. They are interchangeable for this purpose: use either one. Never suggest running both together for the same customers. If the MSP already uses one, do not suggest adding the other.
 - Lemhi is an assessment and governance program and says it does not block tools or monitor prompts, so customers who need enforcement pair it with other controls. Say this plainly if the MSP asks.
 - Check what the customer's existing platform already offers (identity provider, endpoint security, Microsoft 365 or Google Workspace admin settings, DNS filtering) before adding anything.
 - Ask the MSP to score two or three options against their own criteria from the vendor questions above, and let the MSP decide.
