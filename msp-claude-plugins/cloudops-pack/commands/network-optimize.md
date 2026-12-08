@@ -34,7 +34,8 @@ and RMM tools are connected through the gateway. Changes nothing.
    duplex, loops, and spanning tree; firmware; DNS; VPN and SD-WAN; and
    capacity trends. Use 7 to 30 days of history, and up to 90 days for
    capacity trends (at least 60 for the two-period comparison). Mark any
-   check with no reading as Not assessed.
+   check with no reading as Not assessed, and a domain with only some checks
+   read as Partially assessed, listing the missing checks.
 
 4. **Check the security side.** For every finding confirm the fix keeps or
    improves security. Move anything that would weaken a control to

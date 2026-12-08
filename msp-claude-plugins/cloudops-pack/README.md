@@ -15,7 +15,7 @@ This pack is about the **infrastructure substrate itself**: is the network
 healthy, is capacity adequate, is cloud spend under control. Its
 assessments are read-only and it does not manage tickets; the one exception
 is that `network-optimize` can create a PSA ticket a tech has approved, after
-a duplicate search. It does not reason about application code or deploys —
+a duplicate search. It does not reason about application code or deploys;
 see the Boundary section below for how it relates to the other packs in this
 marketplace.
 
