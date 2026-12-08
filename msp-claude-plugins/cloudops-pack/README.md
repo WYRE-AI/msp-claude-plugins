@@ -50,10 +50,11 @@ same holds in reverse for cloud-only environments.
 - `network-optimization`: read-only per-site performance review ranked by
   impact: internet link use and failover, latency, jitter, loss and voice/video
   prioritization, Wi-Fi channels and roaming, duplex and spanning-tree
-  problems, firmware age, DNS speed, VPN and SD-WAN paths, and capacity
-  trends. Every recommendation must keep or improve security; anything that
+  problems, firmware age, DNS speed, VPN and SD-WAN paths, capacity trends,
+  and security exposure (management on the internet, flat networks, guest
+  Wi-Fi). Every recommendation must keep or improve security; anything that
   would weaken a control is listed as a tradeoff for a human, and missing data
-  is "not assessed"
+  is "not assessed"; "not applicable" needs a stated reason and evidence
 - `cloud-capacity-planning` — right-sizing and growth-trend-based capacity
   forecasting for Azure and DigitalOcean resources, and how to tell a
   genuine capacity risk from normal variance

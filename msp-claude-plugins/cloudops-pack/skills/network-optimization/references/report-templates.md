@@ -5,7 +5,7 @@
 **Network Optimization Report: [Client / Site]**
 **Reviewed:** [date and time ET] | **Window:** [N days] | **Sources:** [families used] | **Not available:** [families with no connector]
 
-**Summary:** [N] Critical, [N] High, [N] Medium, [N] Low. [N] also security findings. [N] cells partially assessed, [N] not assessed.
+**Summary:** [N] Critical, [N] High, [N] Medium, [N] Low. [N] also security findings. Domains: [N] finding, [N] no issue found, [N] partially assessed, [N] not assessed, [N] not applicable.
 
 ### Ranked findings
 
@@ -32,7 +32,7 @@ compensating control. The report does not endorse these.
 
 | Domain | Status | Note |
 |---|---|---|
-| Internet links and failover (`internet_links`) | Finding / No issue found / Partially assessed / Not assessed | [Not assessed checks with reasons, not-applicable checks, sources] |
+| Internet links and failover (`internet_links`) | Finding / No issue found / Partially assessed / Not assessed / Not applicable | [Not assessed checks with reasons; Not applicable checks with reason, evidence, and source] |
 | Latency, jitter, loss, prioritization (`quality`) | | |
 | Wi-Fi (`wifi`) | | |
 | Wired (`wired`) | | |
@@ -40,11 +40,73 @@ compensating control. The report does not endorse these.
 | DNS (`dns`) | | |
 | VPN and SD-WAN (`vpn_sdwan`) | | |
 | Capacity (`capacity`) | | |
+| Security exposure (`security_exposure`) | | |
 
-Check and domain status follow SKILL.md step 2 exactly; this template does
-not restate the rules. A check counts as assessed only with the minimum
-evidence in performance-checks.md. The Note lists every Not assessed check
-with its reason, whatever the cell status.
+Check and domain status follow SKILL.md step 2 exactly, including its
+order of precedence. A check is No issue found only when every covered
+device has the minimum evidence in performance-checks.md. Single-reading
+exception: evidence below the minimum is still a Finding when it shows the
+problem on its own (a port at half duplex, a backup link reported failed);
+mark it Confidence: single reading. The exception never applies to a test
+that needs a sustained condition, a trend, or a rising counter. Not applicable needs a reason and
+positive evidence from a named source, and is never inferred from missing
+data, a missing connector, or a failed call; without that evidence the
+check or domain is Not assessed. The Note lists every Not assessed check
+with its reason and every Not applicable check with its reason and
+evidence, whatever the cell status.
+
+### JSON cell examples
+
+Field rules are in SKILL.md step 2.
+
+Missing timing does not hide other DNS checks (fake values):
+
+```json
+{
+  "site": "Contoso - Main Office",
+  "domain": "dns",
+  "status": "finding",
+  "missing_checks": ["response_time"],
+  "not_applicable_checks": ["split_dns"],
+  "checks": [
+    {"check": "single_point", "status": "finding", "evidence": "snapshot: firewall DHCP hands out one resolver, no secondary", "source": "firewall connector"},
+    {"check": "resolver_choice", "status": "no_issue_found", "evidence": "snapshot: clients get the filtered resolver on the client's documented list", "source": "firewall connector"},
+    {"check": "response_time", "status": "not_assessed", "reason": "no connected tool returns lookup timing"},
+    {"check": "split_dns", "status": "not_applicable", "reason": "no internal domain", "evidence": "site record states the office has no internal domain or local DNS server", "source": "documentation tool"}
+  ]
+}
+```
+
+A domain where every check is Not assessed (fake values). No Wi-Fi
+connector is not evidence that there are no APs:
+
+```json
+{
+  "site": "Contoso - Warehouse",
+  "domain": "wifi",
+  "status": "not_assessed",
+  "reason": "no Wi-Fi controller or Meraki wireless data for this site, and no inventory showing whether APs exist",
+  "missing_checks": ["channel_plan", "channel_width", "channel_utilization", "client_density", "roaming", "band_steering", "legacy_rates", "coverage"],
+  "not_applicable_checks": [],
+  "checks": []
+}
+```
+
+A domain that is Not applicable, with its evidence (fake values):
+
+```json
+{
+  "site": "Contoso - Warehouse",
+  "domain": "vpn_sdwan",
+  "status": "not_applicable",
+  "reason": "no site-to-site tunnels, SD-WAN policy, or remote-access VPN",
+  "evidence": "firewall config snapshot lists no VPN tunnels, no SD-WAN rules, and remote-access VPN disabled",
+  "source": "firewall connector",
+  "missing_checks": [],
+  "not_applicable_checks": ["tunnel_stability", "path_choice", "throughput_cap", "mtu_mss", "remote_user_vpn"],
+  "checks": []
+}
+```
 
 ### Handoffs
 
@@ -57,8 +119,9 @@ safe or exploited.
 ## Portfolio run
 
 Open with a table, one row per site: site, top finding, tier, security
-finding yes or no, partially assessed count, not assessed count. Then the top ten findings across all
-sites, then the per-site reports. Group repeated findings (the same firmware
+finding yes or no, and the count of domains that are finding, no issue
+found, partially assessed, not assessed, and not applicable. Then the top
+ten findings across all sites, then the per-site reports. Group repeated findings (the same firmware
 gap on twelve sites) into one entry with a site list and one shared
 recommendation.
 
