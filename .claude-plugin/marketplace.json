@@ -2,7 +2,7 @@
   "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
   "name": "msp-claude-plugins",
   "description": "Community-driven Claude Code plugins for Managed Service Providers. Integrates with PSA, RMM, and documentation tools.",
-  "version": "1.43.0",
+  "version": "1.47.0",
   "owner": {
     "name": "WYRE Technology",
     "email": "aaron@sachshaus.net"
@@ -1109,6 +1109,19 @@
         "warranty",
         "eol-eos",
         "refresh-planning",
+        "msp"
+      ]
+    },
+    {
+      "name": "ai-services-pack",
+      "source": "./msp-claude-plugins/ai-services-pack",
+      "description": "AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "ai-services",
+        "ai-governance",
+        "coaching",
         "msp"
       ]
     },
