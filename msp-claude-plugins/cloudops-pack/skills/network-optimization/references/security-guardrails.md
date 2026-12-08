@@ -21,6 +21,30 @@ Do not suggest any of these for speed, even as a temporary step:
 - Opening a management page, SSH, or remote access to the internet, or
   skipping a firmware update to avoid a reboot window
 
+## Never copy secrets
+
+Reads can return secrets alongside settings. Never put any of these into the
+report, a config suggestion (including its "Current:" value), a draft
+ticket, or a PSA ticket:
+
+- Wi-Fi pre-shared keys (PSKs) and RADIUS shared secrets
+- SNMP community strings and SNMPv3 credentials
+- VPN pre-shared keys and certificates' private keys
+- API keys, tokens, and passwords of any kind
+- Full configuration dumps or backups
+
+Write `[redacted: <kind> present]` instead, for example
+`[redacted: VPN pre-shared key present]`. A finding about a secret (a
+default SNMP community, a short PSK) states the problem without the value:
+"SNMP community is a vendor default" not the string itself.
+
+## Meraki reads are GET only
+
+Call Meraki `execute_api` only for HTTP GET capabilities whose
+`capability_id` starts with `get`. Never call a POST, PUT, or DELETE
+capability, any `actionBatches` capability, or any `liveTools` capability,
+even when its description says list, get, or statistics.
+
 ## When a security feature is the bottleneck
 
 Signs: the firewall runs hot or throughput collapses once inspection or the

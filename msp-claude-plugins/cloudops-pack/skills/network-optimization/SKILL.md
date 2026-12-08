@@ -56,11 +56,13 @@ own right, not as tuning ideas.
    [references/security-guardrails.md](references/security-guardrails.md).
 2. **Read-only.** Use list, get, and statistics tools only. Do not log into
    devices, push config, reboot, run speed tests or probes, or schedule
-   firmware. Meraki `execute_api` is allowed only for capabilities that
-   `semantic_search` identifies as list, get, or statistics operations. If a
-   connected tool exposes a write action, do not call it. The only exception
-   is creating a PSA ticket under rule 5, after tech approval and a duplicate
-   search.
+   firmware. Meraki `execute_api` is allowed only for HTTP GET capabilities
+   whose `capability_id` (the operationId) starts with `get`. Never call a
+   POST, PUT, or DELETE capability, any `actionBatches` capability, or any
+   `liveTools` capability (ping, cable test, reboot, and similar), even when
+   its description says list, get, or statistics. If a connected tool
+   exposes a write action, do not call it. The only exception is creating a
+   PSA ticket under rule 5, after tech approval and a duplicate search.
 3. **Missing data is "not assessed."** No reading, no history, a tool that
    does not return the field, or a collector that is offline means the
    check is not assessed for that site. Never infer healthy from silence.
@@ -70,6 +72,13 @@ own right, not as tuning ideas.
 5. **Tickets only after approval.** The default output is draft text. Create
    a PSA ticket only after the tech approves that specific ticket, and search
    for an open duplicate first.
+6. **Never copy secrets.** Do not put Wi-Fi PSKs, RADIUS secrets, SNMP
+   communities, VPN pre-shared keys, API keys, passwords, or full config
+   dumps into the report, a config suggestion (including its "Current:"
+   value), or a PSA ticket. Write `[redacted: <kind> present]` instead, for
+   example `[redacted: SNMP community present]`. Quote only the setting
+   names and non-secret values a finding needs. See
+   [references/security-guardrails.md](references/security-guardrails.md).
 
 ## Discover tools first
 
@@ -88,7 +97,8 @@ Never assume which vendors are connected or what their tools are named.
    at an API. [references/connected-sources.md](references/connected-sources.md)
    maps what each documented family can and cannot supply.
 4. Only call tools discovery returned. Meraki is reached through its
-   `semantic_search` and `execute_api` pair, so find the capability first.
+   `semantic_search` and `execute_api` pair, so find the capability first,
+   then call it only if it passes the GET-only test in rule 2.
 
 ## Workflow
 
@@ -122,21 +132,31 @@ two-period comparison needs at least 60); one reading is not a trend.
 Mark each site-and-domain cell as **Finding**, **No issue found**,
 **Partially assessed (missing checks)**, or **Not assessed (reason)**. Track
 each check in the domain separately. "No issue found" requires an actual
-reading in the window for every check in that domain; a Wi-Fi signal reading
-with no channel, roaming, or client-density data is Partially assessed and
-lists those three. Record each cell like this (fake values):
+reading in the window for every check in that domain. Partially assessed
+means at least one check has a reading and others do not; a Wi-Fi signal
+reading with no channel, roaming, or client-density data is Partially
+assessed and lists those three. A domain where no check has a reading is Not
+assessed, never Partially assessed. A domain with a finding stays Finding and
+still lists its missing checks. Record each cell like this (fake values):
 
 ```json
 {
   "site": "Contoso - Main Office",
   "domain": "wifi",
-  "status": "partially_assessed",
+  "status": "finding",
+  "missing_checks": ["roaming"],
   "checks": [
     {"check": "client_density", "status": "finding", "evidence": "AP-2F-EAST: 41 active clients, busy hour, 6 of 7 days", "source": "meraki execute_api"},
     {"check": "channel_plan_2_4ghz", "status": "no_issue_found", "evidence": "4 APs on channels 1, 6, 11; utilization below 30%", "source": "meraki execute_api"},
     {"check": "roaming", "status": "not_assessed", "reason": "connected tool returned no per-client signal history"}
   ]
 }
+```
+
+A domain where no check has a reading (fake values):
+
+```json
+{"site": "Contoso - Main Office", "domain": "dns", "status": "not_assessed", "reason": "no connected tool returns lookup timing", "checks": []}
 ```
 
 ### 3. Check the security side of every finding
@@ -154,7 +174,12 @@ For each finding, work out what the fix touches.
   wireless security on a business SSID. Mark them **Also a security finding**
   and rank them one tier higher.
 - If a finding names a specific exploited product or CVE, hand the match to
-  `exposure-sweep` instead of judging exploitability here.
+  `exposure-sweep` instead of judging exploitability here. If
+  `exposure-sweep` is not installed, mark the handoff **Pending** in the
+  report's Handoffs section and list the site, device, model, and firmware
+  version read, so a tech can check that product by hand against the
+  vendor's advisory and the CISA Known Exploited Vulnerabilities catalog.
+  Do not call the device safe or exploited in either case.
 
 ### 4. Rank by impact
 
@@ -189,9 +214,10 @@ hardware or a circuit upgrade.
 
 Use the template in
 [references/report-templates.md](references/report-templates.md): a per-site
-report ranked by impact, a coverage matrix showing every Not assessed cell,
-a "Tradeoffs for a human" section, and draft tickets or config suggestions
-for approval. For a portfolio run, open with a one-line summary per site and
+report ranked by impact, a coverage matrix showing every Partially assessed
+and Not assessed cell, a "Tradeoffs for a human" section, a Handoffs section,
+and draft tickets or config suggestions for approval, all with secrets
+redacted per rule 6. For a portfolio run, open with a one-line summary per site and
 the top findings across all sites.
 
 ## Error handling
@@ -201,9 +227,12 @@ the top findings across all sites.
   not produce a report of guesses.
 - **A call fails mid-run:** report what was gathered, name the failed source,
   and mark its cells Not assessed. One failed source does not hide the rest.
-- **History is too short for a trend:** report the current reading, label the
-  capacity cell Not assessed (fewer than 60 days means no two-period
-  comparison), and say how many days of history exist.
+- **History is too short for a trend:** with fewer than 60 days there is no
+  two-period comparison, so mark only the capacity trend check Not assessed
+  and say how many days of history exist. Keep the other capacity checks
+  (current busy-hour use, firewall CPU, session table, tunnel counts) at
+  whatever their readings support, so the capacity cell is Partially
+  assessed or Finding, not Not assessed, when any of them has a reading.
 - **Domotz collector offline:** everything behind it is Not assessed, not
   down and not healthy.
 - **Rate limits on statistics calls:** shorten the window or narrow to the

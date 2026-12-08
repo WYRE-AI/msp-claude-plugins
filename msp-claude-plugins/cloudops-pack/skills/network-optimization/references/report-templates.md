@@ -5,7 +5,7 @@
 **Network Optimization Report: [Client / Site]**
 **Reviewed:** [date and time ET] | **Window:** [N days] | **Sources:** [families used] | **Not available:** [families with no connector]
 
-**Summary:** [N] Critical, [N] High, [N] Medium, [N] Low. [N] also security findings. [N] cells not assessed.
+**Summary:** [N] Critical, [N] High, [N] Medium, [N] Low. [N] also security findings. [N] cells partially assessed, [N] not assessed.
 
 ### Ranked findings
 
@@ -39,11 +39,22 @@ compensating control. The report does not endorse these.
 | Firmware | | |
 | DNS | | |
 | VPN and SD-WAN | | |
-| Capacity trend | | |
+| Capacity (trend, busy-hour use, firewall load) | | |
 
 "No issue found" appears only where a reading in the window supports every
-check in that domain. Otherwise use Partially assessed and list the missing
-checks.
+check in that domain. Partially assessed means at least one check has a
+reading and others do not; list the missing checks. A domain where no check
+has a reading is Not assessed. A domain with a finding is Finding and lists
+any missing checks in the Note. In capacity, fewer than 60 days of history
+makes only the trend check Not assessed.
+
+### Handoffs
+
+Named exploited products go to `exposure-sweep`. If it is not installed,
+list each as **Pending** with site, device, model, and firmware version read,
+and ask a tech to check it by hand against the vendor's advisory and the CISA
+Known Exploited Vulnerabilities catalog. The report does not call the device
+safe or exploited.
 
 ## Portfolio run
 
@@ -61,7 +72,7 @@ create-ticket tool, and a duplicate search first.
 ```
 Title: [Site]: [Finding] ([Tier])
 Summary: [one or two plain sentences]
-Evidence: [readings with window, source, date]
+Evidence: [readings with window, source, date; no secrets or config dumps]
 Proposed change: [exact setting, console path]
 Security effect: Improves | Neutral
 Risk and rollback: [text]
@@ -73,7 +84,7 @@ Needs approval from: [role]
 
 ```
 Device: [name, model, site]
-Current: [setting and value read]
+Current: [setting and value read; secrets become [redacted: <kind> present]]
 Proposed: [setting and value]
 Why: [one sentence tied to the evidence]
 Security effect: Improves | Neutral

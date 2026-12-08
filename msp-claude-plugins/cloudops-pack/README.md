@@ -104,8 +104,10 @@ firmware age, internet-reachable management, flat networks and open guest
 Wi-Fi as security findings while it looks at performance, and hands any named
 exploited product to `exposure-sweep` instead of matching CVEs itself. That
 handoff depends on `exposure-sweep`, which ships in `secops-pack` once its
-change merges; until then the handoff is pending and the report names the
-product for a tech to check by hand.
+change merges. Until then the report lists the handoff as Pending, with the
+site, device, model, and firmware version, for a tech to check by hand
+against the vendor's advisory and the CISA Known Exploited Vulnerabilities
+catalog.
 
 **vs. `devops-pack` (if connected in your marketplace)** — `devops-pack` is
 application-layer: incident response, deploy health, and SLO/reliability

@@ -41,7 +41,9 @@ and RMM tools are connected through the gateway. Changes nothing.
    improves security. Move anything that would weaken a control to
    "Tradeoffs for a human." Flag outdated firmware, internet-reachable
    management, flat networks, and open or unisolated guest Wi-Fi as security
-   findings, and hand any named exploited device to `exposure-sweep`.
+   findings, and hand any named exploited device to `exposure-sweep`. If
+   `exposure-sweep` is not installed, list the handoff as Pending with the
+   site, device, model, and firmware version for a tech to check by hand.
 
 5. **Rank and report.** Rank by reach, severity, and confidence. Return the
    per-site report with a coverage matrix and draft tickets or config
