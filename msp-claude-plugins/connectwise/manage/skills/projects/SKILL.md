@@ -173,8 +173,18 @@ conditions=budgetAnalysis="OverBudget"
 conditions=type/id=2
 ```
 
+**Closed projects for a company** (`cw_search_projects`):
+```
+conditions=company/id=12345 and status/name="Closed"
+```
+Add `activeOnly: false` instead when the filter does not mention `closedFlag`, `closedDate` or `status`, for example every project for a company, open and closed:
+```
+conditions=company/id=12345   activeOnly=false
+```
+
 ## Gotchas
 
+- **`cw_search_projects` returns open projects only by default.** Through Conduit the tool adds `closedFlag = false` to your query, so a closed-project question comes back empty unless the query says otherwise. If `conditions` already filters on `closedFlag`, `closedDate` or `status` (for example `status/name = "Closed"`), the tool skips the open-only default. For any other query that must include closed projects, pass `activeOnly: false`. An explicit `activeOnly` is always honored, and `activeOnly: true` forces open-only even with a status condition. An empty result for a closed-project question usually means the open-only default was applied, not that no project matches.
 - **Templates are just projects with `type/id=2`.** There's no separate templates endpoint — query `/project/projects?conditions=type/id=2`.
 - **`projectTemplateId` only applies at creation.** It copies phases, tickets, budget/billing settings, and team assignments once; it does not keep the new project in sync with later template edits.
 - **`budgetAnalysis` is server-calculated**, not settable — use `budgetHours`/`budgetAmount` to set the cap and read `budgetAnalysis` to see whether the project is over/under/on budget.
