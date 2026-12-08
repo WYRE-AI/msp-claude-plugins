@@ -30,7 +30,8 @@ individually required:
 - **Network monitoring** — Auvik, Meraki, Domotz
 - **Firewall, gateway and Wi-Fi tools**: any connector live in Conduit (for
   example Fortinet, SonicWall, WatchGuard or UniFi); `network-optimization`
-  uses them when present and marks them not assessed when absent
+  uses them when present and marks the checks that need them not assessed
+  when absent
 - **Cloud platforms** — Azure (via Azure MCP), DigitalOcean (Droplets,
   Kubernetes/DOKS, Databases, Networking, and related services)
 

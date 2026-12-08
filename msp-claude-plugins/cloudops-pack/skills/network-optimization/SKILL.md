@@ -93,7 +93,8 @@ Never assume which vendors are connected or what their tools are named.
    (Fortinet, SonicWall, WatchGuard, or others if a connector exists),
    Wi-Fi controllers (UniFi or others), RMM network and device data, PSA and
    documentation tools for site context. Use every family you find.
-3. A vendor with no connector is not assessed. Say so by name. Do not guess
+3. Checks that need a vendor with no connector are Not assessed. Say which
+   vendor is missing by name. Do not guess
    at an API. [references/connected-sources.md](references/connected-sources.md)
    maps what each documented family can and cannot supply.
 4. Only call tools discovery returned. Meraki is reached through its
@@ -129,15 +130,20 @@ two-period comparison needs at least 60); one reading is not a trend.
 | VPN and SD-WAN | Are tunnels stable and traffic taking the right path? |
 | Capacity | When will the busiest link, AP, or uplink run out? |
 
-Mark each site-and-domain cell as **Finding**, **No issue found**,
-**Partially assessed (missing checks)**, or **Not assessed (reason)**. Track
-each check in the domain separately. "No issue found" requires an actual
-reading in the window for every check in that domain. Partially assessed
-means at least one check has a reading and others do not; a Wi-Fi signal
-reading with no channel, roaming, or client-density data is Partially
-assessed and lists those three. A domain where no check has a reading is Not
-assessed, never Partially assessed. A domain with a finding stays Finding and
-still lists its missing checks. Record each cell like this (fake values):
+Status is set per check first: **Finding**, **No issue found** (a reading in
+the window, no problem), or **Not assessed (reason)** (no reading). A missing
+reading affects only its own check, never its neighbours. The site-and-domain
+cell then takes the first of these that applies:
+
+1. **Finding** if any check is a finding. List the missing checks.
+2. **Not assessed (reason)** if no check has a reading.
+3. **Partially assessed (missing checks)** if some checks have readings, none
+   is a finding, and others are missing. A clean Wi-Fi signal reading with no
+   channel, roaming, or client-density data is Partially assessed and lists
+   those three.
+4. **No issue found** if every check has a reading and none is a finding.
+
+Record each cell like this (fake values):
 
 ```json
 {
@@ -153,10 +159,25 @@ still lists its missing checks. Record each cell like this (fake values):
 }
 ```
 
+Missing timing does not hide other DNS checks (fake values):
+
+```json
+{
+  "site": "Contoso - Main Office",
+  "domain": "dns",
+  "status": "finding",
+  "missing_checks": ["response_time"],
+  "checks": [
+    {"check": "single_point", "status": "finding", "evidence": "firewall DHCP hands out one resolver, no secondary", "source": "firewall connector"},
+    {"check": "response_time", "status": "not_assessed", "reason": "no connected tool returns lookup timing"}
+  ]
+}
+```
+
 A domain where no check has a reading (fake values):
 
 ```json
-{"site": "Contoso - Main Office", "domain": "dns", "status": "not_assessed", "reason": "no connected tool returns lookup timing", "checks": []}
+{"site": "Contoso - Warehouse", "domain": "wifi", "status": "not_assessed", "reason": "no Wi-Fi controller or Meraki wireless data for this site", "checks": []}
 ```
 
 ### 3. Check the security side of every finding
@@ -226,15 +247,17 @@ the top findings across all sites.
   data is available through Conduit and list which families would help. Do
   not produce a report of guesses.
 - **A call fails mid-run:** report what was gathered, name the failed source,
-  and mark its cells Not assessed. One failed source does not hide the rest.
+  and mark the checks that depended on it Not assessed. Domain status then
+  follows the order in step 2. One failed source does not hide the rest.
 - **History is too short for a trend:** with fewer than 60 days there is no
   two-period comparison, so mark only the capacity trend check Not assessed
   and say how many days of history exist. Keep the other capacity checks
   (current busy-hour use, firewall CPU, session table, tunnel counts) at
-  whatever their readings support, so the capacity cell is Partially
-  assessed or Finding, not Not assessed, when any of them has a reading.
-- **Domotz collector offline:** everything behind it is Not assessed, not
-  down and not healthy.
+  whatever their readings support. The capacity cell then follows the order
+  in step 2, so it is Finding or Partially assessed, not Not assessed, when
+  any of them has a reading.
+- **Domotz collector offline:** every check that depends on it is Not
+  assessed, not down and not healthy. Domain status follows step 2.
 - **Rate limits on statistics calls:** shorten the window or narrow to the
   busiest links first, and note what was left out.
 - **A recommendation cannot be shown to keep security equal or better:** do

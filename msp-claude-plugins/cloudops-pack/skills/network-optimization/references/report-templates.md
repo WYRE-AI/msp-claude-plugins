@@ -41,12 +41,14 @@ compensating control. The report does not endorse these.
 | VPN and SD-WAN | | |
 | Capacity (trend, busy-hour use, firewall load) | | |
 
-"No issue found" appears only where a reading in the window supports every
-check in that domain. Partially assessed means at least one check has a
-reading and others do not; list the missing checks. A domain where no check
-has a reading is Not assessed. A domain with a finding is Finding and lists
-any missing checks in the Note. In capacity, fewer than 60 days of history
-makes only the trend check Not assessed.
+Each cell takes the first status that applies, the same order as SKILL.md
+step 2: Finding if any check is a finding (list missing checks in the Note);
+Not assessed if no check has a reading; Partially assessed if some checks
+have readings, none is a finding, and others are missing (list them); No
+issue found only if every check has a reading and none is a finding. A
+missing reading affects only its own check: in capacity, fewer than 60 days
+of history makes only the trend check Not assessed, and in DNS missing
+timing makes only the response time check Not assessed.
 
 ### Handoffs
 

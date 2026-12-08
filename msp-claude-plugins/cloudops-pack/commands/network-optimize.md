@@ -34,8 +34,12 @@ and RMM tools are connected through the gateway. Changes nothing.
    duplex, loops, and spanning tree; firmware; DNS; VPN and SD-WAN; and
    capacity trends. Use 7 to 30 days of history, and up to 90 days for
    capacity trends (at least 60 for the two-period comparison). Mark any
-   check with no reading as Not assessed, and a domain with only some checks
-   read as Partially assessed, listing the missing checks.
+   check with no reading as Not assessed; a missing reading affects only its
+   own check. Each domain then takes the first status that applies: Finding
+   if any check is a finding (list missing checks), Not assessed if no check
+   has a reading, Partially assessed if some checks have readings and none
+   is a finding (list missing checks), and No issue found only if every check
+   has a reading and none is a finding.
 
 4. **Check the security side.** For every finding confirm the fix keeps or
    improves security. Move anything that would weaken a control to

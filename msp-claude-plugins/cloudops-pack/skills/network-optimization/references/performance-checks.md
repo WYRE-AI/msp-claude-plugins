@@ -2,7 +2,9 @@
 
 Defaults for each domain. These are starting points, not tuned policy. Say
 so in the report, and use the client's documented targets where they exist.
-Every check needs a reading inside the window; no reading means Not assessed.
+Every check needs a reading inside the window; no reading means that check
+is Not assessed. Other checks in the domain keep their own status, and the
+domain status follows the order in SKILL.md step 2.
 
 ## 1. Internet links, saturation, and failover
 
@@ -15,9 +17,10 @@ Every check needs a reading inside the window; no reading means Not assessed.
 | Failover is healthy | Backup uplink shows failed, not ready, or has never carried traffic; cellular backup with no signal or data plan | Uplink status, failover event history in device or network events |
 | Failover is fast enough | Failover events longer than the voice session timeout, or tunnels that do not re-form after a switch | Event timestamps, VPN status after an event |
 
-A backup link that has never been seen carrying traffic is "failover not
-verified," not "failover healthy." The skill does not trigger a failover
-test. If the tech wants one, list it as a manual step in a change window.
+A backup link that has never been seen carrying traffic is a Finding on the
+"failover is healthy" check, titled "failover not verified," never No issue
+found. If the tool returns no uplink or failover data at all, that check is
+Not assessed instead. The skill does not trigger a failover test. If the tech wants one, list it as a manual step in a change window.
 
 ## 2. Latency, jitter, loss, and prioritization
 
@@ -86,7 +89,8 @@ the loop or the bad link.
 Firmware is both a performance and a security matter. Outdated firmware is
 always marked Also a security finding. Meraki exposes end-of-life and
 firmware upgrade state; Auvik exposes lifecycle and warranty. Where a tool
-does not return versions, firmware is Not assessed. Do not call a device
+does not return versions, the version check is Not assessed for those
+devices; end-of-life and pending-upgrade checks keep their own status. Do not call a device
 "current" without a version and a vendor reference to compare it to.
 
 ## 6. DNS
@@ -101,7 +105,9 @@ does not return versions, firmware is Not assessed. Do not call a device
 Recommendations keep DNS filtering and logging in place. Move to a closer
 filtered resolver, add a secondary, add local caching on the firewall or a
 small server, and keep encrypted DNS where it is already in use. Where lookup
-timing is not collected, DNS is Not assessed.
+timing is not collected, only the response time check is Not assessed.
+Resolver choice, single point, and split DNS keep their own status, so a
+site with one resolver and no timing data is still a single-point Finding.
 
 ## 7. VPN and SD-WAN paths
 
