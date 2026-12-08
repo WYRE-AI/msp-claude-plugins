@@ -2,13 +2,11 @@
 name: "AI Governance Readiness"
 description: >
   A read-only, per-client review of how well a client governs its use of AI,
-  built from live evidence in whatever tools are connected: who owns AI
-  decisions, which tools are approved, who can reach what, which data AI
-  can see, whether use is monitored, how rollouts and support are handled, and
-  whether people are prepared. Each check comes back Met, Partly met, Gap, or
-  Not assessed, with drafts for a tech or the MSP to approve. Original
-  checklist. It credits the LemhiCo MAGIC framework as the inspiration and
-  copies none of its text.
+  built from live evidence in whatever tools are connected: what AI can
+  reach, which AI is in use, how accounts and devices are protected, whether
+  activity is watched, and how decisions and people are handled. Each check
+  comes back Met, Partly met, Gap, or Not assessed, with drafts for a tech or
+  the MSP to approve.
 when_to_use: >-
   When an MSP wants to know whether a client is ready to roll out AI, whether
   an AI rollout is under control, or what to fix first to make AI use safe and
@@ -29,11 +27,8 @@ gaps?" It reads whatever tools are connected, checks a fixed list of
 governance points, and reports each as Met, Partly met, Gap, or Not assessed.
 It changes nothing in any client system.
 
-The checklist is the MSP's own, written for this catalog. It was inspired by
-the MAGIC framework from LemhiCo, a community controls framework for running
-AI across MSP clients. LemhiCo's framework is richer than this checklist and
-is the better place to go for the full control set. See
-[Attribution](#attribution).
+The checklist is original, written for this catalog. Credits and background
+sources are under [Attribution](#attribution).
 
 ## Anti-triggers
 
@@ -116,10 +111,11 @@ Established for a client already using AI. Say which stage was reviewed.
 
 ### 2. Gather evidence per check
 
-Work through the seven areas in the checklist. For each check, pick the
-evidence families that can answer it, query them, and record what was found
-with its source, date, and evidence type. Use the check's "what good looks
-like" and "what a gap looks like" lines to decide the result.
+Work through the five areas in the checklist: what AI can reach, AI in use,
+accounts and devices, watch and respond, and decisions and people. For each
+question, pull what the check lists from the evidence families that can
+answer it, and record what was found with its source, date, and evidence
+type.
 
 ### 3. Judge each check
 
@@ -155,9 +151,8 @@ coverage, then the full check table, then drafts. Offer these drafts, clearly
 marked "Draft for approval":
 
 - Ticket text for each gap a tech should work.
-- An outline of a one-page AI acceptable-use standard for the client to
-  adapt.
-- An outline of an approved-AI-tools list the client owner can confirm.
+- An outline of AI use rules for staff, for the client to adapt.
+- An outline of an allowed AI tools list the client owner can confirm.
 - Talking points for a quarterly business review.
 
 Create a ticket only after the tech approves that specific ticket, and search
@@ -191,7 +186,17 @@ for an open duplicate first.
 This skill is original work by the msp-claude-plugins contributors. It was
 inspired by the MAGIC framework (Managed AI Governance and Implementation
 Controls) by LemhiCo: https://github.com/LemhiCo/MSP-AI-Framework/ and
-https://framework.lemhi.ai. That repository carries no license, so no text,
-control titles, identifiers, or scoring labels from it are reproduced here.
-LemhiCo is not affiliated with and has not endorsed this skill. See
-[NOTICE.md](NOTICE.md).
+https://framework.lemhi.ai. No text, control titles, identifiers, groupings,
+or scoring labels from it are reproduced here.
+
+Not affiliated with or endorsed by LemhiCo.
+
+Background references for the general ideas of governing AI risk:
+
+- NIST AI Risk Management Framework 1.0 (NIST AI 100-1, January 2023),
+  https://doi.org/10.6028/NIST.AI.100-1
+- ISO/IEC 42001:2023, Information technology, Artificial intelligence,
+  Management system, https://www.iso.org/standard/42001
+
+This skill does not implement either document, and a good result is not a
+claim of conformance with either. See [NOTICE.md](NOTICE.md).

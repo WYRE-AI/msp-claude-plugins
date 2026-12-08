@@ -47,12 +47,12 @@ Draft for approval. Not filed.
 
 Each is an outline, not final wording. The client owner decides.
 
-- One-page AI acceptable-use standard: purpose, who it applies to, approved
-  tools, data that stays out, checking output, how to request a new tool, who
-  to ask.
-- Approved AI tools list: tool, purpose, owner, who may use it, data allowed,
-  review date.
-- Exceptions register: what, who, why, expiry, approver.
+- AI use rules for staff: which tools are allowed, what information stays
+  out, when to double-check output, how to ask for a new tool, and who to ask
+  for help.
+- Allowed AI tools list: tool, what it is for, owner, who may use it, what
+  data it may see, next review date.
+- Exceptions list: what was allowed, for whom, why, who agreed, end date.
 
 ## Quarterly review talking points
 

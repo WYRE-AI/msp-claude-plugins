@@ -9,7 +9,7 @@ It is grounded in **CIPP** (Microsoft 365 / Entra ID configuration), **Liongard*
 - **Evidence packages** — map a named framework (CIS, SOC 2, HIPAA) or a general control set to concrete, source-cited evidence, and clearly separate evidence that *proves a control is met* from evidence that only *proves a policy is written down*.
 - **Control drift reports** — detect when a client's live configuration has moved away from a previously accepted baseline, distinguish intentional/authorized change from unauthorized drift, and prioritize findings by how much they actually matter.
 - **Cyber-insurance questionnaire drafting** — answer the standard recurring underwriter question set (MFA, EDR, backups, incident response, security training) with live evidence, and flag any question this pack's connected tools can't actually answer.
-- **AI governance readiness**: review how a client governs AI (ownership, approved tools, access, data exposure, monitoring, rollout and support, people) from live evidence, with Met, Partly met, Gap, and Not assessed results, area scores shown next to coverage, and draft fixes for a tech to approve. Read-only.
+- **AI governance readiness**: review how a client governs AI (what AI can reach, AI in use, accounts and devices, watch and respond, decisions and people) from live evidence, with Met, Partly met, Gap, and Not assessed results, area scores shown next to coverage, and draft fixes for a tech to approve. Read-only.
 
 ## What it needs connected
 
@@ -48,8 +48,12 @@ This pack connects through the [Conduit](https://conduit.wyre.ai) gateway — on
 - `evidence-mapping` — how to trace a control to concrete evidence, and the configured-vs-documented distinction
 - `standards-drift` — what counts as drift, intentional vs. unauthorized change, and prioritization
 - `insurance-questionnaires` — how to answer the standard cyber-insurance question set from live evidence
-- `ai-governance-readiness` - a 44-check AI governance review per client, how to weigh Configured, Documented, and Stated evidence, how to score with coverage, and the report and draft templates
+- `ai-governance-readiness` - a 41-check AI governance review per client, how to weigh Configured, Documented, and Stated evidence, how to score with coverage, and the report and draft templates
 
 ## Credit
 
-The `ai-governance-readiness` skill was inspired by the MAGIC framework from LemhiCo ([source](https://github.com/LemhiCo/MSP-AI-Framework/), [browse](https://framework.lemhi.ai)). That repository has no license, so this skill's checklist, area names, stages, labels, and scoring are original wording and nothing is copied from it. LemhiCo has not reviewed or endorsed this skill. For the full, maintained control set, use their framework. Details are in [the skill's NOTICE](skills/ai-governance-readiness/NOTICE.md).
+The `ai-governance-readiness` skill was inspired by the MAGIC framework from LemhiCo ([source](https://github.com/LemhiCo/MSP-AI-Framework/), [browse](https://framework.lemhi.ai)). That repository has no license, so this skill's checklist, area names, stages, labels, and scoring are original wording and nothing is copied from it. For the full, maintained control set, use their framework.
+
+Not affiliated with or endorsed by LemhiCo.
+
+Background references: NIST AI RMF 1.0 (NIST AI 100-1) and ISO/IEC 42001:2023, cited in the skill's NOTICE. Details are in [the skill's NOTICE](skills/ai-governance-readiness/NOTICE.md).

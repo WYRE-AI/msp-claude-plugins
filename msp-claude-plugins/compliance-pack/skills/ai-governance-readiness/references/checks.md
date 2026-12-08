@@ -1,97 +1,84 @@
 # Checks
 
-Forty-four checks in seven areas, written for this catalog. Each has a stage
-(F = Foundation, E = Established, A = Advanced), a line on what good looks
-like, a line on what a gap looks like, and the evidence families that can
-answer it. Family names are in
-[evidence-sources.md](evidence-sources.md). "Document" means a record that
-says it; "Config" means a live tool shows it.
+Forty-one checks in five areas, written for this catalog. Each check is a
+question the review answers for one client, a stage (F = Foundation,
+E = Established, A = Advanced), what to pull from the tools or ask the client
+owner, and the evidence families that can supply it. Family names are in
+[evidence-sources.md](evidence-sources.md).
 
-Result labels, evidence types, and scoring rules are in
-[evidence-and-scoring.md](evidence-and-scoring.md).
+The areas run from what the tools can show most directly to what depends most
+on people. How to turn evidence into Met, Partly met, Gap, or Not assessed is
+in [evidence-and-scoring.md](evidence-and-scoring.md).
 
-## 1. Ownership and intent
+## 1. What AI can reach
 
-| # | Check | Stage | Good looks like | Gap looks like | Families |
-|---|---|---|---|---|---|
-| 1.1 | A named person at the client owns AI decisions | F | A named executive with authority to approve or stop AI use, recorded and current | Nobody named, or the owner left the company | Documentation, ticketing |
-| 1.2 | Outcomes are written down | F | A short ranked list of what the client wants from AI, tied to roles or teams | AI adopted because it exists, with no stated goal | Documentation |
-| 1.3 | A recurring review is held | E | A regular meeting or QBR slot with dated notes covering AI | No cadence, or notes older than two quarters | Ticketing, documentation |
-| 1.4 | The client has said how much AI may do on its own | E | A written limit on what AI may do without a person checking (draft only, send, delete, spend) | Silence, so each user decides | Documentation, interview |
-| 1.5 | Spending limits exist | E | A budget or cap for AI subscriptions and usage-billed services, with an owner | Open-ended purchases on cards, trials left running | License data, documentation |
+| # | Question | Stage | Pull or ask | Families |
+|---|---|---|---|---|
+| 1.1 | Is content that every employee can open kept out of AI search? | F | Sites, folders, and libraries shared with the whole company or by open link, and whether the AI search scope includes them | Data protection and sharing |
+| 1.2 | Are links and guest accounts that reach outside the company looked at on a schedule? | E | Count of open links and guest users, and the date of the last cleanup ticket | Data protection and sharing, ticketing |
+| 1.3 | Is there a plain list of information types that stay out of AI prompts and uploads, and can staff find it? | F | The list, its date, and where it is published. If none is found, ask the client owner | Documentation |
+| 1.4 | Can sensitive files be told apart by a label or category? | E | Label policies, and roughly what share of files in AI-searched stores carry any label | Data protection and sharing |
+| 1.5 | Does a warning or block fire when sensitive data heads to an AI site or app? | E | Loss-prevention policies whose scope includes AI destinations or browser uploads | Data protection and sharing, applications |
+| 1.6 | Which apps hold permission to read company data on behalf of an AI product? | F | App grants from AI publishers, their scopes, who consented, and when each was last reviewed | Applications |
+| 1.7 | Where do the keys and tokens that AI integrations use live? | A | Vault entries for AI integrations (that they exist, owner, age). Search documents and tickets for keys pasted in plain text and report the location only, never the value | Secrets storage, documentation, ticketing |
+| 1.8 | Does every store that AI searches have a business person who answers for it, and is old material pruned? | E | Owner fields on sites and libraries, and the date of the last pruning work | Documentation, data protection and sharing, ticketing |
 
-## 2. Approved tools and policy
+## 2. AI in use
 
-| # | Check | Stage | Good looks like | Gap looks like | Families |
-|---|---|---|---|---|---|
-| 2.1 | There is a list of approved AI tools | F | A current list naming each tool, its owner, and who may use it | No list, or the list differs from what is installed | Documentation, applications, devices |
-| 2.2 | Rules for using AI are written and acknowledged | F | A short standard covering what may and may not be entered, with staff sign-off dates | No standard, or signed by a fraction of users | Documentation, training |
-| 2.3 | Unapproved tools are found and handled | F | A recent scan, with each finding approved, replaced, or blocked | Nobody has looked, or findings sit untouched | Devices, applications, `shadow-ai` result |
-| 2.4 | Each approved tool had a vendor review | E | A record of where data goes, whether it trains models, retention, and contract terms | Tools approved on a demo | Documentation |
-| 2.5 | Exceptions have an owner and an end date | E | A register of exceptions, each with a reason and expiry | Exceptions granted in chat and never revisited | Documentation, ticketing |
-| 2.6 | Changes go through approval | E | A defined path for adding a tool, connector, or agent, with records of past requests | Anyone can connect anything | Ticketing, applications |
-| 2.7 | An approved alternative exists for banned tools | E | Where a tool is blocked, staff are given a sanctioned option | Blocks with nothing offered, which drives workarounds | Documentation, applications |
+| # | Question | Stage | Pull or ask | Families |
+|---|---|---|---|---|
+| 2.1 | Does the client's list of allowed AI tools match what is installed and connected? | F | The allowed list, then installed software and app grants, and the difference between them. Use the `shadow-ai` result if it exists | Documentation, devices, applications |
+| 2.2 | For each allowed product, do we know whether the vendor may train on client data and how long it keeps it? | E | Notes from the vendor review, and the vendor admin setting where the connector exposes it | Documentation, AI vendor administration |
+| 2.3 | Who holds an AI seat, and how many of them use it in a month? | F | Seat assignments compared with monthly active use | License and billing, AI vendor administration |
+| 2.4 | Is usage-billed AI capped, and does someone own the bill? | E | Budgets or caps on usage billing, the named owner, and any trials bought on cards found in tickets | License and billing, ticketing |
+| 2.5 | Does AI spend line up with what the client gets out of it? | E | A quarter of spend set against active users and any recorded results | License and billing, documentation |
+| 2.6 | Can every custom assistant or agent be traced to a person, a purpose, the data it touches, and an end date? | A | Agents listed in the vendor admin console compared with any register the client keeps | AI vendor administration, documentation |
+| 2.7 | Are custom builds tried away from live users before release? | A | A separate workspace or environment, and release tickets that show a trial step | AI vendor administration, ticketing |
 
-## 3. Identity, devices, and access
+## 3. Accounts and devices
 
-| # | Check | Stage | Good looks like | Gap looks like | Families |
-|---|---|---|---|---|---|
-| 3.1 | Strong sign-in protects everyone who can use AI | F | Multi-factor enforced by policy for all AI users, no legacy sign-in path | Users without enrollment, or policy exclusions with no reason | Identity |
-| 3.2 | Access is given by role or group | F | AI licenses and access tied to named groups or a named pilot | Licenses assigned one by one, or to the whole tenant by default | Identity, license data |
-| 3.3 | Connected apps and add-ons are reviewed | F | Grants to AI apps listed, with owner, scope, and last review date | Broad consent granted by individual users and never reviewed | Applications |
-| 3.4 | Admin rights over AI settings are limited | E | Few named admins for AI platforms, reviewed on a schedule | Shared admin accounts, or many standing admins | Identity, AI vendor admin |
-| 3.5 | Devices that reach AI meet a baseline | E | Only managed, compliant devices reach company AI tools | Unmanaged or unknown devices sign in freely | Devices, identity |
-| 3.6 | Personal AI accounts are kept apart from work | E | Rules or controls stop work data going to personal AI accounts on company devices | Mixed use with no boundary | Devices, applications, documentation |
-| 3.7 | Leavers lose AI access quickly | E | Offboarding includes AI tools, with evidence of timing | Accounts and tokens of former staff still active | Identity, ticketing, AI vendor admin |
-| 3.8 | Keys used by AI integrations are controlled | A | Keys stored in a vault, owned, and rotated on a schedule | Keys in scripts, chats, or shared notes | Secrets storage, documentation |
-| 3.9 | High-risk work is separated | A | Risky or regulated use runs in its own environment with tighter access | Everything shares one workspace | Identity, devices, documentation |
+| # | Question | Stage | Pull or ask | Families |
+|---|---|---|---|---|
+| 3.1 | Must every AI user pass a second sign-in factor, with older sign-in methods closed? | F | Factor registration per AI user, sign-in policies that cover AI apps, and any exclusions with their reasons | Identity and sign-in |
+| 3.2 | Are AI seats handed out through groups rather than one person at a time? | F | How seats are assigned, and whether a whole-company default is on | Identity and sign-in, license and billing |
+| 3.3 | How many people can change AI settings, and when were they last checked? | E | Admin role holders on AI platforms, shared admin accounts, and the last review date | Identity and sign-in, AI vendor administration |
+| 3.4 | Must a device be managed and healthy before it reaches company AI? | E | Device rules on AI apps, and sign-ins from unmanaged devices | Devices, identity and sign-in |
+| 3.5 | On company devices, is work kept out of personal AI accounts? | E | Browser or app rules that separate work and personal accounts, and installed AI apps signed in with personal accounts where visible | Devices, applications, documentation |
+| 3.6 | When someone leaves, how long until their AI access and tokens are gone? | E | Offboarding tickets, account disable times, and seat removal in AI vendor consoles | Identity and sign-in, ticketing, AI vendor administration |
+| 3.7 | Does the most sensitive AI work happen in a separate space with tighter access? | A | A separate workspace, group, or tenant for the riskiest people or information, and how its access differs | Identity and sign-in, AI vendor administration, documentation |
 
-## 4. Data exposure
+## 4. Watch and respond
 
-| # | Check | Stage | Good looks like | Gap looks like | Families |
-|---|---|---|---|---|---|
-| 4.1 | Data that must never go into AI is defined | F | A short list of data classes that stay out, known to staff | No line drawn | Documentation |
-| 4.2 | Sensitive content is labeled or classified | E | A labeling scheme in use and applied to a meaningful share of content | No scheme, or labels exist but almost nothing carries one | Data protection |
-| 4.3 | Over-shared content was cleaned up before AI search | F | Broadly shared sites and folders reviewed and tightened | Everyone-can-read content within reach of AI search | Data protection |
-| 4.4 | External sharing is reviewed | E | A periodic review of links and guests, with removals recorded | Anyone-with-the-link sharing is common | Data protection |
-| 4.5 | Loss-prevention rules cover AI destinations | E | Rules or controls that block or warn on sensitive data heading to AI tools | No rules reach AI destinations | Data protection, applications |
-| 4.6 | Old and wrong content is cleaned from AI-searched stores | E | A cleanup routine and an owner for each searched repository | Stale drafts and duplicates fed to AI answers | Documentation, data protection |
-| 4.7 | Data owners are named | E | Each searched repository has a named business owner | Repositories with no owner | Documentation |
+| # | Question | Stage | Pull or ask | Families |
+|---|---|---|---|---|
+| 4.1 | Are logs of AI activity switched on, and kept long enough for this client? | F | Audit log status for AI apps and the retention period | Logging and alerting, AI vendor administration |
+| 4.2 | Would anyone be told about odd AI behavior, such as a usage spike, a bulk download, or a new app grant? | E | Alert rules that cover AI apps and grants, and recent alerts | Logging and alerting |
+| 4.3 | Are changes to AI settings caught and compared with what was agreed? | E | Setting change history, and the `standards-drift` result if a baseline exists | Logging and alerting |
+| 4.4 | If AI leaks data, gives a harmful answer, or an agent misbehaves, does the incident plan say what to do and who to call? | E | The incident plan, searched for AI scenarios and named contacts | Documentation |
+| 4.5 | Is AI on the agenda of a regular client meeting, with notes kept? | E | Meeting tickets or notes from the last two quarters that mention AI | Ticketing, documentation |
 
-## 5. Monitoring and evidence
+## 5. Decisions and people
 
-| # | Check | Stage | Good looks like | Gap looks like | Families |
-|---|---|---|---|---|---|
-| 5.1 | Usage is measured | F | A report of active users and how often, with a baseline | No idea who uses AI | AI vendor admin, license data |
-| 5.2 | Logs of AI activity are on and kept | F | Audit logging enabled with a retention period that fits the client | Logging off, or retained for days | Logging, AI vendor admin |
-| 5.3 | Risky patterns raise alerts | E | Alerts for unusual volume, odd data movement, or new connections | Nothing alerts | Logging |
-| 5.4 | Cost and value are tracked | E | Spend compared with use and results, reviewed regularly | Spend visible only on an invoice | License data, documentation |
-| 5.5 | Settings changes are reviewed | E | Changes to AI settings are logged and reviewed against an accepted baseline | Settings drift unnoticed | Logging, `standards-drift` |
-| 5.6 | Incident steps cover AI | E | A written plan for a data leak, a harmful output, or a rogue agent, with named contacts | The incident plan never mentions AI | Documentation |
+| # | Question | Stage | Pull or ask | Families |
+|---|---|---|---|---|
+| 5.1 | Who at the client can say yes or no to AI, and is that person still there? | F | A named decision maker in client records, checked against active accounts | Documentation, identity and sign-in |
+| 5.2 | What does the client want AI to achieve, in order of priority? | F | Goals recorded in QBR notes or planning documents. If none, ask | Documentation |
+| 5.3 | Has the client decided which AI actions need a human sign-off before they happen? | E | A recorded decision on actions such as sending, deleting, or paying. If none, ask | Documentation |
+| 5.4 | Do staff have written rules for AI use, and have they confirmed reading them? | F | The rules document, its date, and confirmation records | Documentation, training |
+| 5.5 | When someone gets an exception, is it written down with a reason and an end date? | E | Exception records in tickets or documents, and any that have run past their end date | Ticketing, documentation |
+| 5.6 | How does a new tool, connector, or agent get approved, and is there a trail? | E | The approval steps and past requests in tickets | Ticketing, applications |
+| 5.7 | When a tool is blocked, is an allowed tool offered for that task? | E | Block rules compared with the allowed list | Applications, documentation |
+| 5.8 | Did a small group try AI first, and did the trial end with a recorded result? | F | Trial group membership, dates, and the outcome notes | Identity and sign-in, documentation |
+| 5.9 | Could the client switch AI back off quickly if something went wrong? | F | Written steps for removing seats and connectors, and whether anyone has walked through them | Documentation |
+| 5.10 | Is there a known route for AI questions, and can the service desk answer the common ones? | E | A help page or runbook, and AI tickets with their outcomes | Ticketing, documentation |
+| 5.11 | Do staff know when they must double-check AI output before using it? | F | Guidance on checking output, and where it is taught | Documentation, training |
+| 5.12 | Has staff AI knowledge been measured, and does guidance differ by job? | E | Assessment results with dates, and job-specific material | Training, documentation |
+| 5.13 | Are there go-to people inside teams that colleagues can ask? | E | Names recorded in client documentation. If none, ask | Documentation |
+| 5.14 | For regulated clients, are the sector's rules tied to how AI is used, including which records are kept? | A | A mapping document and log retention settings for AI apps | Documentation, logging and alerting |
 
-## 6. Rollout and support
+## When tools cannot answer
 
-| # | Check | Stage | Good looks like | Gap looks like | Families |
-|---|---|---|---|---|---|
-| 6.1 | A defined pilot group goes first | F | A named group, an end date, and success measures | Rolled to everyone at once | Identity, documentation |
-| 6.2 | The rollout has a way back | F | A written rollback path, tested or at least reviewed | No plan to undo | Documentation |
-| 6.3 | Support is ready | E | A runbook, a place to ask for help, and a service desk that can answer first questions | Users on their own after launch | Ticketing, documentation |
-| 6.4 | Custom assistants and agents are registered | A | A list with owner, purpose, data reached, and retirement date | Agents nobody can account for | AI vendor admin, documentation |
-| 6.5 | Custom builds move through test before use | A | A separate test step and a release check | Built and used in the same place | Documentation, AI vendor admin |
-
-## 7. People and habits
-
-| # | Check | Stage | Good looks like | Gap looks like | Families |
-|---|---|---|---|---|---|
-| 7.1 | Staff knowledge was measured | E | A baseline of what staff know, with a date | Training assumed | Training |
-| 7.2 | Guidance fits each role | E | Role-specific examples and limits | One generic slide for everyone | Training, documentation |
-| 7.3 | Local champions exist | E | Named people in teams who help others | No peer help | Documentation |
-| 7.4 | Output checking is a rule | F | A standard for when a person must verify AI output before use | Output pasted into client work unchecked | Documentation, training |
-| 7.5 | Regulated work is mapped | A | Rules that apply to the client's data and sector are mapped to AI use, with retention and audit trails | Regulated data in scope and no mapping | Documentation, logging |
-
-## Manual evidence interview
-
-When tools cannot answer a check, ask the client owner the matching question
-and record the answer as Stated evidence with the date. A Stated answer can
-make a check Partly met. It cannot make it Met unless the check is about
-having a decision or a person, and the person named is confirmed.
+Ask the client owner the matching question and record the answer as Stated
+evidence with the date and who gave it. Stated evidence can make a check
+Partly met. It can make a check Met only when the question is about a
+decision or a named person and the person is confirmed.

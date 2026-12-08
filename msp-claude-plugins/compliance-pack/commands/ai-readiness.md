@@ -36,8 +36,8 @@ reads whatever is connected through the gateway and changes nothing.
    an overall score only when coverage is at least 60 percent.
 5. **Report.** Lead with contradictions and the top gaps, then the area
    summary, the full check table, and the drafts.
-6. **Offer drafts.** Ticket text, a one-page acceptable-use outline, an
-   approved-tools list outline, and QBR talking points. Create nothing
+6. **Offer drafts.** Ticket text, an outline of AI use rules for staff,
+   an allowed-tools list outline, and QBR talking points. Create nothing
    automatically. If the tech approves a specific ticket, search for an open
    duplicate first and then create that one ticket.
 

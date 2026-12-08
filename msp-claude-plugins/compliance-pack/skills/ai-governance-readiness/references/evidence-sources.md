@@ -27,10 +27,10 @@ and report the disagreement as a finding.
 
 ## Cross-skill inputs
 
-- `shadow-ai` supplies check 2.3 when it has been run for the client. Quote its
+- `shadow-ai` supplies check 2.1 when it has been run for the client. Quote its
   coverage limits. If it has not been run, offer to run it, do not repeat its
   scan here.
-- `standards-drift` supplies check 5.5 when a baseline exists.
+- `standards-drift` supplies check 4.3 when a baseline exists.
 - `evidence-mapping` defines how to weigh Configured against Documented
   evidence for any check in this list.
 
