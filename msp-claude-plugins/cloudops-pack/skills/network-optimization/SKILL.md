@@ -141,9 +141,10 @@ finding test, and its minimum evidence are in
 type at the site.
 
 - **Finding:** at least one covered device meets the finding test with the
-  minimum evidence. **Single-reading exception:** evidence below the minimum
-  is still a Finding when it shows the problem on its own (a port at half
-  duplex, a backup link reported failed); mark it Confidence: single reading.
+  minimum evidence. Name any covered devices that lack the minimum evidence.
+  **Single-reading exception:** evidence below the minimum is still a
+  Finding when it shows the problem on its own (a port at half duplex, a
+  backup link reported failed); mark it Confidence: single reading.
   The exception never applies to a test that needs a sustained condition, a
   trend, or a rising counter.
 - **No issue found:** every covered device has the minimum evidence and none
@@ -169,13 +170,16 @@ applies:
    least one is Not assessed.
 4. **Partially assessed (missing checks)** if at least one check is No issue
    found and at least one is Not assessed. Wi-Fi with clean `channel_plan`
-   and `channel_width` snapshots but no utilization, density, or roaming
-   samples is Partially assessed.
+   and `channel_width` checks (channel, width, and neighbour data) but no
+   density or roaming samples is Partially assessed.
 5. **No issue found** if at least one check is No issue found and every other
    check is No issue found or Not applicable.
 
 Whatever the domain status, the cell names every Not assessed check with its
-reason and every Not applicable check with its reason and evidence.
+reason, every Not applicable check with its reason and evidence, and, for
+every check including a Finding, each covered device that lacks the minimum
+evidence. A Finding on one device never hides another
+device that was not assessed.
 
 **JSON cell fields.**
 
@@ -186,7 +190,11 @@ reason and every Not applicable check with its reason and evidence.
   `finding` and `no_issue_found` carry `evidence` and `source`, and a Finding
   under the single-reading exception adds `"confidence": "single_reading"`.
   `not_assessed` carries `reason`. `not_applicable` carries `reason`,
-  `evidence`, and `source`.
+  `evidence`, and `source`. `finding` and `not_assessed` also carry
+  `missing_devices`: every covered device without the minimum evidence for
+  that check, or an empty list when there are none. (No issue found
+  already needs evidence for every device, and Not applicable has no
+  covered devices.)
 - `missing_checks`: exactly the checks whose status is `not_assessed`.
 - `not_applicable_checks`: exactly the checks whose status is
   `not_applicable`.
@@ -205,14 +213,14 @@ Fake values:
   "missing_checks": ["roaming", "band_steering", "coverage"],
   "not_applicable_checks": [],
   "checks": [
-    {"check": "client_density", "status": "finding", "evidence": "AP-2F-EAST: 41 active clients at busy hour on 6 of 7 days", "source": "meraki execute_api"},
-    {"check": "channel_plan", "status": "no_issue_found", "evidence": "snapshot: all 4 APs on 2.4 GHz channels 1, 6, 11", "source": "meraki execute_api"},
+    {"check": "client_density", "status": "finding", "evidence": "AP-2F-EAST: 41 active clients at busy hour on 6 of 7 days", "source": "meraki execute_api", "missing_devices": ["AP-3F-WEST"]},
+    {"check": "channel_plan", "status": "no_issue_found", "evidence": "snapshot: all 4 APs on 2.4 GHz channels 1, 6, 11; neighbour data shows no two overlapping APs share a channel", "source": "meraki execute_api"},
     {"check": "channel_width", "status": "no_issue_found", "evidence": "snapshot: all 4 APs at 20 MHz on 2.4 GHz and 40 MHz on 5 GHz", "source": "meraki execute_api"},
     {"check": "channel_utilization", "status": "no_issue_found", "evidence": "all 4 APs below 30% at busy hour on 7 of 7 days", "source": "meraki execute_api"},
     {"check": "legacy_rates", "status": "no_issue_found", "evidence": "snapshot: minimum bitrate 12 Mbps on all SSIDs", "source": "meraki execute_api"},
-    {"check": "roaming", "status": "not_assessed", "reason": "connected tool returned no per-client signal history"},
-    {"check": "band_steering", "status": "not_assessed", "reason": "no per-client band data returned"},
-    {"check": "coverage", "status": "not_assessed", "reason": "no AP neighbour or signal data returned"}
+    {"check": "roaming", "status": "not_assessed", "reason": "failed-connection history returned, but no per-client signal history, so the poor-signal test has no evidence", "missing_devices": ["Contoso-Staff"]},
+    {"check": "band_steering", "status": "not_assessed", "reason": "no per-client band data returned", "missing_devices": ["Contoso-Staff"]},
+    {"check": "coverage", "status": "not_assessed", "reason": "neighbour data returned, but no client drop history, so the drop test has no evidence", "missing_devices": ["AP-1F-LOBBY", "AP-2F-EAST", "AP-2F-WEST", "AP-3F-WEST"]}
   ]
 }
 ```

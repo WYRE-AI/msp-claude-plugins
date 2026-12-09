@@ -22,6 +22,15 @@ Every finding test below uses "sustained" or a snapshot as stated in its
 minimum evidence. Evidence below the minimum can still be a Finding only
 under the single-reading exception in SKILL.md step 2.
 
+Where a finding test has more than one part (joined by "or" or a
+semicolon), each part that applies needs its own evidence, as listed in the
+minimum evidence column. A check is No issue found only when every
+applicable part has that evidence for every covered device and none is met.
+Evidence for one part never stands in for missing evidence for another: if
+any applicable part lacks its evidence and no part is a Finding, the check
+is Not assessed, and the reason names the part without evidence. A Finding
+needs only the evidence for the part it meets.
+
 ## 1. Internet links and failover (`internet_links`)
 
 | Check id | Applies to | Finding test | Minimum evidence |
@@ -66,14 +75,14 @@ when site context shows no voice or video platform in use.
 
 | Check id | Applies to | Finding test | Minimum evidence |
 |---|---|---|---|
-| `channel_plan` | Each AP | 2.4 GHz radio on a channel other than 1, 6, or 11; same-channel neighbours only with evidence of contention (overlapping coverage plus `channel_utilization` above 50% on that channel) | Snapshot of channel for every AP at the site |
+| `channel_plan` | Each AP | 2.4 GHz radio on a channel other than 1, 6, or 11; same-channel neighbours only with evidence of contention (overlapping coverage plus `channel_utilization` above 50% on that channel) | Snapshot of channel for every AP at the site, plus AP neighbour data showing which APs overlap; where overlapping APs share a channel, `channel_utilization` samples for those radios on at least 3 days. No issue found needs all of it |
 | `channel_width` | Each AP radio | 40 MHz or wider on 2.4 GHz; 80 MHz or wider on 5 GHz where 4 or more APs hear each other | Snapshot of width for every AP at the site, plus neighbour data for the 5 GHz test |
 | `channel_utilization` | Each AP radio | Sustained busy-hour utilization above 50% | Per-AP samples at busy hour on at least 3 days |
 | `client_density` | Each AP | Sustained busy-hour count above 30 active clients, or above 15 on an AP serving voice | Per-AP client counts at busy hour on at least 3 days |
-| `roaming` | Each SSID | Sustained: more than 10% of client samples below -75 dBm while a stronger AP is in range, or failed connection or authentication rate above 5% | Per-client signal or failed-connection history on at least 3 days |
+| `roaming` | Each SSID | Sustained: more than 10% of client samples below -75 dBm while a stronger AP is in range, or failed connection or authentication rate above 5% | Both of: per-client signal history with neighbouring AP signal (to show whether a stronger AP was in range), and failed-connection or authentication history, each on at least 3 days. No issue found needs both; one never substitutes for the other |
 | `band_steering` | Each dual-band SSID | More than 30% of dual-band clients on 2.4 GHz at busy hour | Busy-hour snapshot of band per dual-band client, plus the band-steering setting |
 | `legacy_rates` | Each SSID or RF profile | Minimum bitrate below 12 Mbps, or 802.11b rates enabled | Snapshot of the minimum bitrate setting per SSID or RF profile |
-| `coverage` | Each AP | An AP heard above -65 dBm by 3 or more other APs (heavy overlap), or sustained client drops with no other AP in range | AP neighbour or signal data for the site; placement alone is not enough |
+| `coverage` | Each AP | An AP heard above -65 dBm by 3 or more other APs (heavy overlap), or sustained client drops with no other AP in range | AP neighbour data for the overlap test, plus client drop history on at least 3 days with neighbour data for the drop test; placement alone is not enough. No issue found needs both |
 
 The `wifi` domain is Not applicable only with positive evidence of no APs:
 for example, no wireless controller or Meraki wireless network for the site
@@ -91,9 +100,9 @@ controller.
 | Check id | Applies to | Finding test | Minimum evidence |
 |---|---|---|---|
 | `duplex_speed` | Each switch, firewall, and server-facing port | A port at half duplex; a port at 100 Mbps where both ends are gigabit capable | Snapshot of negotiated duplex and speed per port, plus far-end capability for the speed half |
-| `interface_errors` | Each switch and firewall port | CRC, FCS, or alignment errors that rise between readings; discards that rise on a port below 70% busy-hour use | Two or more counter readings at least 24 hours apart, or an error-rate statistic covering the window |
+| `interface_errors` | Each switch and firewall port | CRC, FCS, or alignment errors that rise between readings; discards that rise on a port below 70% busy-hour use | Two or more readings of the error and discard counters at least 24 hours apart, or an error-rate statistic covering the window, plus busy-hour utilization for any port whose discards rise |
 | `flapping` | Each switch and firewall port | More than 3 down/up transitions in 24 hours on any day in the window | Port up/down event history covering the window |
-| `loop_signs` | Each switch | Any MAC-flap event; sustained broadcast or multicast above 5% of a port's traffic | Broadcast or multicast rate statistics, or MAC-move events, covering the window |
+| `loop_signs` | Each switch | Any MAC-flap event; sustained broadcast or multicast above 5% of a port's traffic | Both of: MAC-move or MAC-flap events covering the window, and broadcast or multicast rate statistics covering the window. No issue found needs both |
 | `spanning_tree` | Each switch with redundant links | More than 10 topology changes per day on 3 or more days; root bridge not on the documented core switch; spanning tree off on a switch with redundant links | Snapshot of spanning-tree config and root bridge, plus topology-change counts at two readings at least 24 hours apart or event history |
 | `uplink_oversubscription` | Each access switch uplink | Sustained busy-hour uplink use above 80% | Uplink utilization at busy hour on at least 3 days |
 
@@ -128,7 +137,7 @@ against, `version_age` is Not assessed for those devices; `end_of_life` and
 | `resolver_choice` | Resolvers handed to clients at the site | A resolver not on the client's documented resolver list, or an unfiltered public resolver where DNS filtering is documented | Snapshot of the resolvers handed to clients (DHCP or edge config) plus the documented resolver list |
 | `single_point` | Resolvers handed to clients at the site | Only one resolver handed to clients | Snapshot of the resolvers handed to clients (DHCP or edge config) |
 | `response_time` | Resolvers used by the site | Sustained median lookup above 50 ms, or timeouts above 1% | Lookup timing samples on at least 3 days |
-| `split_dns` | Sites with a documented internal domain | Any internal-name lookup failure, or internal names sent to a public resolver first | Documented internal domain plus resolver order or internal-name lookup results |
+| `split_dns` | Sites with a documented internal domain | Any internal-name lookup failure, or internal names sent to a public resolver first | Documented internal domain plus both the resolver order and internal-name lookup results. No issue found needs both |
 
 Recommendations keep DNS filtering and logging in place. Move to a closer
 filtered resolver, add a secondary, add local caching on the firewall or a
@@ -146,7 +155,7 @@ record at all means Not assessed.
 | `tunnel_stability` | Each site-to-site tunnel or SD-WAN path | More than 3 drops in 24 hours on any day in the window, or down for more than 1 hour while the site was up | Tunnel status history covering the window |
 | `path_choice` | Each SD-WAN policy carrying voice or video | Sustained: voice or video on a path whose loss, latency, or jitter fails the `quality` tests while another path passes | Snapshot of path policy plus per-path quality samples on at least 3 days |
 | `throughput_cap` | Each VPN or SD-WAN appliance | Sustained busy-hour tunnel throughput at or above 85% of the appliance's VPN throughput rating | Tunnel throughput at busy hour on at least 3 days plus the appliance's rating |
-| `mtu_mss` | Each tunnel | Fragmentation counters that rise between readings, or tunnel MTU below 1500 with no MSS clamp | Snapshot of tunnel MTU and MSS settings, or fragmentation counters at two readings at least 24 hours apart |
+| `mtu_mss` | Each tunnel | Fragmentation counters that rise between readings, or tunnel MTU below 1500 with no MSS clamp | Both of: a snapshot of tunnel MTU and MSS settings, and fragmentation counters at two readings at least 24 hours apart. No issue found needs both |
 | `remote_user_vpn` | Each remote-access VPN gateway | Full tunnel with no split policy for approved cloud apps while the gateway sits at sustained busy-hour throughput or CPU above 80% | Snapshot of the remote-access VPN policy plus throughput or CPU at busy hour on at least 3 days |
 
 The `vpn_sdwan` domain, or a single check in it, is Not applicable only when
@@ -190,8 +199,11 @@ marked Also a security finding. Outdated firmware is covered by the
 | `segmentation` | The site LAN | Users, servers, printers, cameras, phones, and IoT on one VLAN or subnet | Snapshot of VLANs or subnets plus the device inventory by role |
 | `guest_wifi` | Each guest SSID | Open guest SSID with no client isolation, or a guest SSID on a business VLAN or with no rule blocking business subnets | Snapshot of the guest SSID's VLAN, client isolation, and firewall rules |
 | `wireless_security` | Each business SSID | Open, WEP, or WPA with TKIP on a business SSID | Snapshot of each business SSID's security mode |
-| `monitoring_coverage` | Each network device in the documentation or RMM inventory | A network device with no monitoring or no log forwarding | Device inventory from the documentation tool or RMM plus the monitored device list |
+| `monitoring_coverage` | Each network device in the documentation or RMM inventory | A network device with no monitoring or no log forwarding | Device inventory from the documentation tool or RMM, plus both the monitored device list and each device's log-forwarding setting or the log platform's source list. No issue found needs both |
 | `admin_accounts` | Each firewall, switch, and AP controller | A default or shared admin account in use | Snapshot of local admin accounts, or the documented account list |
+
+Detect from config and inventory only; never connect to, scan, or port-test
+a WAN address, and never try a login or default credentials.
 
 `guest_wifi` is Not applicable only when the SSID list snapshot shows no
 guest SSID. `guest_wifi` and `wireless_security` are Not applicable when the

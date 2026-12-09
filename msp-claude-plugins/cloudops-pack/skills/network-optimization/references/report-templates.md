@@ -32,7 +32,7 @@ compensating control. The report does not endorse these.
 
 | Domain | Status | Note |
 |---|---|---|
-| Internet links and failover (`internet_links`) | Finding / No issue found / Partially assessed / Not assessed / Not applicable | [Not assessed checks with reasons; Not applicable checks with reason, evidence, and source] |
+| Internet links and failover (`internet_links`) | Finding / No issue found / Partially assessed / Not assessed / Not applicable | [Not assessed checks with reasons; Not applicable checks with reason, evidence, and source; devices without the minimum evidence, per check, including Finding checks] |
 | Latency, jitter, loss, prioritization (`quality`) | | |
 | Wi-Fi (`wifi`) | | |
 | Wired (`wired`) | | |
@@ -52,8 +52,9 @@ that needs a sustained condition, a trend, or a rising counter. Not applicable n
 positive evidence from a named source, and is never inferred from missing
 data, a missing connector, or a failed call; without that evidence the
 check or domain is Not assessed. The Note lists every Not assessed check
-with its reason and every Not applicable check with its reason and
-evidence, whatever the cell status.
+with its reason, every Not applicable check with its reason and
+evidence, and, for every check including a Finding, each covered device
+that lacks the minimum evidence, whatever the cell status.
 
 ### JSON cell examples
 
@@ -69,9 +70,9 @@ Missing timing does not hide other DNS checks (fake values):
   "missing_checks": ["response_time"],
   "not_applicable_checks": ["split_dns"],
   "checks": [
-    {"check": "single_point", "status": "finding", "evidence": "snapshot: firewall DHCP hands out one resolver, no secondary", "source": "firewall connector"},
+    {"check": "single_point", "status": "finding", "evidence": "snapshot: firewall DHCP hands out one resolver, no secondary", "source": "firewall connector", "missing_devices": []},
     {"check": "resolver_choice", "status": "no_issue_found", "evidence": "snapshot: clients get the filtered resolver on the client's documented list", "source": "firewall connector"},
-    {"check": "response_time", "status": "not_assessed", "reason": "no connected tool returns lookup timing"},
+    {"check": "response_time", "status": "not_assessed", "reason": "no connected tool returns lookup timing", "missing_devices": ["firewall DHCP resolver"]},
     {"check": "split_dns", "status": "not_applicable", "reason": "no internal domain", "evidence": "site record states the office has no internal domain or local DNS server", "source": "documentation tool"}
   ]
 }
