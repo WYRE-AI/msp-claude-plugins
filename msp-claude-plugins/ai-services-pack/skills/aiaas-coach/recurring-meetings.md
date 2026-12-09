@@ -26,16 +26,19 @@ Ask the MSP: which cadence can you actually sustain across all your customers?
 4. Ask: who prepares the report, and how many minutes will it take per customer?
 5. Ask: how will you track actions between meetings?
 
-## Sample agenda: monthly or quarterly AI review (compare after their draft)
+## Sample agenda: quarterly AI review, 45 minutes (compare after their draft)
 1. Last actions (3 minutes): what was decided last time, what's done.
-2. Discovery update (7 minutes): new AI tools or connections found since last time, with usage levels.
-3. Policy and governance (7 minutes): requests for new tools or exceptions, incidents or near misses, policy changes needed.
+2. Discovery update (6 minutes): new AI tools or connections found since last time, with usage levels.
+3. Policy and governance (6 minutes): requests for new tools or exceptions, incidents or near misses, policy changes needed.
 4. Agents and access (5 minutes): inventory changes, permission reviews, anything customer-built (see customer-built-apps.md).
 5. Spend (5 minutes): spend against budget, seats active versus purchased, alerts and what triggered them.
-6. Value (8 minutes): what is working, hours saved where measured, use cases in progress, adoption by team.
+6. Value (7 minutes): what is working, hours saved where measured, use cases in progress, adoption by team.
 7. Education (3 minutes): upcoming workshops, common questions.
-8. Roadmap and decisions (7 minutes): next quarter's priorities and the decisions needed today.
-9. Actions and owners (5 minutes): recap with names and dates.
+8. Roadmap and decisions (6 minutes): next quarter's priorities and the decisions needed today.
+9. Actions and owners (4 minutes): recap with names and dates.
+Total: 3 + 6 + 6 + 5 + 5 + 7 + 3 + 6 + 4 = 45 minutes. For a 60-minute quarterly slot, give the extra time to value and roadmap.
+
+Monthly review, 30 minutes: last actions (3), discovery update (5), policy and governance, including agents and access (5), spend (5), value (5), decisions (4), actions and owners (3). Total: 3 + 5 + 5 + 5 + 5 + 4 + 3 = 30 minutes. Cover education at the quarterly review.
 
 ## Metrics to bring
 Use only data you have. Do not invent a metric because it looks good.

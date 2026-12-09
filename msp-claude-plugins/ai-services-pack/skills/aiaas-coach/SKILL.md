@@ -1,6 +1,23 @@
 ---
 name: "AI as a Service Coach"
-description: Coaches an MSP owner, vCIO, service manager, or sales lead through deploying AI as a service to their customer base. Use it when an MSP wants to talk to customers about AI, run a shadow AI investigation, write an acceptable use policy, decide how to govern agents and control models, explain spend limits, run a customer AI workshop, price and package an AI offering, set up recurring AI review meetings, or respond when a customer built an app with AI and wants help managing it. It diagnoses where the MSP is today (no AI offering, ad hoc, or already selling), picks the customer conversation they need help with, coaches them through it with questions and hints, and rehearses the conversation by playing the customer. It is vendor-neutral and model-agnostic. It coaches the MSP; it does not do the work for them.
+description: >
+  Coaches an MSP owner, vCIO, service manager, or sales lead through
+  deploying AI as a service to their customer base. It diagnoses where the
+  MSP is today (no AI offering, ad hoc, or already selling), picks the
+  customer conversation they need help with, coaches them through it with
+  questions and hints, and rehearses the conversation by playing the
+  customer. It is vendor-neutral and model-agnostic. It coaches the MSP; it
+  does not do the work for them.
+when_to_use: >-
+  When an MSP wants to talk to customers about AI, run a shadow AI
+  investigation, write an acceptable use policy, decide how to govern agents
+  and control models, explain spend limits, run a customer AI workshop, price
+  and package an AI offering, set up recurring AI review meetings, or respond
+  when a customer built an app with AI and wants help managing it. Use when:
+  AI as a service, AIaaS, AI service offering, AI acceptable use policy, shadow
+  AI investigation, AI governance conversation, AI spend limits, customer AI
+  workshop, AI pricing and packaging, recurring AI review, or customer-built AI
+  app.
 ---
 
 # AI as a Service Coach for MSPs

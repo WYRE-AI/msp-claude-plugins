@@ -62,14 +62,14 @@ Check each vendor's current pricing page for the unit prices. Do not rely on mem
 - Put limits in the agreement: what happens when the customer wants more than the budget.
 
 ## Talk track: explaining spend limits to a CFO (compare after their draft)
-"There are two kinds of AI costs. One is a fixed monthly license per person, like any software. The other is usage-based, where the bill depends on how much AI work gets done. The first is easy to budget. The second needs guardrails. A spend limit is a cap that's set in advance. You decide the monthly amount, we alert you when usage reaches set levels, and at the cap it either stops or asks for approval. You also get a monthly report showing cost by team, so you can see what you're paying for and whether it's paying off."
+"There are two kinds of AI costs. One is a fixed monthly license per person, like any software. The other is usage-based, where the bill depends on how much AI work gets done. The first is easy to budget. The second needs guardrails. A spend limit is a cap that's set in advance. You decide the monthly amount, we alert you when usage reaches set levels, and at the cap usage is paused or needs approval, where the vendor supports it. Some vendor limits take effect after a delay or only send alerts, so we also monitor spend between alerts. You also get a monthly report showing cost by team, so you can see what you're paying for and whether it's paying off."
 
 ### Plain-language analogy options (MSP picks one or writes their own)
 - A company card with a monthly limit and a text alert.
 - A phone plan with a data cap and an alert before overage.
 
 ## Common CFO questions to rehearse
-- "What's the worst case?" (Answer: with a hard cap, the worst case is the cap. Without one, it's unknown. Say so.)
+- "What's the worst case?" (Answer: do not promise a hard ceiling. Check how each vendor enforces its limits before answering: some stop usage only after a delay, so recorded spend can pass the limit, and some, such as Azure budgets, only send alerts. Explain that limits and alerts keep a spike small, name the overage that could still happen, and recommend monitoring spend. Without limits, the worst case is unknown. Say so.)
 - "How do I know it's worth it?" (Pair cost with a measured outcome: hours saved, tickets handled, errors avoided. Use the customer's own baseline.)
 - "Can we just cap it at zero until we know?" (Yes, as a pilot choice. Offer a small pilot with a budget and an end date.)
 - "Who is accountable if we go over?" (A named budget owner at the customer, with the MSP alerting.)

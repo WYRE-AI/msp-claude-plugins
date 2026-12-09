@@ -158,7 +158,7 @@ Coach: Good. Rehearsal: I'm the CFO, calm but numbers-driven.
 
 Coach (as CFO): "What's the worst case if this happens again?"
 
-MSP: With a cap in place, the worst case is the cap. Today there isn't one, so I can't give you a ceiling, and I'd rather say that than guess.
+MSP: With limits and alerts in place, a repeat would be caught and kept small, but I won't promise a hard ceiling. Some vendor limits take effect after a delay, some only alert, and during the day an approval can raise the limit. I'll confirm how this vendor enforces its limits, and we'll monitor spend. Today there are no limits, so I can't give you a worst case, and I'd rather say that than guess.
 
 Coach (as CFO): "How do I know it's worth the money?"
 

@@ -38,8 +38,10 @@ Ask the MSP to do the math on a real example first.
 3. Overhead: account management, tooling for reporting, insurance, training for your own team.
 4. Total monthly cost per customer.
 5. Price: what the customer pays.
-6. Gross margin = (price minus total cost) divided by price.
-7. Check against effective hourly rate: price divided by hours worked. If that falls below normal service rates, the package is under-scoped.
+6. Margin, two ways, so the MSP can compare with their other services:
+   - Gross margin = (price minus direct tool costs minus labor) divided by price. This leaves overhead out.
+   - Margin after overhead = (price minus total cost) divided by price.
+7. Check against effective labor rate: (price minus direct tool costs minus overhead) divided by hours worked. This is what the customer pays per hour of labor once the non-labor costs are covered. If that falls below normal service rates, the package is under-scoped.
 
 ### Illustrative example (made-up numbers, not market data)
 A 40-user customer on a Managed-tier package:
@@ -48,8 +50,9 @@ A 40-user customer on a Managed-tier package:
 - Overhead allocation: made-up $40
 - Total cost: $500
 - Price at a made-up $18 per user per month = $720
-- Gross margin: (720 minus 500) divided by 720, about 31%
-- Effective rate: 720 divided by 5 hours = $144 per hour of labor
+- Gross margin: (720 minus 160 minus 300) divided by 720 = 260 divided by 720, about 36%
+- Margin after overhead: (720 minus 500) divided by 720 = 220 divided by 720, about 31%
+- Effective labor rate: (720 minus 160 minus 40) divided by 5 hours = 520 divided by 5 = $104 per hour of labor
 The point is the method. The MSP replaces every number with their own.
 
 ### Illustrative price ranges (made up for practice, not market data)
@@ -100,4 +103,4 @@ Offer two options with trade-offs: for example, an assessment first with credit 
 - Add-ons:
 
 ## Criteria for the coach to check
-Margin math includes labor; scope has exclusions; the MSP can state their effective hourly rate; the price is justified by outcomes, not tool cost; no unlabeled market claims.
+Margin math includes labor; scope has exclusions; the MSP can state their effective labor rate; the price is justified by outcomes, not tool cost; no unlabeled market claims.

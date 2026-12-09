@@ -26,7 +26,7 @@ The MSP can guide a customer through the decisions that make a short, usable AI 
 3. Approved tools: a table or list with tool name, plan or account type, approved uses, and who can use it.
 4. Conditional tools: allowed with conditions (pilot group, no sensitive data, manager approval).
 5. Prohibited tools and uses: blocked tools and uses nobody may do.
-6. Data rules: what may never be entered (by data category), what may be entered only in approved tools, what is fine anywhere.
+6. Data rules: what may never be entered (by data category), what may be entered only in approved tools with output checked, and what is fine in any approved tool.
 7. Accounts: work accounts only for work, no personal accounts for work data, how to sign in.
 8. Human review: output must be checked by a person before it is used externally or for decisions about people, money, health, legal matters, or safety.
 9. Disclosure and attribution: when customers or others must be told that AI was used, per the customer's decision and any contract.
@@ -44,7 +44,7 @@ The MSP can guide a customer through the decisions that make a short, usable AI 
 Ask the MSP to predict which decisions will be hardest for this customer.
 - Which AI tools are approved, conditional, and blocked? Which plan for each?
 - Are personal AI accounts allowed for any work use? (Many customers say no for anything involving company data.)
-- What data categories are red (never), yellow (approved tools only), and green (free)?
+- What data categories are red (never), yellow (approved tools only, output checked), and green (fine in any approved tool)?
 - Who approves new tools and exceptions, and what is the target turnaround?
 - Can staff connect AI tools to company email, files, or calendars? Who approves each connection?
 - Are agents allowed? Which actions need human approval?
