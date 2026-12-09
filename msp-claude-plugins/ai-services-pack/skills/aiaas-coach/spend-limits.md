@@ -6,7 +6,7 @@ Coach note: the MSP drafts their own explanation first. Use the sections below t
 The MSP can explain what spend limits are, where AI costs come from, how to set budgets and alerts, and how to explain all of it to an owner or CFO in plain language.
 
 ## What a spend limit is
-A spend limit is a cap, set in advance, on how much AI usage a person, team, app, or agent can consume in a period. When usage approaches the cap, someone is alerted. When it reaches the cap, usage slows, stops, or needs approval, depending on what was agreed. It exists so a surprise, such as a runaway loop or a very heavy user, doesn't become a surprise invoice.
+A spend limit is a cap, set in advance, on how much AI usage a person, team, app, or agent can consume in a period. When usage approaches the cap, someone is alerted. When it reaches the cap, usage slows, stops, or needs approval, depending on what was agreed and what the vendor's controls can enforce. Not every control stops usage: some take effect after a delay, so spend can pass the cap, and some, such as Azure budgets, only send alerts, so usage continues until someone acts. It exists so a surprise, such as a runaway loop or a very heavy user, doesn't become a surprise invoice.
 
 ## Where AI costs come from
 Ask the MSP to list the cost types they know before showing this list.
@@ -28,14 +28,14 @@ Check each vendor's current pricing page for the unit prices. Do not rely on mem
 2. Ask which are seat-based and which are usage-based.
 3. Ask who at the customer should own the AI budget.
 4. Ask what the customer would consider a "surprise" and at what amount.
-5. Ask what should happen when a limit is hit: stop, slow, or ask for approval. Offer two options with tradeoffs.
+5. Ask what should happen when a limit is hit: stop, slow, or ask for approval. Offer two options with tradeoffs, and check which of them the vendor's controls can actually enforce.
 
 ## Budget method (fill-in)
 1. Inventory: every AI tool, plan, owner, monthly cost, billing method.
 2. Baseline: three months of actual spend, or a first-month estimate labeled as an estimate.
 3. Allocation: assign cost to a department, project, or app where possible. Without attribution, nobody feels responsible.
 4. Monthly budget per category: seats, usage, pilots, training.
-5. Thresholds: alert at a percentage of the budget (the customer picks, for example early warning, serious warning, and hard stop).
+5. Thresholds: alert at a percentage of the budget (the customer picks, for example early warning, serious warning, and hard stop where the vendor's controls can enforce one).
 6. Response plan: who is told, who can raise the limit, how fast.
 7. Review: every month at first, then quarterly in the AI review meeting.
 
@@ -69,9 +69,9 @@ Check each vendor's current pricing page for the unit prices. Do not rely on mem
 - A phone plan with a data cap and an alert before overage.
 
 ## Common CFO questions to rehearse
-- "What's the worst case?" (Answer: do not promise a hard ceiling. Check how each vendor enforces its limits before answering: some stop usage only after a delay, so recorded spend can pass the limit, and some, such as Azure budgets, only send alerts. Explain that limits and alerts keep a spike small, name the overage that could still happen, and recommend monitoring spend. Without limits, the worst case is unknown. Say so.)
+- "What's the worst case?" (Answer: do not promise a hard ceiling. Check how each vendor enforces its limits before answering: some stop usage only after a delay, so recorded spend can pass the limit, and some, such as Azure budgets, only send alerts. Explain that limits and alerts reduce the risk but do not guarantee a ceiling: an alert-only control does not stop usage, so an overage continues until someone acts, and a delayed limit can let spend pass it. Name the overage that could still happen, say who acts on an alert and how fast, and recommend monitoring spend. Without limits, the worst case is unknown. Say so.)
 - "How do I know it's worth it?" (Pair cost with a measured outcome: hours saved, tickets handled, errors avoided. Use the customer's own baseline.)
-- "Can we just cap it at zero until we know?" (Yes, as a pilot choice. Offer a small pilot with a budget and an end date.)
+- "Can we just cap it at zero until we know?" (Yes, as a pilot choice, if the vendor can block usage. If its controls only alert, turn the usage-based feature off instead. Offer a small pilot with a budget and an end date.)
 - "Who is accountable if we go over?" (A named budget owner at the customer, with the MSP alerting.)
 - "Will prices change?" (They might. Review vendor pricing at each quarterly meeting.)
 
@@ -89,7 +89,7 @@ Check each vendor's current pricing page for the unit prices. Do not rely on mem
 - Tools and monthly cost (seat or usage):
 - Monthly budget total and by category:
 - Alert levels and recipients:
-- Limit behavior (stop, slow, approval):
+- Limit behavior (stop, slow, approval, or alert only) and any enforcement delay:
 - Review date:
 
 ## Criteria for the coach to check

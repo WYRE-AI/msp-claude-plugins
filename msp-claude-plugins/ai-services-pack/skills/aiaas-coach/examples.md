@@ -152,13 +152,13 @@ MSP: Approval during the day, hard stop at night, and an alert to me and the CFO
 
 Coach: Say why you'd choose that, so the CFO can challenge it.
 
-MSP: Because nobody is watching at night, so the cap has to do the watching.
+MSP: Because nobody is watching at night, so the cap has to do the watching. That only works if this vendor's limit actually stops usage. If it only alerts, someone has to be on call.
 
 Coach: Good. Rehearsal: I'm the CFO, calm but numbers-driven.
 
 Coach (as CFO): "What's the worst case if this happens again?"
 
-MSP: With limits and alerts in place, a repeat would be caught and kept small, but I won't promise a hard ceiling. Some vendor limits take effect after a delay, some only alert, and during the day an approval can raise the limit. I'll confirm how this vendor enforces its limits, and we'll monitor spend. Today there are no limits, so I can't give you a worst case, and I'd rather say that than guess.
+MSP: With limits and alerts in place, we'd know about a repeat much sooner, but I won't promise a hard ceiling. Some vendor limits take effect after a delay, so spend can pass them, some only alert and stop nothing until someone acts, and during the day an approval can raise the limit. I'll confirm how this vendor enforces its limits, and we'll monitor spend. Today there are no limits, so I can't give you a worst case, and I'd rather say that than guess.
 
 Coach (as CFO): "How do I know it's worth the money?"
 

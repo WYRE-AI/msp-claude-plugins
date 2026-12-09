@@ -41,7 +41,7 @@ Four layers. Ask the MSP to say what they would check at each before showing the
 ### Layer 3: Human approval and action limits
 - Define action tiers: AI may read, AI may draft, AI may do with approval, AI may never do.
 - Anything that changes a system, spends money, sends something externally, or touches people's employment or health needs a person's approval.
-- Rate limits, spend limits, and timeouts stop runaway behavior (see spend-limits.md).
+- Rate limits, spend limits, and timeouts help stop runaway behavior. Check whether each one actually blocks usage or only alerts (see spend-limits.md).
 - A kill switch: a documented way to disable an agent or connection quickly, and who can do it.
 - Prompt injection: treat anything an agent reads (email, files, web pages, tickets, chat) as untrusted input, because it can carry hidden instructions. Never give one agent both untrusted input and the right to send externally or change systems unless a person approves each of those actions.
 
