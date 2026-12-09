@@ -1,13 +1,14 @@
 # Report Templates
 
 All drafts are marked "Draft for approval". Nothing is sent, filed, or
-changed by this skill.
+changed during the review. Filing one approved ticket is a separate step the
+tech asks for afterward, as the skill describes.
 
 ## Per-client report
 
 ```
 AI Governance Readiness: <client>
-Reviewed: <date>   Stage reviewed: <Foundation | Established | Advanced>
+Reviewed: <date>   Stage reviewed: <Foundation | Established | Advanced> (includes earlier stages)
 Sources used: <families>   Not connected: <families>
 Overall: <score or "Not enough evidence for an overall score">  Coverage: <n percent>
 
@@ -20,7 +21,7 @@ Top gaps (ranked by exposure, then effort)
    Suggested fix: <plain words>   Owner: <role>   Effort: <S | M | L>
 
 Area summary
-| Area | Met | Partly met | Gap | Not assessed | Score | Coverage |
+| Area | Met | Partly met | Gap | Not assessed | Score (or "unavailable") | Coverage |
 
 Full check table
 | # | Check | Result | Evidence type | Source and date | Note |

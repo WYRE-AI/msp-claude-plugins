@@ -19,7 +19,8 @@
 
 Checks about having a decision, an owner, a list, or a plan can be Met on
 Documented evidence if the record is current. Checks about a setting,
-enforcement, or behavior need Configured evidence to be Met.
+enforcement, or behavior need Configured evidence to be Met. Stated evidence
+alone never makes a check Met. It caps the check at Partly met.
 
 ## Contradictions
 
@@ -42,10 +43,14 @@ evidence caps the check at Partly met and the report shows its date.
 ## Scoring
 
 1. For each area, count checks that are applicable at the stage reviewed.
+   Stages are cumulative: Foundation covers F checks, Established covers F
+   and E checks, and Advanced covers all checks.
 2. Coverage = assessed checks divided by applicable checks.
-3. Area score = Met checks divided by assessed checks. Count Partly met as
-   half a check.
-4. Show the score and the coverage together, for example "Data exposure: 40
+3. Area score = (Met checks plus half of Partly met checks) divided by
+   assessed checks. If an area has no assessed checks, do not calculate a
+   score: report "Score unavailable, coverage 0 percent" and name the
+   families or manual evidence that would let it be assessed.
+4. Show the score and the coverage together, for example "What AI can reach: 40
    percent met, coverage 71 percent."
 5. Give an overall score only when overall coverage is at least 60 percent.
    Otherwise write "Not enough evidence for an overall score" and list the

@@ -2,7 +2,8 @@
 
 Forty-one checks in five areas, written for this catalog. Each check is a
 question the review answers for one client, a stage (F = Foundation,
-E = Established, A = Advanced), what to pull from the tools or ask the client
+E = Established, A = Advanced; a review at a stage also covers every earlier
+stage's checks), what to pull from the tools or ask the client
 owner, and the evidence families that can supply it. Family names are in
 [evidence-sources.md](evidence-sources.md).
 
@@ -29,7 +30,7 @@ in [evidence-and-scoring.md](evidence-and-scoring.md).
 |---|---|---|---|---|
 | 2.1 | Does the client's list of allowed AI tools match what is installed and connected? | F | The allowed list, then installed software and app grants, and the difference between them. Use the `shadow-ai` result if it exists | Documentation, devices, applications |
 | 2.2 | For each allowed product, do we know whether the vendor may train on client data and how long it keeps it? | E | Notes from the vendor review, and the vendor admin setting where the connector exposes it | Documentation, AI vendor administration |
-| 2.3 | Who holds an AI seat, and how many of them use it in a month? | F | Seat assignments compared with monthly active use | License and billing, AI vendor administration |
+| 2.3 | Who holds an AI seat, and how many of them use it in a month? | F | Seat assignments compared with monthly active use. Met: both figures are known and idle seats are within the client's own target, or, with no target set, a review of idle seats is recorded in the review window. Partly met: only one figure is known, or idle seats exceed the target with no review recorded. Gap: seats go unused and nobody has looked | License and billing, AI vendor administration |
 | 2.4 | Is usage-billed AI capped, and does someone own the bill? | E | Budgets or caps on usage billing, the named owner, and any trials bought on cards found in tickets | License and billing, ticketing |
 | 2.5 | Does AI spend line up with what the client gets out of it? | E | A quarter of spend set against active users and any recorded results | License and billing, documentation |
 | 2.6 | Can every custom assistant or agent be traced to a person, a purpose, the data it touches, and an end date? | A | Agents listed in the vendor admin console compared with any register the client keeps | AI vendor administration, documentation |
@@ -79,6 +80,7 @@ in [evidence-and-scoring.md](evidence-and-scoring.md).
 ## When tools cannot answer
 
 Ask the client owner the matching question and record the answer as Stated
-evidence with the date and who gave it. Stated evidence can make a check
-Partly met. It can make a check Met only when the question is about a
-decision or a named person and the person is confirmed.
+evidence with the date and who gave it. Stated evidence alone makes a check
+Partly met at most, never Met. To reach Met, confirm the answer with a
+current record or a live setting, as
+[evidence-and-scoring.md](evidence-and-scoring.md) describes.
