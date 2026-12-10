@@ -143,8 +143,11 @@ type at the site.
 - **Finding:** at least one covered device meets the finding test with the
   minimum evidence for the part it meets. For a multi-part test, that is the
   evidence for that one part only; missing evidence for another part never
-  turns the Finding into Not assessed. Name any covered devices that lack the
-  minimum evidence.
+  turns the Finding into Not assessed, and the check stays out of
+  `missing_checks`. Name any covered devices that lack the minimum evidence,
+  and name each part of the test that lacks it with the devices or SSIDs it
+  is missing for (for example, no failure-rate history for an SSID with a
+  signal-based roaming Finding).
   **Single-reading exception:** evidence below the minimum is still a
   Finding when it shows the problem on its own (a port at half duplex, a
   backup link reported failed); mark it Confidence: single reading.
@@ -195,7 +198,9 @@ device that was not assessed.
   `not_assessed` carries `reason`. `not_applicable` carries `reason`,
   `evidence`, and `source`. `finding` and `not_assessed` also carry
   `missing_devices`: every covered device without the minimum evidence for
-  that check, or an empty list when there are none. (No issue found
+  that check, or an empty list when there are none. A `finding` with a part
+  of its test that lacks the minimum evidence also carries `missing_parts`:
+  each such part with the devices or SSIDs it is missing for. (No issue found
   already needs evidence for every device, and Not applicable has no
   covered devices.)
 - `missing_checks`: exactly the checks whose status is `not_assessed`.
