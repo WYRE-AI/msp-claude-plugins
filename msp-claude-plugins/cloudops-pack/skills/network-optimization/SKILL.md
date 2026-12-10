@@ -141,14 +141,17 @@ finding test, and its minimum evidence are in
 type at the site.
 
 - **Finding:** at least one covered device meets the finding test with the
-  minimum evidence. Name any covered devices that lack the minimum evidence.
+  minimum evidence for the part it meets. For a multi-part test, that is the
+  evidence for that one part only; missing evidence for another part never
+  turns the Finding into Not assessed. Name any covered devices that lack the
+  minimum evidence.
   **Single-reading exception:** evidence below the minimum is still a
   Finding when it shows the problem on its own (a port at half duplex, a
   backup link reported failed); mark it Confidence: single reading.
   The exception never applies to a test that needs a sustained condition, a
   trend, or a rising counter.
-- **No issue found:** every covered device has the minimum evidence and none
-  meets the finding test. One CRC reading is never No issue found, because
+- **No issue found:** every covered device has the minimum evidence for
+  every applicable part of the finding test and none meets it. One CRC reading is never No issue found, because
   `interface_errors` needs two readings at least 24 hours apart.
 - **Not assessed (reason):** not a Finding, and at least one covered device
   lacks the minimum evidence. Name the devices without it.

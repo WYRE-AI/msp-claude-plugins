@@ -28,8 +28,18 @@ minimum evidence column. A check is No issue found only when every
 applicable part has that evidence for every covered device and none is met.
 Evidence for one part never stands in for missing evidence for another: if
 any applicable part lacks its evidence and no part is a Finding, the check
-is Not assessed, and the reason names the part without evidence. A Finding
-needs only the evidence for the part it meets.
+is Not assessed, and the reason names the part without evidence.
+
+The minimum evidence for a Finding and for a clean result differ:
+
+- **Finding minimum:** the evidence listed for the one part the Finding
+  meets. Missing evidence for another part never blocks or hides that
+  Finding.
+- **No issue found minimum:** the evidence listed for every applicable
+  part, for every covered device.
+
+A sustained part still needs its full sustained evidence for a Finding; the
+single-reading exception never applies to it.
 
 ## 1. Internet links and failover (`internet_links`)
 
@@ -79,7 +89,7 @@ when site context shows no voice or video platform in use.
 | `channel_width` | Each AP radio | 40 MHz or wider on 2.4 GHz; 80 MHz or wider on 5 GHz where 4 or more APs hear each other | Snapshot of width for every AP at the site, plus neighbour data for the 5 GHz test |
 | `channel_utilization` | Each AP radio | Sustained busy-hour utilization above 50% | Per-AP samples at busy hour on at least 3 days |
 | `client_density` | Each AP | Sustained busy-hour count above 30 active clients, or above 15 on an AP serving voice | Per-AP client counts at busy hour on at least 3 days |
-| `roaming` | Each SSID | Sustained: more than 10% of client samples below -75 dBm while a stronger AP is in range, or failed connection or authentication rate above 5% | Both of: per-client signal history with neighbouring AP signal (to show whether a stronger AP was in range), and failed-connection or authentication history, each on at least 3 days. No issue found needs both; one never substitutes for the other |
+| `roaming` | Each SSID | Sustained: more than 10% of client samples below -75 dBm while a stronger AP is in range, or failed connection or authentication rate above 5% | Finding minimum: the evidence for the part it meets, on at least 3 days: per-client signal history with neighbouring AP signal (to show whether a stronger AP was in range) for the signal part, or failed-connection or authentication history for the failure-rate part. No issue found minimum: both of those histories, each on at least 3 days; one never substitutes for the other |
 | `band_steering` | Each dual-band SSID | More than 30% of dual-band clients on 2.4 GHz at busy hour | Busy-hour snapshot of band per dual-band client, plus the band-steering setting |
 | `legacy_rates` | Each SSID or RF profile | Minimum bitrate below 12 Mbps, or 802.11b rates enabled | Snapshot of the minimum bitrate setting per SSID or RF profile |
 | `coverage` | Each AP | An AP heard above -65 dBm by 3 or more other APs (heavy overlap), or sustained client drops with no other AP in range | AP neighbour data for the overlap test, plus client drop history on at least 3 days with neighbour data for the drop test; placement alone is not enough. No issue found needs both |
