@@ -31,8 +31,8 @@
   },
   "totals": {
     "packs": 106,
-    "skills": 487,
-    "commands": 315,
+    "skills": 488,
+    "commands": 316,
     "agents": 173
   },
   "packs": [
@@ -4887,8 +4887,8 @@
     {
       "name": "compliance-pack",
       "displayName": "Compliance",
-      "version": "0.1.4",
-      "description": "Compliance — evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires.",
+      "version": "0.2.0",
+      "description": "Compliance: evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires, plus AI governance readiness reviews.",
       "category": "workflow-pack",
       "tags": [
         "workflow-pack",
@@ -4909,6 +4909,10 @@
       },
       "skills": [
         {
+          "id": "ai-governance-readiness",
+          "path": "msp-claude-plugins/compliance-pack/skills/ai-governance-readiness/SKILL.md"
+        },
+        {
           "id": "evidence-mapping",
           "path": "msp-claude-plugins/compliance-pack/skills/evidence-mapping/SKILL.md"
         },
@@ -4922,6 +4926,10 @@
         }
       ],
       "commands": [
+        {
+          "id": "ai-readiness",
+          "path": "msp-claude-plugins/compliance-pack/commands/ai-readiness.md"
+        },
         {
           "id": "drift-report",
           "path": "msp-claude-plugins/compliance-pack/commands/drift-report.md"
