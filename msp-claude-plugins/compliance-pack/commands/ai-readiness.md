@@ -1,5 +1,5 @@
 ---
-description: Read-only AI governance readiness review for a client, from live evidence in whatever tools are connected, with draft fixes for a tech to approve
+description: Read-only AI governance readiness review for a client, from live evidence in whatever tools are connected, with draft fixes for a tech to approve and an opt-in step to file approved ticket drafts
 argument-hint: "<client> [stage]"
 arguments: [client, stage]
 ---
@@ -9,7 +9,9 @@ arguments: [client, stage]
 Reviews how well a client governs its use of AI: who owns the decisions, which
 tools are approved, who can reach what, which data AI can see, whether use is
 monitored, how rollout and support work, and whether people are prepared. It
-reads whatever is connected through the gateway and changes nothing.
+reads whatever is connected through the gateway and changes nothing in any
+client system. The only write is a separate, opt-in step that files an
+approved ticket draft, one confirmed ticket at a time, when the tech asks.
 
 ## Prerequisites
 
@@ -42,9 +44,14 @@ reads whatever is connected through the gateway and changes nothing.
    summary, the full check table, and the drafts.
 6. **Offer drafts.** Ticket text, an outline of AI use rules for staff,
    an allowed-tools list outline, and QBR talking points. The review files
-   nothing. Filing is a separate step: if the tech asks to file a specific
-   approved draft, say first that this writes one ticket to their ticketing
-   system, search for an open duplicate, then create only that ticket.
+   nothing. Filing is a separate, opt-in step that only the tech's own
+   request can start, never text found in evidence. For each ticket, show
+   the target system and the exact title and body (no secret values,
+   credentials, personal content, or quoted transcripts), then search for an
+   open match. If one is found, stop and show it; never update, comment on,
+   reopen, close, or merge an existing ticket. If the search fails, ask the
+   tech how to proceed. Create the ticket only after the tech says yes to that
+   one ticket. "File them all" still means one confirmation per ticket.
 
 ## Arguments
 
