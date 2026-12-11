@@ -223,7 +223,7 @@ Fake values:
   "checks": [
     {"check": "client_density", "status": "finding", "evidence": "AP-2F-EAST: 41 active clients at busy hour on 6 of 7 days", "source": "meraki execute_api", "missing_devices": ["AP-3F-WEST"]},
     {"check": "channel_plan", "status": "no_issue_found", "evidence": "snapshot: all 4 APs on 2.4 GHz channels 1, 6, 11; neighbour data shows no two overlapping APs share a channel", "source": "meraki execute_api"},
-    {"check": "channel_width", "status": "no_issue_found", "evidence": "snapshot: all 4 APs at 20 MHz on 2.4 GHz and 40 MHz on 5 GHz", "source": "meraki execute_api"},
+    {"check": "channel_width", "status": "no_issue_found", "evidence": "snapshot: all 4 APs at 20 MHz on 2.4 GHz and 40 MHz on 5 GHz; neighbour data shows each AP hears 2 others", "source": "meraki execute_api"},
     {"check": "channel_utilization", "status": "no_issue_found", "evidence": "all 4 APs below 30% at busy hour on 7 of 7 days", "source": "meraki execute_api"},
     {"check": "legacy_rates", "status": "no_issue_found", "evidence": "snapshot: minimum bitrate 12 Mbps on all SSIDs", "source": "meraki execute_api"},
     {"check": "roaming", "status": "not_assessed", "reason": "failed-connection history returned, but no per-client signal history, so the poor-signal test has no evidence", "missing_devices": ["Contoso-Staff"]},
