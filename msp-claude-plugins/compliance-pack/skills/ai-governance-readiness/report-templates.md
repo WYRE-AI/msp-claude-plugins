@@ -52,8 +52,8 @@ Each is an outline, not final wording. The client owner decides.
   out, when to double-check output, how to ask for a new tool, and who to ask
   for help.
 - Allowed AI tools list: tool, what it is for, owner, who may use it, what
-  data it may see, next review date.
-- Exceptions list: what was allowed, for whom, why, who agreed, end date.
+  data it may see, and next review date.
+- Exceptions list: what was allowed, for whom, why, who agreed, and end date.
 
 ## Quarterly review talking points
 
