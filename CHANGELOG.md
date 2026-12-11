@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Marketplace 1.47.0, `compliance-pack` 0.2.1: flatten `ai-governance-readiness` references for Conduit catalog sync.** Moves `checks.md`, `evidence-and-scoring.md`, `evidence-sources.md`, and `report-templates.md` from `skills/ai-governance-readiness/references/` up next to `SKILL.md`, and updates the five links in that skill. Conduit's catalog sync reads only top-level `.md` files in a skill directory, so nested references never reached Conduit orgs. Those filenames are now a stable contract for the Conduit AI Prospect Pack.
+
 - **`ninjaone-rmm` 0.2.13: document the US2, Canada, and Federal NinjaOne regions ([#282](https://github.com/WYRE-AI/msp-claude-plugins/issues/282)).** The README, api-patterns skill, devices reference, and governance notes previously listed only US/EU/OC (governance already mentioned CA). The lists now include `us2.ninjarmm.com`, `ca.ninjarmm.com`, and `fed.ninjarmm.com`, matching the Conduit connect regions.
 
 - **`superops` 0.2.12: reference examples use only published GraphQL operations ([#270](https://github.com/WYRE-AI/msp-claude-plugins/issues/270)).** Every GraphQL document in the plugin's skills, references and commands now validates against `schema/superops.graphql` in `WYRE-AI/superops-mcp`. Every operation also appears in the published reference at developer.superops.com/msp, except `createClientV2`, which the docs have not caught up with. Typed `superops_*` tool calls are documented first. The admin-tier `superops_custom_query` / `superops_custom_mutation` passthrough appears only where no typed tool exists.

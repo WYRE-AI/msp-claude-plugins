@@ -4887,7 +4887,7 @@
     {
       "name": "compliance-pack",
       "displayName": "Compliance",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Compliance: evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires, plus AI governance readiness reviews.",
       "category": "workflow-pack",
       "tags": [
