@@ -1,12 +1,13 @@
 ---
-name: "Network Optimization"
+name: "cloudops-pack-network-optimization"
 description: >
-  A read-only, per-site network performance review that ranks what to fix by
-  impact and keeps every recommendation at least as secure as the site is
-  today: internet link use and failover, latency, jitter, loss and voice/video
-  prioritization, Wi-Fi channels and roaming, duplex and spanning-tree
-  problems, firmware age, DNS speed, VPN and SD-WAN paths, and capacity
-  trends, read from whatever network and firewall tools are connected.
+  Use when an MSP needs a read-only, per-site network performance review that
+  ranks what to fix by impact and keeps every recommendation at least as
+  secure as the site is today: internet link use and failover, latency,
+  jitter, loss and voice/video prioritization, Wi-Fi channels and roaming,
+  duplex and spanning-tree problems, firmware age, DNS speed, VPN and SD-WAN
+  paths, and capacity trends, read from whatever network and firewall tools
+  are connected.
 when_to_use: >-
   When an MSP wants to make a client network faster or more reliable without
   weakening it, or reviews slow Wi-Fi, choppy calls, slow internet, or link
