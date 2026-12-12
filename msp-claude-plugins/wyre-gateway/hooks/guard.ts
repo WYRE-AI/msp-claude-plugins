@@ -223,6 +223,45 @@ function scrubSecretPairs(text: string, plain: boolean): string {
 
 const looksLikeJson = (text: string) => /^\s*[{[]/.test(text)
 
+// JSON.parse reads a number as a double, so re-serializing rewrites an ID above
+// 2^53 (12345678901234567 becomes ...568) and a decimal such as 1.10 becomes 1.1.
+// Structural redaction therefore parses each number token as a tagged string, and
+// the tag is stripped again after JSON.stringify, so a number that is not redacted
+// comes back exactly as written. One linear pass; strings are skipped whole.
+const NUM_TAG = '__wyre_num_' + Math.random().toString(36).slice(2) + '_'
+const NUM_TOKEN = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y
+const NUM_TAGGED = new RegExp('"' + NUM_TAG + '([-0-9.eE+]+)"', 'g')
+
+function parseKeepingNumbers(text: string): unknown {
+  const parts: string[] = []
+  let from = 0
+  let at = 0
+  while (at < text.length) {
+    const ch = text[at]
+    if (ch === '"') {
+      at++
+      while (at < text.length && text[at] !== '"') at += text[at] === '\\' ? 2 : 1
+      at++
+    } else if (ch === '-' || (ch >= '0' && ch <= '9')) {
+      NUM_TOKEN.lastIndex = at
+      const num = NUM_TOKEN.exec(text)
+      if (!num) {
+        at++
+        continue
+      }
+      parts.push(text.slice(from, at), '"' + NUM_TAG + num[0] + '"')
+      at += num[0].length
+      from = at
+    } else {
+      at++
+    }
+  }
+  parts.push(text.slice(from))
+  return JSON.parse(parts.join(''))
+}
+
+const restoreNumbers = (json: string) => json.replace(NUM_TAGGED, '$1')
+
 // A JSON string with an escape (\n, \t, \", \\) is decoded before it is scrubbed,
 // so its text is read as written: "a\npassword: x" is two lines, not a key
 // "npassword". A string without an escape is already plain text. Decoded text
@@ -238,7 +277,7 @@ function redactEscaped(literal: string): string {
 
     let parsed: unknown
     try {
-      parsed = JSON.parse(decoded)
+      parsed = parseKeepingNumbers(decoded)
     } catch {
       // Decoded text that only looks like JSON ("[Info]\npassword: x") is prose:
       // scrub it as plain text rather than returning the literal unscrubbed.
@@ -246,7 +285,7 @@ function redactEscaped(literal: string): string {
       return clean === decoded ? literal : JSON.stringify(clean)
     }
     const clean = JSON.stringify(redact(parsed))
-    return clean === JSON.stringify(parsed) ? literal : JSON.stringify(clean)
+    return clean === JSON.stringify(parsed) ? literal : JSON.stringify(restoreNumbers(clean))
   } catch {
     return literal
   }
@@ -356,7 +395,7 @@ function redactJsonText(value: string): string {
   const textual = redactText(value)
   let parsed: unknown
   try {
-    parsed = JSON.parse(value)
+    parsed = parseKeepingNumbers(value)
   } catch {
     return textual
   }
@@ -366,7 +405,7 @@ function redactJsonText(value: string): string {
   } catch {
     // The text scan left invalid JSON; fall through to the structural result.
   }
-  return JSON.stringify(redact(parsed))
+  return restoreNumbers(JSON.stringify(redact(parsed)))
 }
 
 // Field names that hold the label of a name/value pair.

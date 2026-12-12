@@ -176,6 +176,8 @@ The guard is a local safety net for the tech's own session. It does not replace 
    }
    ```
 
+   **Replace the placeholder before you deploy.** `<release-tag-or-40-char-sha>` is not a real ref; copied as-is, the marketplace fails to load and the guard does not install, while Conduit keeps working unguarded unless MCP servers are also restricted (step 3). The repository has no release tags yet, so use a full 40-character commit SHA until tags exist. If you leave `ref` out, the marketplace tracks the default branch and every push reaches your techs. A SHA ref needs Claude Code v2.1.324 or later: test the install on your oldest client before you roll it out.
+
 2. If you use `strictKnownMarketplaces`, keep every marketplace you already allow and add this one. The list replaces the allowlist, and `[]` blocks every source including Anthropic's official marketplace, so a list with only `WYRE-AI/msp-claude-plugins` locks out the marketplace that ships Anthropic's `sec-default` mod. Entries match exactly: the `ref` in the allowlist entry must equal the `ref` in step 1. Add the second entry below to your existing list, shown here next to the official marketplace; keep whichever entry carries `sec-default` in your fleet:
 
    ```json
@@ -195,7 +197,7 @@ The guard is a local safety net for the tech's own session. It does not replace 
 
    This keeps the guard installed, but it does not by itself mean techs cannot run Conduit without the guard. The guard recognises Conduit by server name (a name containing `conduit`, `wyre` or `msp-gateway`), and a tech can add the Conduit URL under another name. The guard is only a hard control when managed settings also restrict which MCP servers can be added:
 
-   - Fixed set (strongest): deploy a `managed-mcp.json` that defines Conduit under a name the guard recognises, for example `conduit`. Servers techs add themselves, and servers that come from plugins, stop loading, so list every MCP server your techs need in that file, Conduit included. See Claude Code's managed MCP docs for the file paths.
+   - Fixed set (strongest): deploy a `managed-mcp.json` that defines Conduit under a name the guard recognises, for example `conduit`. Servers techs add in Claude Code, and servers that come from plugins, stop loading, so list every MCP server your techs need in that file, Conduit included. Servers techs add to Claude Desktop still load in local Code tab sessions. To block them, set `allowedMcpServers` to `[]` and `allowManagedMcpServersOnly` to `true` in managed settings (Claude Desktop v5.1231.0 or later reads them there), and do not set `desktopMcpServersListScope` to `"off"`. See Claude Code's managed MCP docs for the file paths.
    - Approved catalog: set `allowedMcpServers` in managed settings with `allowManagedMcpServersOnly` so techs cannot widen it. Match by `serverUrl`, not `serverName`, because the name is whatever the tech types:
 
      ```json

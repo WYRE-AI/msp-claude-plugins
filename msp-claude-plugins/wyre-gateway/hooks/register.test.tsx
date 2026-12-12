@@ -383,6 +383,27 @@ test('a flat array under a secret key in a text result is redacted; nested array
   expect(String(redact('Result: {"items":[{"password":"Hunter2"}]}'))).not.toContain('Hunter2')
 })
 
+test('structural redaction keeps a large ID and decimal formatting exactly as written', async () => {
+  const text =
+    '{"name":"API Key","value":"sk_live_X1","id":12345678901234567,"price":1.10,"big":1000000000000000009,"exp":1E5,"neg":-0.50,"list":[7,2.0],"ok":true,"none":null}'
+  const out = String(redact(text))
+  expect(out).not.toContain('sk_live_X1')
+  for (const kept of ['12345678901234567', '1.10', '1000000000000000009', '1E5', '-0.50', '[7,2.0]', 'true', 'null'])
+    expect(out).toContain(kept)
+  expect(JSON.parse(out).name).toBe('API Key')
+  // A number under a secret key is still redacted, and a number inside a string is left alone.
+  const secret = String(redact('{"password":12345678901234567,"label":"id 12345678901234567","n":1.10,"token":"x"}'))
+  expect(secret).toContain('"password":"[redacted]"')
+  expect(secret).toContain('"label":"id 12345678901234567"')
+  expect(secret).toContain('"n":1.10')
+  // Escaped, double-encoded JSON keeps its numbers too.
+  const inner = JSON.stringify({ name: 'API Key', value: 'sk_live_X1' }).replace('}', ',"id":12345678901234567,"p":1.10}')
+  const twice = String(redact(JSON.stringify({ data: inner })))
+  expect(twice).not.toContain('sk_live_X1')
+  expect(twice).toContain('12345678901234567')
+  expect(twice).toContain('1.10')
+})
+
 test('multi-word label scanning stays linear', async () => {
   const hostile = [
     'api '.repeat(100_000),
@@ -395,6 +416,9 @@ test('multi-word label scanning stays linear', async () => {
     'api key:' + ' '.repeat(100_000) + '\n',
     'api key:\n'.repeat(50_000),
     'API Key: "' + 'a\\"'.repeat(100_000),
+    '{"name":"API Key","value":"x","n":' + '1'.repeat(200_000) + '}',
+    '{"name":"API Key","a":[' + '-1.5e3,'.repeat(50_000) + '0]}',
+    '{"name":"API Key","a":"' + '\\'.repeat(100_000),
     'API Key: "' + '\\'.repeat(100_000),
     '{"password":[' + '['.repeat(100_000),
     '{"password":' + '["a",'.repeat(50_000),
