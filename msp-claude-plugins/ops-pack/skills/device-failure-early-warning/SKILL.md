@@ -55,8 +55,10 @@ condition to hold in at least 3 readings across at least 7 days before it scores
 | Battery | Design-capacity health under 60% on laptops, or UPS reporting replace-battery | Low to Medium | Failure is predictable but low-impact; batch it with the next visit |
 
 Combine into three tiers: **likely within 2-4 weeks** (any High signal confirmed,
-or two Medium signals together), **watch** (one Medium signal, or a High signal
-seen only once), and **healthy**. Report the evidence behind every device in
+or two Medium signals together), **watch** (one Medium signal, a High signal
+seen only once, or a confirmed Low signal such as battery wear with nothing
+else), and **healthy**. A device with only a confirmed Low signal is reported
+under watch with the note "batch with the next visit", never dropped. Report the evidence behind every device in
 the first tier; a risk with no evidence is a guess.
 
 ### Data availability varies by RMM
@@ -73,10 +75,12 @@ return rather than assuming; do not invent a trend from one reading.
 
 ### Run-over-run snapshots
 
-For RMMs without history, write a compact snapshot (device id, metric, value,
-date) after each run to wherever the org keeps skill notes, or ask the user to
+For RMMs without history, write a compact snapshot (RMM, client, device id,
+metric, value, date) after each run to wherever the org keeps skill notes, or ask the user to
 store the output. The second weekly run then has a baseline; by the fourth it
-has a usable trend.
+has a usable trend. Device IDs are only unique inside one RMM, so match a prior
+snapshot on RMM, client, device id and metric together, never on device id and
+metric alone.
 
 ## Common Workflows
 
@@ -120,8 +124,10 @@ return the text for them to paste.
   there is no device telemetry to assess." Do not fall back to warranty age.
   To resolve, connect the RMM through the gateway. No devices are assessed
   until that connection exists.
-- **A client's RMM returns an error or partial data:** report that client as
-  "not assessed" with the reason; keep going on the rest. To resolve, restore
+- **A client's RMM returns an error:** report that client as "not assessed" with
+  the reason; keep going on the rest. Partial data is not an error: score what
+  came back and list each missing metric under "not assessed" as in the data
+  availability table. To resolve, restore
   that client's RMM data (reconnect the site or tenant, or fix the permission
   the error names). The next scheduled weekly run assesses the client again, or
   rerun the sweep for that client once the data is back.

@@ -59,6 +59,18 @@ ticket, and say whether it is closed-and-returned or still open.
 
 ### Scoring
 
+Give every finding a severity before it is scored. Use the source skill's own
+severity where it documents one. Otherwise use these defaults: repeat-ticket
+pattern, medium for 3 to 4 tickets, high for 5 or more, critical when the
+tickets share a server or an outage; device failure, the tier from the source
+skill (likely is high, watch is low); patch, end-of-life and exploited
+exposure, critical for a known exploited vulnerability or a server past end of
+support, high for a workstation past end of support, medium for missing
+patches older than 30 days; backup, critical for no successful backup in 7
+days, high for a degrading trend or no restore test in the window, medium for
+warnings; renewals and capacity, high for an item due in 30 days, medium for
+31 to 60 days, low beyond that. Record the severity rule used with the run.
+
 Score each available dimension 0 to 100 (100 healthy) with a rule a reader can
 check. The default rule: start at 100, subtract 25 per critical finding, 15 per
 high, 8 per medium and 3 per low, floor at 0. Use the org's own deduction table
@@ -67,7 +79,7 @@ assessed dimensions, with a note listing any not assessed; a client with only
 two assessed dimensions should not be compared directly to one with five.
 State the weights you used. Default to equal weights unless the org has its own.
 
-Every saved run records the deduction table and the dimension weights it used.
+Every saved run records the deduction table, the severity rules and the dimension weights it used, and for each client its coverage (which dimensions were assessed), each dimension score and the findings behind it. The overall score and top fixes alone are not enough to recompute a trend later.
 A later run reuses the recorded rule before it compares trends. If the rule has
 changed, rescore the previous run's findings with the new rule or report "rule
 changed, no trend" rather than comparing scores made under different rules.
@@ -116,7 +128,9 @@ case for a conversation.
    Do not re-pull what a source skill already returned in this run.
 3. Score, compute trend, and compute the unbilled-time flag.
 4. Output, worst-trending first: client, overall score and trend, top three
-   fixes, not-assessed dimensions, unbilled-time flag.
+   fixes, not-assessed dimensions, unbilled-time flag. Save the run with the
+   coverage, dimension scores and findings described under Scoring, not just
+   this summary.
 5. For each client in the bottom tier (defined under Scoring), draft one proactive ticket or
    suggested action list. Stop before creating anything.
 
