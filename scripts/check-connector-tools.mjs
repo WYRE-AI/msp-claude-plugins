@@ -100,9 +100,10 @@ function tokensIn(file) {
   fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
     for (const m of line.matchAll(/`([^`\s]+)`/g)) {
       let t = m[1].replace(/\(\)$/, '');
-      const ns = t.match(/^mcp__[a-z0-9-]+__(.+)$/);
-      if (ns) t = ns[1];
-      if (TOOLISH.test(t)) out.push({ t, line: i + 1 });
+      let server = null;
+      const ns = t.match(/^mcp__([a-z0-9-]+)__(.+)$/);
+      if (ns) { server = ns[1]; t = ns[2]; }
+      if (TOOLISH.test(t)) out.push({ t, line: i + 1, server, text: line });
     }
   });
   return out;
@@ -128,6 +129,8 @@ for (const c of connectors.values()) {
   const want = [...(claimed.get(c.slug) ?? [])].sort().join(',');
   const have = [...(c.plugins ?? [])].sort().join(',');
   if (want !== have) errors.push(`connectors.json: connector "${c.slug}" lists plugins [${have}] but plugin entries give [${want}]`);
+  const snapImage = snapshot.connectors?.[c.slug]?.image;
+  if (snapImage && c.image && !snapImage.startsWith(`${c.image}@sha256:`)) errors.push(`connector "${c.slug}": snapshot image ${snapImage} is not a digest pin of ${c.image}; rerun refresh-connector-tools.mjs`);
   if (!(c.slug in (snapshot.connectors ?? {}))) errors.push(`connector "${c.slug}" has no entry in scripts/connector-tools.snapshot.json (run refresh-connector-tools.mjs)`);
 }
 
@@ -141,7 +144,17 @@ for (const p of marketplace.plugins) {
   const dir = path.join(ROOT, p.source.replace(/^\.\//, ''));
   if (!fs.existsSync(dir)) continue; // reported by check-doc-references.mjs
   const multi = entry.connectors.some((c) => MULTI.has(connectors.get(c)?.kind));
-  const ignore = new Set((entry.ignoreTools ?? []).map((x) => (typeof x === 'string' ? x : x.name)));
+  // An exception needs a reason and the files it was approved for. Using the
+  // same name in any other file is still checked, so a new instruction to call
+  // the tool cannot ride on an old exception.
+  const ignore = new Map(); // tool name -> Set of plugin-relative files
+  for (const x of entry.ignoreTools ?? []) {
+    const name = typeof x === 'string' ? x : x?.name;
+    const files = Array.isArray(x?.files) ? x.files : [];
+    if (!name || typeof x === 'string' || !String(x.reason ?? '').trim() || files.length === 0) errors.push(`${p.name}: ignoreTools entry "${name ?? JSON.stringify(x)}" needs a name, a non-empty reason, and the files it covers`);
+    else ignore.set(name, new Set(files));
+  }
+  const ignored = (t, f) => ignore.get(t)?.has(path.relative(dir, f).split(path.sep).join('/')) ?? false;
 
   // prefix -> union of tool names across the connectors owning it
   const owners = new Map();
@@ -162,9 +175,20 @@ for (const p of marketplace.plugins) {
 
   const bad = new Map();
   for (const f of walk(dir)) {
-    for (const { t, line } of tokensIn(f)) {
+    for (const { t, line, server, text } of tokensIn(f)) {
+      // A qualified mcp__server__tool reference is bound to the server it names.
+      const bound = server && connectors.has(server) ? toolsOf(server) : null;
+      if (bound) {
+        checkedTokens++;
+        if (!bound.includes(t) && !ignored(t, f)) {
+          if (!bad.has(t)) bad.set(t, []);
+          bad.get(t).push(`${path.relative(dir, f)}:${line}`);
+        }
+        continue;
+      }
       const pre = lead(t);
-      if (!ownedHere.has(pre) || ignore.has(t)) continue;
+      if (!ownedHere.has(pre)) continue;
+      if (ignored(t, f)) continue;
       checkedTokens++;
       if (owners.get(pre).has(t)) continue;
       if (!bad.has(t)) bad.set(t, []);

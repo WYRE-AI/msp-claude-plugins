@@ -98,7 +98,8 @@ function probe(appDir, slug) {
         const props = nav.inputSchema?.properties ?? {};
         const key = Object.keys(props).find((k) => Array.isArray(props[k].enum));
         for (const v of key ? props[key].enum : []) {
-          await rpc('tools/call', { name: nav.name, arguments: { [key]: v } });
+          const nres = await rpc('tools/call', { name: nav.name, arguments: { [key]: v } });
+          if (nres.error) { clearTimeout(timer); return finish(`navigate walk failed at ${v}`); }
           ((await rpc('tools/list', {})).result?.tools ?? []).forEach((t) => all.add(t.name));
           const back = [...all].find((n) => /_back$/.test(n));
           if (back) await rpc('tools/call', { name: back, arguments: {} });
@@ -144,6 +145,10 @@ for (const c of mapping.connectors) {
     try { ref = `${c.image}@${execFileSync('crane', ['digest', `${c.image}:latest`], { encoding: 'utf8' }).trim()}`; }
     catch { failures.push(`${c.slug}: cannot resolve ${c.image}:latest (private package?)`); continue; }
   }
+  // The probe runs the image's own code with this machine's permissions. Only
+  // first-party WYRE images are accepted; run the refresh in a disposable VM or
+  // container (CONTRIBUTING.md, "Connector mapping").
+  if (!/^ghcr\.io\/wyre-(ai|technology)\//.test(c.image)) { failures.push(`${c.slug}: refusing to execute non-WYRE image ${c.image}`); continue; }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `cnt-${c.slug}-`));
   let res = { tools: [], reason: 'not probed' };
   try {
@@ -156,7 +161,9 @@ for (const c of mapping.connectors) {
   // Failed or empty discovery: keep the whole previous entry (image, sources,
   // tools) and report it. Never pair old names with an unverified image or
   // replace a verified inventory with null.
-  if (!res.tools.length) {
+  // Complete discovery only: a timeout, early exit, or failed list/walk (res.reason)
+  // leaves the whole previous entry in place, even if some names were seen.
+  if (!res.tools.length || res.reason) {
     console.log(`${c.slug.padEnd(28)}    0 runtime, kept previous entry  (${res.reason})`);
     failures.push(`${c.slug}: ${res.reason}`);
     continue;

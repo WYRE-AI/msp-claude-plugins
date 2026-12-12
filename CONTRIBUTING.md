@@ -464,7 +464,7 @@ The check fails when:
 - a plugin names a tool (a backticked `lower_snake_case` token with the connector's tool prefix, such as `autotask_` or `hec_`) that the connector does not publish;
 - the README connector and pack tables are stale.
 
-If a doc deliberately names a tool that does not exist ("there is no `x_delete` tool"), add it to that plugin's `ignoreTools` in `connectors.json` with a `reason`.
+If a doc deliberately names a tool that does not exist ("there is no `x_delete` tool"), add it to that plugin's `ignoreTools` in `connectors.json` with a `reason` and the `files` it covers (plugin-relative paths). The exception applies only in those files, so the same name in any other file is still checked. An entry without a reason or files fails CI. A qualified `mcp__<connector>__<tool>` reference is checked against the connector it names.
 
 **Adding a plugin:** add its entry under `plugins` in `connectors.json`, add the plugin name to the connector's `plugins` list, then run `node scripts/check-connector-tools.mjs --write-readme` to regenerate the README tables.
 
@@ -472,6 +472,10 @@ If a doc deliberately names a tool that does not exist ("there is no `x_delete` 
 
 ```bash
 node scripts/refresh-connector-tools.mjs --only cipp --latest            # probe :latest, pin its digest
+# The refresh runs each image's own code with your machine's permissions. It accepts only
+# ghcr.io/wyre-ai and ghcr.io/wyre-technology images; run it in a disposable VM or container.
+# An entry is updated only after complete discovery (no timeout or failed list or walk);
+# otherwise the previous entry is kept and the command exits nonzero.
 node scripts/refresh-connector-tools.mjs --only cipp --servers ~/mcp     # also add opt-in tools found in src/
 node scripts/check-connector-tools.mjs --write-readme
 ```

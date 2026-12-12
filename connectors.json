@@ -1462,15 +1462,24 @@
       "ignoreTools": [
         {
           "name": "autotask_search_inventory_items",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "skills/product-catalog/SKILL.md"
+          ]
         },
         {
           "name": "autotask_search_price_list_products",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "skills/product-catalog/SKILL.md"
+          ]
         },
         {
           "name": "autotask_search_price_list_services",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "skills/product-catalog/SKILL.md"
+          ]
         }
       ]
     },
@@ -1554,7 +1563,10 @@
       "ignoreTools": [
         {
           "name": "spanning_tree",
-          "reason": "Network Optimization check id, not a tool; collides with the Spanning connector prefix."
+          "reason": "Network Optimization check id, not a tool; collides with the Spanning connector prefix.",
+          "files": [
+            "skills/network-optimization/references/performance-checks.md"
+          ]
         }
       ]
     },
@@ -1572,7 +1584,10 @@
       "ignoreTools": [
         {
           "name": "cwautomate_alerts_acknowledge",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "GOVERNANCE.md"
+          ]
         }
       ]
     },
@@ -1686,7 +1701,10 @@
       "ignoreTools": [
         {
           "name": "immybot_deployments_delete",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "GOVERNANCE.md"
+          ]
         }
       ]
     },
@@ -1710,7 +1728,10 @@
       "ignoreTools": [
         {
           "name": "itglue_create_document",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "GOVERNANCE.md"
+          ]
         }
       ]
     },
@@ -1788,7 +1809,10 @@
       "ignoreTools": [
         {
           "name": "autotask_get_project",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "skills/case-study-drafter/SKILL.md"
+          ]
         }
       ]
     },
@@ -1842,7 +1866,10 @@
       "ignoreTools": [
         {
           "name": "ncentral_back",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "skills/api-patterns/SKILL.md"
+          ]
         }
       ]
     },
@@ -1860,15 +1887,24 @@
       "ignoreTools": [
         {
           "name": "ninjaone_raw_request",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "GOVERNANCE.md"
+          ]
         },
         {
           "name": "ninjaone_execute_tool",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "GOVERNANCE.md"
+          ]
         },
         {
           "name": "ninjaone_router",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "GOVERNANCE.md"
+          ]
         }
       ]
     },
@@ -1946,31 +1982,53 @@
       "ignoreTools": [
         {
           "name": "check_oncall_health_risk",
-          "reason": "Named only to say the hosted Rootly server no longer serves it."
+          "reason": "Named only to say the hosted Rootly server no longer serves it.",
+          "files": [
+            "GOVERNANCE.md"
+          ]
         },
         {
           "name": "create_slack_channel",
-          "reason": "Rootly workflow task_type, not an MCP tool."
+          "reason": "Rootly workflow task_type, not an MCP tool.",
+          "files": [
+            "skills/workflows/SKILL.md"
+          ]
         },
         {
           "name": "create_jira_issue",
-          "reason": "Rootly workflow task_type, not an MCP tool."
+          "reason": "Rootly workflow task_type, not an MCP tool.",
+          "files": [
+            "skills/workflows/SKILL.md"
+          ]
         },
         {
           "name": "create_zoom_meeting",
-          "reason": "Rootly workflow task_type, not an MCP tool."
+          "reason": "Rootly workflow task_type, not an MCP tool.",
+          "files": [
+            "skills/workflows/SKILL.md"
+          ]
         },
         {
           "name": "update_status",
-          "reason": "Rootly workflow task_type, not an MCP tool."
+          "reason": "Rootly workflow task_type, not an MCP tool.",
+          "files": [
+            "skills/workflows/SKILL.md"
+          ]
         },
         {
           "name": "create_incident_postmortem",
-          "reason": "Rootly workflow task_type, not an MCP tool."
+          "reason": "Rootly workflow task_type, not an MCP tool.",
+          "files": [
+            "skills/postmortems/SKILL.md",
+            "skills/workflows/SKILL.md"
+          ]
         },
         {
           "name": "update_incident_postmortem",
-          "reason": "Rootly workflow task_type, not an MCP tool."
+          "reason": "Rootly workflow task_type, not an MCP tool.",
+          "files": [
+            "skills/workflows/SKILL.md"
+          ]
         }
       ]
     },
@@ -2072,11 +2130,17 @@
       "ignoreTools": [
         {
           "name": "syncro_raw_request",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "GOVERNANCE.md"
+          ]
         },
         {
           "name": "syncro_execute_tool",
-          "reason": "Named only to say it does not exist on the shipped server."
+          "reason": "Named only to say it does not exist on the shipped server.",
+          "files": [
+            "GOVERNANCE.md"
+          ]
         }
       ]
     },
