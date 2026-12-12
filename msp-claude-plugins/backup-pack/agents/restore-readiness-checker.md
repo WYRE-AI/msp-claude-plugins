@@ -73,8 +73,8 @@ so, rather than assuming untested or silently omitting it.
   `restore-test-verification` skill
 - Apply data-criticality tiering (Tier 1/2/3, or an org-documented classification) to
   determine the applicable test cadence per system
-- Classify each system as: current, due, overdue, unable to verify, or never-tested
-  against its applicable cadence
+- Classify each system as: current, continuous only (Tier 3), due, overdue, unable
+  to verify, or never-tested against its applicable cadence
 - Flag never-tested Tier 1 systems as the top-priority finding, ranked above active
   job failures
 - Cross-check job-success signals (e.g. screenshot verification) against restore
@@ -107,14 +107,19 @@ so, rather than assuming untested or silently omitting it.
    Tier 2 cadence and state explicitly that a default was applied.
 
 5. Classify each system against its cadence, one state each: current (newest
-   qualifying evidence within 75% of the tier's window), due (past 75% and within
-   the window), overdue (past the window), unable to verify (no evidence found but
-   the history was incomplete or not exposed), or never-tested (no evidence of any
-   kind in complete history).
+   qualifying evidence within 75% of the tier's window), continuous only (Tier 3
+   only: the only qualifying evidence is screenshot verification within the
+   window), due (past 75% and within the window, complete history), overdue (past
+   the window with complete history, or, for Tier 1 and 2, no type 1, 2 or 4
+   evidence but screenshots exist and history is complete), unable to verify (no
+   evidence found but the history was incomplete or not exposed, or the newest
+   evidence is older than 75% of the window and a checked source's history is
+   incomplete), or never-tested (no evidence of any kind in complete history).
+   Overdue and due require complete history; recent evidence stays current.
 
-6. Rank findings: never-tested Tier 1 first, then overdue Tier 1, then never-tested/
-   overdue Tier 2 and 3, then due-soon systems, then current systems as a summary
-   count.
+6. Rank findings: never-tested Tier 1 first, then unable-to-verify Tier 1, then
+   overdue Tier 1, then never-tested/overdue Tier 2 and 3, then due-soon systems,
+   then continuous-only and current systems as a summary count.
 
 7. Roll the per-system states up per client using the worst Tier 1 state first,
    and check the PSA for an existing open drill ticket before drafting one.
@@ -132,8 +137,8 @@ so, rather than assuming untested or silently omitting it.
 
 **Critical Findings** *(resolve before any other action)*
 
-Numbered list led by: (1) any never-tested Tier 1/mission-critical systems, (2) any
-overdue Tier 1 systems, (3) any system with a passing backup job but a failed
+Numbered list led by: (1) any never-tested Tier 1/mission-critical systems, then any
+unable-to-verify Tier 1 systems, (2) any overdue Tier 1 systems, (3) any system with a passing backup job but a failed
 screenshot/boot verification. If none exist, state so explicitly.
 
 ---
@@ -142,7 +147,7 @@ screenshot/boot verification. If none exist, state so explicitly.
 
 | System | Client | Vendor | Criticality Tier | Strongest Evidence | Last Tested | Status |
 |---|---|---|---|---|---|---|
-| [name] | [client] | [Datto BCDR / Unitrends / Datto SaaS Protection / Spanning] | [1/2/3] | [restore / boot-verification / screenshot / spot-check / none] | [date or Never] | [Current / Due / Overdue / Never-Tested] |
+| [name] | [client] | [Datto BCDR / Unitrends / Datto SaaS Protection / Spanning] | [1/2/3] | [restore / boot-verification / screenshot / spot-check / none] | [date or Never] | [Current / Continuous only / Due / Overdue / Unable to verify / Never-Tested] |
 
 *Bold any row where Status = Never-Tested and Tier = 1.*
 
@@ -162,9 +167,9 @@ one-line reason each. Omit this section entirely only if everything was assessab
 
 **Client Restore-Test Recency** (portfolio mode)
 
-| Client | Worst state | Oldest evidence | Never / Overdue / Due / Current | Main gap |
+| Client | Worst state | Oldest evidence | Never / Overdue / Unable / Due / Continuous only / Current | Main gap |
 |---|---|---|---|---|
-| [client] | [Never tested / Overdue / Due / Current] | [age in days, type] | [n / n / n / n] | [one sentence] |
+| [client] | [Never tested / Overdue / Unable to verify / Due / Continuous only / Current] | [age in days, type] | [n / n / n / n] | [one sentence] |
 
 **Draft Tickets** (for technician review, none created)
 - [Client]: [subject line] — [systems and evidence age, test type, proposed window,

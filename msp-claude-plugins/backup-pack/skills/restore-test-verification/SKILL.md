@@ -123,21 +123,25 @@ evidence against the tier window (the same rule for every evidence type):
 
 | State | Meaning |
 |---|---|
-| Current | Newest qualifying evidence is no older than 75% of the window |
-| Due | Newest qualifying evidence is older than 75% of the window and no older than the window |
-| Overdue | Newest qualifying evidence is older than the window, or (Tier 1 and 2 only) no type 1, 2 or 4 evidence exists but screenshots do |
-| Unable to verify | No qualifying evidence was found, but a checked source could not show its full history (see the table below), or the connector exposes no restore history |
+| Current | Newest qualifying evidence is no older than 75% of the window (recent evidence stays Current even when a source's history is incomplete). Not used for a Tier 3 system whose only qualifying evidence is type 3 screenshots; that is Continuous only |
+| Continuous only | Tier 3 only: the only qualifying evidence found is type 3 screenshot verification, newest within the window, with no type 1, 2 or 4 evidence. It says the system is covered by automated verification, not by a restore drill |
+| Due | Newest qualifying evidence is older than 75% of the window and no older than the window, and every checked source returned its complete history |
+| Overdue | Every checked source returned its complete history and the newest qualifying evidence is older than the window, or (Tier 1 and 2 only) no type 1, 2 or 4 evidence exists but screenshots do |
+| Unable to verify | No qualifying evidence was found but a checked source could not show its full history (see the table below), or the connector exposes no restore history, or the newest qualifying evidence is older than 75% of the window and a checked source could not show its full history |
 | Never tested | No type 1-4 evidence found, and every source checked returned its complete history |
 
 For Tier 1 and 2, screenshot verification alone does not make a system
-Current. Apply the Overdue fallback for screenshots only when no type 1, 2 or
+Current. Apply the Overdue fallback for screenshots (when history is complete;
+otherwise Unable to verify) only when no type 1, 2 or
 4 evidence exists at all; a recent type 2 boot verification makes the system
 Current or Due by its own age, with or without screenshots. A Tier 3 screenshot
-older than the window is Overdue like any other evidence.
+older than the window is Overdue like any other evidence (Unable to verify if a
+checked source's history is incomplete). A Tier 3 screenshot within the window,
+with no type 1, 2 or 4 evidence, is Continuous only.
 
 Client roll-up: the client takes the worst state among its Tier 1 systems, then
 Tier 2, then Tier 3, in the order Never tested, Overdue, Unable to verify, Due,
-Current. Always show the count of Unable to verify systems in the client
+Continuous only, Current. Always show the count of Unable to verify systems in the client
 roll-up, so an unverified system is never reported as untested or as fine. SaaS tenants (the semi-annual row above) roll up as Tier 2
 unless the org documents them as Tier 1, and the ticket rule below treats them
 that way. Report the oldest evidence age and the count of systems in
@@ -183,8 +187,8 @@ Do not fabricate test dates or pass/fail status.
 2. For each protected unit, pull every qualifying restore-evidence item, take the
    newest qualifying date for recency, and record the strongest type found
    separately.
-3. Classify against the criticality-tiered cadence table: current, due, overdue,
-   unable to verify, or never-tested.
+3. Classify against the criticality-tiered cadence table: current, continuous
+   only (Tier 3 screenshot-only), due, overdue, unable to verify, or never-tested.
 4. Report never-tested Tier 1 systems first, then overdue Tier 1, then the rest in
    descending criticality/staleness order.
 
@@ -194,7 +198,7 @@ Do not fabricate test dates or pass/fail status.
    the strongest evidence type per system.
 2. Apply the recency states per system, then roll up per client using the worst
    Tier 1 state first.
-3. Report clients ordered Never tested, Overdue, Unable to verify, Due, Current, each with oldest
+3. Report clients ordered Never tested, Overdue, Unable to verify, Due, Continuous only, Current, each with oldest
    evidence age, system counts per state, and one sentence on the main gap. This
    roll-up sits next to the backup trend label from `backup-job-health` and is
    what a client health score consumes as its restore-recency input.
