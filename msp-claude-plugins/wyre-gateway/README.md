@@ -150,7 +150,7 @@ Claude Code runs the `hooks/` mod in this plugin. It adds client-safety controls
 | Active client | A line above the prompt: `Client: Acme`. With none selected it reads `Client: none selected. Conduit writes are blocked.` Set it with `/client Acme`; `/client` alone clears it. It starts empty every session and never defaults to the last client. |
 | Write confirm | Every PSA/RMM write and destructive Conduit call asks: `autotask.update_ticket: Write in PSA, fields: id, status. Allow write on Acme?` with `Allow for Acme` or `Cancel`. Never a bare Allow. If the input names a different client (for example `companyName: Globex`) the question opens with a WARNING. |
 | Fail closed | A write is blocked, never silently allowed. No active client: `wyre-guard: no active client, write blocked. Ask the tech to run /client <name> first.` Cancel: `wyre-guard: <tool> on Acme was cancelled.` A dismissed dialog or an error inside the guard: `wyre-guard: Guard unavailable: write blocked (Acme).` If redaction fails after a tool has already run, the model is told `<tool> ran; its result was withheld by wyre-guard. Do not retry the call.` so it does not repeat the write. If the dispatched call itself fails or returns nothing, the model is told `<tool> was sent; its result could not be read, so it may have run. Check before retrying.` |
-| Redaction | Gateway tool results are scrubbed before the model reads them: values under keys that end in password, secret, token, API key, private key, authorization or OTP (`clientSecret`, `refresh_token`; not `tokenExpiry` or `passwordNeverExpires`), bearer tokens, JWTs, AWS keys, private key blocks, SSNs and grouped card numbers (`4111 1111 1111 1111`, Luhn-checked) become `[redacted]`. A multi-word label in free text (`API Key: ...`, `Client Secret Value: ...`, `MFA Seed: ...`, `Master Password: ...`) is scrubbed too, in plain text and inside JSON string values. A password stated in prose (`The new password is ...`) is scrubbed too, so the temporary password from `cipp_reset_password` is withheld from the model and the tech must read it in CIPP. This includes IT Glue and Hudu password values by design. Bare digit runs such as IDs and epoch timestamps are never touched. |
+| Redaction | Gateway tool results are scrubbed before the model reads them: values under keys that end in password, secret, token, API key, private key, authorization or OTP (`clientSecret`, `refresh_token`; not `tokenExpiry` or `passwordNeverExpires`), bearer tokens, JWTs, AWS keys, private key blocks, SSNs and grouped card numbers (`4111 1111 1111 1111`, Luhn-checked) become `[redacted]`. Cookie and set-cookie values (a cookie header is scrubbed to the end of the line), and a name/value pair whose name is a secret label (`{"name":"API Key","value":"..."}`), are scrubbed too. A multi-word label in free text (`API Key: ...`, `Client Secret Value: ...`, `MFA Seed: ...`, `Master Password: ...`) is scrubbed when its value is one word or a quoted string, in plain text and inside JSON string values. The label may be split by a tab or line break, written in markdown bold (`**API Key**:`), set in a table cell, use a full-width colon or `=>`, or have its value on the next line. An unquoted value that contains spaces is scrubbed only up to its first space, so the redaction is best effort, not a guarantee. A password stated in prose (`The new password is ...`) is scrubbed too, so the temporary password from `cipp_reset_password` is withheld from the model and the tech must read it in CIPP. This includes IT Glue and Hudu password values by design. Bare digit runs such as IDs and epoch timestamps are never touched. |
 
 The cross-client warning also checks the Microsoft 365 tenant (`tenantFilter`, `tenantId`, `defaultDomainName`) and always warns on `allTenants`.
 
@@ -164,19 +164,52 @@ The guard is a local safety net for the tech's own session. It does not replace 
 
 ### MSP Team and Enterprise admins
 
-1. Register and allowlist the `WYRE-AI/msp-claude-plugins` marketplace in managed settings. `strictKnownMarketplaces` only permits a marketplace; `extraKnownMarketplaces` registers it so the plugin can be installed:
+1. Register the marketplace in managed settings and pin it to a ref. In `extraKnownMarketplaces`, set `ref` to a release tag or a full 40-character commit SHA of `WYRE-AI/msp-claude-plugins` (a SHA needs Claude Code v2.1.324 or later), so a later push to the default branch does not reach your techs until you move the pin. Update it deliberately after you review a release:
 
    ```json
    {
      "extraKnownMarketplaces": {
-       "msp-claude-plugins": { "source": { "source": "github", "repo": "WYRE-AI/msp-claude-plugins" } }
-     },
-     "strictKnownMarketplaces": [{ "source": "github", "repo": "WYRE-AI/msp-claude-plugins" }]
+       "msp-claude-plugins": {
+         "source": { "source": "github", "repo": "WYRE-AI/msp-claude-plugins", "ref": "<release-tag-or-40-char-sha>" }
+       }
+     }
    }
    ```
 
-2. Pin `wyre-gateway@msp-claude-plugins` in managed `enabledPlugins` next to Anthropic's `sec-default` mod so techs cannot drop the guard. A tech can still add Conduit under a server name the guard does not recognise, so also restrict which MCP servers can be added (`allowedMcpServers`).
-3. Keep the Conduit connector's own per-tool policy on; the mod is a second layer, not the first.
+2. If you use `strictKnownMarketplaces`, keep every marketplace you already allow and add this one. The list replaces the allowlist, and `[]` blocks every source including Anthropic's official marketplace, so a list with only `WYRE-AI/msp-claude-plugins` locks out the marketplace that ships Anthropic's `sec-default` mod. Entries match exactly: the `ref` in the allowlist entry must equal the `ref` in step 1. Add the second entry below to your existing list, shown here next to the official marketplace; keep whichever entry carries `sec-default` in your fleet:
+
+   ```json
+   {
+     "strictKnownMarketplaces": [
+       { "source": "github", "repo": "anthropics/claude-plugins-official" },
+       { "source": "github", "repo": "WYRE-AI/msp-claude-plugins", "ref": "<release-tag-or-40-char-sha>" }
+     ]
+   }
+   ```
+
+3. Pin `wyre-gateway@msp-claude-plugins` in managed `enabledPlugins` next to Anthropic's `sec-default` mod:
+
+   ```json
+   { "enabledPlugins": { "wyre-gateway@msp-claude-plugins": true } }
+   ```
+
+   This keeps the guard installed, but it does not by itself mean techs cannot run Conduit without the guard. The guard recognises Conduit by server name (a name containing `conduit`, `wyre` or `msp-gateway`), and a tech can add the Conduit URL under another name. The guard is only a hard control when managed settings also restrict which MCP servers can be added:
+
+   - Fixed set (strongest): deploy a `managed-mcp.json` that defines Conduit under a name the guard recognises, for example `conduit`. Servers techs add themselves, and servers that come from plugins, stop loading, so list every MCP server your techs need in that file, Conduit included. See Claude Code's managed MCP docs for the file paths.
+   - Approved catalog: set `allowedMcpServers` in managed settings with `allowManagedMcpServersOnly` so techs cannot widen it. Match by `serverUrl`, not `serverName`, because the name is whatever the tech types:
+
+     ```json
+     {
+       "allowedMcpServers": [{ "serverUrl": "https://conduit.wyre.ai/v1/mcp" }],
+       "allowManagedMcpServersOnly": true
+     }
+     ```
+
+     With an allowlist set, any server not listed is blocked, so add a `serverUrl` entry for every other server your techs need. This stops unknown servers, but a tech can still add the allowed Conduit URL under a name the guard does not recognise, so tell techs to keep the name `conduit`. Use the fixed set when that gap matters.
+
+   Without either setting in managed settings, nothing stops a tech from adding Conduit under an unguarded name.
+
+4. Keep the Conduit connector's own per-tool policy on; the mod is a second layer, not the first.
 
 Ticket/SLA side pane and a client picker fed from the PSA are not part of this pilot.
 

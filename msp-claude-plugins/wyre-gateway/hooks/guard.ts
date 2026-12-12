@@ -122,7 +122,8 @@ export function impact(call: ConduitCall, input: Record<string, unknown>): strin
 // The secret word must end the key, at a word or camelCase boundary:
 // client_secret, accessToken and apiKey match; tokenExpiry, rootPath, footprint
 // and passwordNeverExpires do not.
-const SECRET_WORD = /(?:^|_)(?:pass(?:word|wd)?|secret|token|api_?key|private_?key|authorization|otp|totp|mfa_?seed)s?$/
+const SECRET_WORD =
+  /(?:^|_)(?:pass(?:word|wd|phrase)?|pwd|secret(?:_?value)?|token|(?:api|secret|access|signing|encryption|private)_?key|authorization|otp|totp|mfa_?seed|set_?cookie|cookie|jwt|credentials?)s?$/
 
 function isSecretKey(key: string): boolean {
   const words = key
@@ -176,6 +177,7 @@ function scrubSecretPairs(text: string, plain: boolean): string {
   const pair = new RegExp(`("?)(?:(?<=\\\\)${ESCAPE_LETTER}|(?<![\\w-]))([\\w-]+)("?\\s*[:=]\\s*)`, 'g')
   const quoted = new RegExp(QUOTED_VALUE, 'y')
   const bare = new RegExp(bareValue(plain), 'y')
+  const cookie = new RegExp(plain ? '[^\\r\\n]+' : '[^\\r\\n"]+', 'y')
   // A quoted value that never closes runs to the end of the text, and so would
   // every later one: after the first miss, stop trying quoted values.
   let noMoreQuoted = false
@@ -191,6 +193,11 @@ function scrubSecretPairs(text: string, plain: boolean): string {
     if (text[start] === '"' && !noMoreQuoted) {
       found = quoted.exec(text)
       noMoreQuoted = !found
+    }
+    // A cookie header holds several name=value pairs: take the rest of the line.
+    if (found === null && /^(?:set[-_]?)?cookies?$/i.test(key)) {
+      cookie.lastIndex = start
+      found = cookie.exec(text)
     }
     found ??= bare.exec(text)
     if (!found) continue
@@ -281,6 +288,11 @@ const replacing = (pattern: RegExp, replace: (...m: string[]) => string) => (tex
 
 // First words of a multi-word secret label ("API Key", "Client Secret Value", "MFA Seed").
 const LABEL_WORD = 'api|secret|private|access|auth|client|signing|encryption|recovery|master|mfa|totp'
+// After the label: closing markdown or quote marks (**API Key**:, "API Key":), then a
+// separator (:, a full-width colon, =, =>, or a table cell border |), spaces, and
+// optionally one line break, so a value on the next line is still taken.
+const LABEL_END = '["\'*_]{0,3}'
+const LABEL_SEP = '[ \\t\\u00a0]*(?:=>|[:\\uff1a=]|\\|)[ \\t\\u00a0]*(?:\\r?\\n[ \\t\\u00a0]*)?'
 
 // Text decoded out of a JSON string (plain) has no string literals left to decode.
 const buildRules = (plain: boolean): ((text: string) => string)[] => [
@@ -306,7 +318,7 @@ const buildRules = (plain: boolean): ((text: string) => string)[] => [
   // The pair scan reads one word, so it sees only "Key". Bounded repeats keep this linear.
   replacing(
     new RegExp(
-      `\\b((?:${LABEL_WORD})(?:[ _-]+(?:${LABEL_WORD})){0,2}[ _-]+(?:key|secret|token|seed|password|passphrase)(?:[ _-]+value)?[ \\t]*[:=][ \\t]*)("[^"\\n]{0,200}"|${bareValue(plain)})`,
+      `\\b((?:${LABEL_WORD})(?:[\\s_-]+(?:${LABEL_WORD})){0,2}[\\s_-]+(?:key|secret|token|seed|password|passphrase)(?:[\\s_-]+value)?${LABEL_END}${LABEL_SEP})("[^"\\n]{0,200}"|${bareValue(plain)})`,
       'gi',
     ),
     (_all, lead, value) => `${lead}${value.startsWith('"') ? `"${REDACTED}"` : REDACTED}`,
@@ -348,6 +360,9 @@ function redactJsonText(value: string): string {
   return JSON.stringify(redact(parsed))
 }
 
+// Field names that hold the label of a name/value pair.
+const LABEL_FIELD = /^(?:name|field|label|key|title|attribute|property|setting)$/i
+
 // Walks any tool result (MCP content blocks, structuredContent, plain strings):
 // strings are scrubbed, and any value under a secret-looking key (a string,
 // number, boolean, array or object) is dropped whole. Non-secret numbers stay.
@@ -359,7 +374,14 @@ export function redact(value: unknown, key = ''): unknown {
   }
   if (Array.isArray(value)) return value.map(item => redact(item, key))
   if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, redact(v, k)]))
+    const entries = Object.entries(value)
+    // {"name": "API Key", "value": "..."}: the label names the secret, the value is the secret.
+    const labelled = entries.some(
+      ([k, v]) => LABEL_FIELD.test(k) && typeof v === 'string' && v.length <= 100 && isSecretKey(v),
+    )
+    return Object.fromEntries(
+      entries.map(([k, v]) => [k, labelled && /^(?:value|val)$/i.test(k) && v != null ? REDACTED : redact(v, k)]),
+    )
   }
   return value
 }

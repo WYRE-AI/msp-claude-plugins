@@ -290,6 +290,81 @@ test('ordinary labels that merely contain a secret-ish word are left alone', asy
   expect(redact(kept)).toBe(kept)
 })
 
+test('JSON keys secret_key, access_key, accessKey, client_secret_value, cookie and set-cookie are redacted', async () => {
+  const out = JSON.stringify(
+    redact({
+      secret_key: 'S1',
+      access_key: 'A1',
+      accessKey: 'A2',
+      client_secret_value: 'C1',
+      cookie: 'sid=K1; theme=dark',
+      'set-cookie': 'sid=K2; Path=/',
+      Cookie: 'sid=K3',
+      signing_key: 'G1',
+      passphrase: 'P1',
+      pwd: 'W1',
+      id: 5,
+    }),
+  )
+  for (const leak of ['S1', 'A1', 'A2', 'C1', 'K1', 'K2', 'K3', 'G1', 'P1', 'W1']) expect(out).not.toContain(leak)
+  expect(out).toContain('"id":5')
+  // The same keys inside JSON text.
+  const text = redactText('{"secret_key":"S1","accessKey":"A2","Client Secret Value":"C1","id":5}')
+  for (const leak of ['S1', 'A2', 'C1']) expect(text).not.toContain(leak)
+  expect(JSON.parse(text).id).toBe(5)
+})
+
+test('a cookie header in text is redacted to the end of the line', async () => {
+  const out = redact('Cookie: sid=K1; theme=dark; csrf=K2\nHost: example.com\nSet-Cookie: sid=K3; Path=/; HttpOnly')
+  for (const leak of ['K1', 'K2', 'K3', 'theme=dark', 'HttpOnly']) expect(out).not.toContain(leak)
+  expect(out).toContain('Host: example.com')
+})
+
+test('a name/value pair object redacts the value when the name is a secret label', async () => {
+  const one = JSON.stringify(redact({ name: 'API Key', value: 'sk_live_X1', id: 7 }))
+  expect(one).not.toContain('sk_live_X1')
+  expect(one).toContain('"id":7')
+  const many = JSON.stringify(
+    redact([
+      { label: 'Client Secret Value', value: 123456 },
+      { field: 'Hostname', value: 'srv1' },
+      { name: 'password', value: 'Hunter2' },
+    ]),
+  )
+  expect(many).not.toContain('123456')
+  expect(many).not.toContain('Hunter2')
+  expect(many).toContain('srv1')
+  const text = String(redact('{"name":"API Key","value":"sk_live_X1"}'))
+  expect(text).not.toContain('sk_live_X1')
+  expect(JSON.parse(text).name).toBe('API Key')
+})
+
+test('label variants: tab or newline between words, next-line value, markdown bold, table cell, full-width colon, =>', async () => {
+  for (const text of [
+    'API\tKey: X9secret',
+    'API\nKey: X9secret',
+    'Client\nSecret\tValue = X9secret',
+    'API Key:\nX9secret\nnext',
+    '**API Key**: X9secret',
+    '| API Key | X9secret |',
+    'API Key\uff1a X9secret',
+    'API Key => X9secret',
+    '"API Key": "X9secret"',
+    'API\u00a0Key:\u00a0X9secret',
+  ]) {
+    expect(redact(text)).not.toContain('X9secret')
+    expect(redact(JSON.stringify({ note: text }))).not.toContain('X9secret')
+  }
+  expect(redact('API Key:\nX9secret\nnext')).toContain('next')
+})
+
+test('ordinary labels and keys are left alone by the new rules', async () => {
+  const text = 'Client ID: 4412, Client Code: ACME, Key Contact: Dana, Access Point: AP-7, Token Count: 5, Cookie Policy: strict'
+  expect(redact(text)).toBe(text)
+  const obj = { cookiePolicy: 'strict', accessKeyId: 'AKIAEXAMPLE', secretary: 'Sam', name: 'Hostname', value: 'srv1' }
+  expect(redact(obj)).toEqual(obj)
+})
+
 test('multi-word label scanning stays linear', async () => {
   const hostile = [
     'api '.repeat(100_000),
@@ -297,6 +372,18 @@ test('multi-word label scanning stays linear', async () => {
     'api' + ' '.repeat(100_000) + 'key',
     'client secret value '.repeat(30_000),
     'API Key: ' + '"'.repeat(100_000),
+    'api\t'.repeat(50_000),
+    'api key\n'.repeat(50_000),
+    'api key:' + ' '.repeat(100_000) + '\n',
+    'api key:\n'.repeat(50_000),
+    'API Key**'.repeat(50_000),
+    '| api key '.repeat(50_000),
+    'api key =>'.repeat(50_000),
+    'Cookie: ' + 'a=b; '.repeat(50_000),
+    'cookie:'.repeat(50_000),
+    'api key' + '\u00a0'.repeat(100_000) + 'x',
+    JSON.stringify({ name: 'API Key', value: 'x'.repeat(100_000) }),
+    JSON.stringify(Array.from({ length: 20_000 }, () => ({ name: 'API Key', value: 'x' }))),
   ]
   for (const text of hostile) {
     const started = performance.now()
