@@ -273,6 +273,38 @@ test('a secret key drops numbers, arrays, objects and escaped spellings, keeps n
   expect(redact(ids)).toBe(ids)
 })
 
+test('a multi-word secret label in text is scrubbed, plain and inside JSON strings', async () => {
+  for (const label of ['API Key', 'Secret Key', 'Access Key', 'Client Secret Value', 'MFA Seed', 'Master Password', 'api-key']) {
+    expect(redact(label + ': sk_live_xyz')).toBe(label + ': [redacted]')
+    expect(redact(label + '=sk_live_xyz, id=5')).toBe(label + '=[redacted], id=5')
+    const json = String(redact(JSON.stringify({ note: label + ': sk_live_xyz', id: 5 })))
+    expect(json.includes('sk_live_xyz')).toBe(false)
+    expect(JSON.parse(json).id).toBe(5)
+  }
+  expect(redact('API Key: "sk live xyz" next')).toBe('API Key: "[redacted]" next')
+  expect(String(redact('{"note":"line one\\nAPI Key: sk_live_xyz"}')).includes('sk_live_xyz')).toBe(false)
+})
+
+test('ordinary labels that merely contain a secret-ish word are left alone', async () => {
+  const kept = 'Client ID: 4412, Client Code: ACME, Key Contact: Dana, Access Point: AP-7, Token Count: 5'
+  expect(redact(kept)).toBe(kept)
+})
+
+test('multi-word label scanning stays linear', async () => {
+  const hostile = [
+    'api '.repeat(100_000),
+    'api key '.repeat(50_000),
+    'api' + ' '.repeat(100_000) + 'key',
+    'client secret value '.repeat(30_000),
+    'API Key: ' + '"'.repeat(100_000),
+  ]
+  for (const text of hostile) {
+    const started = performance.now()
+    redactText(text)
+    expect(performance.now() - started).toBeLessThan(500)
+  }
+})
+
 test('a write with no active client is blocked', async ($, on) => {
   await start($, on, 'Allow for Acme')
   const ran = await $.tool.call({ tool: UPDATE, id: 1 })

@@ -279,6 +279,9 @@ function scrubPrivateKeys(text: string): string {
 const replacing = (pattern: RegExp, replace: (...m: string[]) => string) => (text: string) =>
   text.replace(pattern, replace)
 
+// First words of a multi-word secret label ("API Key", "Client Secret Value", "MFA Seed").
+const LABEL_WORD = 'api|secret|private|access|auth|client|signing|encryption|recovery|master|mfa|totp'
+
 // Text decoded out of a JSON string (plain) has no string literals left to decode.
 const buildRules = (plain: boolean): ((text: string) => string)[] => [
   ...(plain ? [] : [scrubEscapedStrings]),
@@ -298,6 +301,15 @@ const buildRules = (plain: boolean): ((text: string) => string)[] => [
   replacing(
     new RegExp(`(?:\\b|(?<=\\\\${ESCAPE_LETTER}))(pass(?:word|code|wd)\\s+(?:is|was)(?:\\s*:)?\\s+)${bareValue(plain)}`, 'gi'),
     (_all, lead) => `${lead}${REDACTED}`,
+  ),
+  // Multi-word labels in free text: "API Key: sk_live_x", "Client Secret Value: x", "MFA Seed: x".
+  // The pair scan reads one word, so it sees only "Key". Bounded repeats keep this linear.
+  replacing(
+    new RegExp(
+      `\\b((?:${LABEL_WORD})(?:[ _-]+(?:${LABEL_WORD})){0,2}[ _-]+(?:key|secret|token|seed|password|passphrase)(?:[ _-]+value)?[ \\t]*[:=][ \\t]*)("[^"\\n]{0,200}"|${bareValue(plain)})`,
+      'gi',
+    ),
+    (_all, lead, value) => `${lead}${value.startsWith('"') ? `"${REDACTED}"` : REDACTED}`,
   ),
   replacing(/\b\d{3}-\d{2}-\d{4}\b/g, () => REDACTED),
   // Cards: only a grouped number (4-4-4-4 or Amex 4-6-5, spaces or dashes) that

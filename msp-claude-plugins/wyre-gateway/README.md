@@ -53,7 +53,16 @@ claude mcp add --transport http msp-mcp-gateway https://conduit.wyre.ai/v1/mcp
 
 Claude Code will open a browser for OAuth authentication on first use. No API keys or headers needed.
 
-To install for all projects instead of just the current one:
+That command adds only the MCP connector. The wyre-guard mod (see below) loads only when this plugin is installed, so install the plugin as well:
+
+```
+/plugin marketplace add WYRE-AI/msp-claude-plugins
+/plugin install wyre-gateway@msp-claude-plugins
+```
+
+The plugin ships the same connector as `msp-mcp-gateway`, so with the plugin installed the separate `claude mcp add` is not needed.
+
+To add the connector alone for all projects instead of just the current one:
 
 ```bash
 claude mcp add --transport http --scope user msp-mcp-gateway https://conduit.wyre.ai/v1/mcp
@@ -141,9 +150,11 @@ Claude Code runs the `hooks/` mod in this plugin. It adds client-safety controls
 | Active client | A line above the prompt: `Client: Acme`. With none selected it reads `Client: none selected. Conduit writes are blocked.` Set it with `/client Acme`; `/client` alone clears it. It starts empty every session and never defaults to the last client. |
 | Write confirm | Every PSA/RMM write and destructive Conduit call asks: `autotask.update_ticket: Write in PSA, fields: id, status. Allow write on Acme?` with `Allow for Acme` or `Cancel`. Never a bare Allow. If the input names a different client (for example `companyName: Globex`) the question opens with a WARNING. |
 | Fail closed | A write is blocked, never silently allowed. No active client: `wyre-guard: no active client, write blocked. Ask the tech to run /client <name> first.` Cancel: `wyre-guard: <tool> on Acme was cancelled.` A dismissed dialog or an error inside the guard: `wyre-guard: Guard unavailable: write blocked (Acme).` If redaction fails after a tool has already run, the model is told `<tool> ran; its result was withheld by wyre-guard. Do not retry the call.` so it does not repeat the write. If the dispatched call itself fails or returns nothing, the model is told `<tool> was sent; its result could not be read, so it may have run. Check before retrying.` |
-| Redaction | Gateway tool results are scrubbed before the model reads them: values under keys that end in password, secret, token, API key, private key, authorization or OTP (`clientSecret`, `refresh_token`; not `tokenExpiry` or `passwordNeverExpires`), bearer tokens, JWTs, AWS keys, private key blocks, SSNs and grouped card numbers (`4111 1111 1111 1111`, Luhn-checked) become `[redacted]`. A password stated in prose (`The new password is ...`) is scrubbed too, so the temporary password from `cipp_reset_password` is withheld from the model and the tech must read it in CIPP. This includes IT Glue and Hudu password values by design. Bare digit runs such as IDs and epoch timestamps are never touched. |
+| Redaction | Gateway tool results are scrubbed before the model reads them: values under keys that end in password, secret, token, API key, private key, authorization or OTP (`clientSecret`, `refresh_token`; not `tokenExpiry` or `passwordNeverExpires`), bearer tokens, JWTs, AWS keys, private key blocks, SSNs and grouped card numbers (`4111 1111 1111 1111`, Luhn-checked) become `[redacted]`. A multi-word label in free text (`API Key: ...`, `Client Secret Value: ...`, `MFA Seed: ...`, `Master Password: ...`) is scrubbed too, in plain text and inside JSON string values. A password stated in prose (`The new password is ...`) is scrubbed too, so the temporary password from `cipp_reset_password` is withheld from the model and the tech must read it in CIPP. This includes IT Glue and Hudu password values by design. Bare digit runs such as IDs and epoch timestamps are never touched. |
 
 The cross-client warning also checks the Microsoft 365 tenant (`tenantFilter`, `tenantId`, `defaultDomainName`) and always warns on `allTenants`.
+
+The warning is a best-effort check, not a guarantee. It reads only top-level string fields of the tool input whose names look like a client, company, organization, site or tenant, and it stays quiet when the normalized value contains the active client's name: with active client `Acme`, `companyName: "Acme Holdings"` gets no warning. It does not look inside nested objects, and numeric IDs are not compared. The confirm dialog always names the active client and the tool, so read it before approving a write.
 
 The guard covers Conduit tools served by this plugin's `msp-mcp-gateway` server, the claude.ai-synced Conduit connector, and hand-added MCP servers whose name contains `conduit`, `wyre` or `msp-gateway` anywhere (`conduit-prod`, `wyre-conduit-staging`), for tools named `mcp__<server>__<vendor>__<tool>` as the gateway emits them. An unrelated server with no vendor segment (`conduit-blog`) is not guarded. A Conduit connection added under any other server name is not guarded.
 
@@ -153,8 +164,18 @@ The guard is a local safety net for the tech's own session. It does not replace 
 
 ### MSP Team and Enterprise admins
 
-1. Allowlist the `WYRE-AI/msp-claude-plugins` marketplace in managed settings (`strictKnownMarketplaces`).
-2. Pin `wyre-gateway` in managed `enabledPlugins` next to Anthropic's `sec-default` mod so techs cannot drop the guard. A tech can still add Conduit under a server name the guard does not recognise, so also restrict which MCP servers can be added (`allowedMcpServers`).
+1. Register and allowlist the `WYRE-AI/msp-claude-plugins` marketplace in managed settings. `strictKnownMarketplaces` only permits a marketplace; `extraKnownMarketplaces` registers it so the plugin can be installed:
+
+   ```json
+   {
+     "extraKnownMarketplaces": {
+       "msp-claude-plugins": { "source": { "source": "github", "repo": "WYRE-AI/msp-claude-plugins" } }
+     },
+     "strictKnownMarketplaces": [{ "source": "github", "repo": "WYRE-AI/msp-claude-plugins" }]
+   }
+   ```
+
+2. Pin `wyre-gateway@msp-claude-plugins` in managed `enabledPlugins` next to Anthropic's `sec-default` mod so techs cannot drop the guard. A tech can still add Conduit under a server name the guard does not recognise, so also restrict which MCP servers can be added (`allowedMcpServers`).
 3. Keep the Conduit connector's own per-tool policy on; the mod is a second layer, not the first.
 
 Ticket/SLA side pane and a client picker fed from the PSA are not part of this pilot.
