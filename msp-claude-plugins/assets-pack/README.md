@@ -33,9 +33,9 @@ individually required:
 - **Documentation platforms (warranty-data fallback)** — IT Glue, Hudu, for
   manually-documented asset/warranty records when RMM data is incomplete or
   stale
-- **SentinelOne (optional, CVE data)** — the only live source of CVE IDs for
+- **SentinelOne (optional, CVE data)**: the only live source of CVE IDs for
   `patch-eol-kev-risk-ranking`; its `search_vulnerabilities` tool is read tier
-- **A CISA KEV catalog you supply (optional)** — no connector serves it, so
+- **A CISA KEV catalog you supply (optional)**: no connector serves it, so
   KEV matching in `patch-eol-kev-risk-ranking` reads "not assessed" without
   a copy of CISA's `known_exploited_vulnerabilities` JSON
 

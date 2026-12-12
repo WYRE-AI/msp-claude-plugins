@@ -141,14 +141,18 @@ drill into from a per-device field, never from a site total:
 - **Datto RMM:** `datto_get_site_patches` is aggregated per patch across
   the site (totals for each patch, not the devices that need it), so use it
   only for site-level context, never as a machine list. Select machines from
-  the `patchStatus` counts on each device record from `datto_list_devices`
-  (`patchesPending` or `patchesFailed` above zero), then call
-  `datto_get_device_patches` for those. If the device records carry no
-  `patchStatus`, call `datto_get_device_patches` for every machine up to the
-  cap.
+  the `patchManagement` object on each device record from `datto_list_devices`
+  or `datto_get_device`. Skip the drill-down only when
+  `patchManagement.patchStatus` is `FullyPatched` and both
+  `patchesApprovedPending` and `patchesNotApproved` are present and zero;
+  such a machine has no missing patches. Every other machine, including one
+  whose `patchManagement`, status or counts are absent or null, is unknown:
+  call `datto_get_device_patches` for it up to the cap. Never treat a
+  missing field as compliant.
 - **SuperOps:** use the per-asset `patchStatus` string from
-  `superops_assets_list`, and call `superops_assets_patches` only for assets
-  it shows as not fully patched.
+  `superops_assets_list`, and call `superops_assets_patches` for assets it
+  shows as not fully patched. An asset with no `patchStatus` is unknown, not
+  compliant: drill into it too, up to the cap.
 - **Kaseya VSA:** `kaseya_vsa_get_patch_status` is per agent; call it for
   every agent up to the cap.
 
@@ -172,7 +176,8 @@ If no catalog is supplied, set the KEV column to "not assessed" for the
 whole run. SentinelOne's `exploitMaturity` of `ACTIVE` says an exploit is
 used in the wild, which is a useful proxy but not the same list. Show it
 as "exploited in the wild per SentinelOne", never as KEV. If the catalog
-is older than a week, say so in the header.
+date is missing or the catalog is more than 7 days old, flag it as stale in
+the header, because a CVE added to KEV after that date will not match.
 
 Datto's patch records carry KB identifiers and severity, not CVE IDs, and
 this skill does not map KBs to CVEs from memory. KEV matching therefore
@@ -205,7 +210,7 @@ Then assign each machine to the first tier it qualifies for.
 | Critical | An open CVE on the machine is in KEV, or the OS is past EOS on a high-criticality machine (servers, domain controllers, anything internet-facing) |
 | High | OS past EOS on any other machine; or an open CVE with `exploitMaturity` `ACTIVE` without a KEV match; or a missing top-severity patch on a high-criticality machine |
 | Medium | Missing top-severity patches on other machines; or OS reaches EOS within 6 months; or an open CVE without a confirmed KEV match (not in the catalog, or KEV not assessed) that is `CRITICAL` severity or `exploitMaturity` `WEAPONIZED`; when KEV was not assessed, keep the "KEV not assessed" tag on the machine |
-| Low | Only lower-severity patches or lower-severity open CVEs |
+| Low | Any other finding: missing patches below top severity, or open CVEs that meet no tier above (for example a non-KEV `HIGH` severity CVE that is not `ACTIVE` or `WEAPONIZED`) |
 | No findings | At least one signal was assessed and none produced a finding |
 | Not assessed | No patch, OS, or CVE data could be read |
 
@@ -260,9 +265,12 @@ KEV catalog: operator-supplied, dateReleased 2026-11-14. EOL dates are general
 knowledge; verify against the vendor lifecycle page before quoting a deadline.
 
 1. Example Dental Group     Critical 2 | High 5 | Medium 11 | Low 30 | No findings 12 | Not assessed 4
-   Patch compliance 71% (46 of 65 with patch data), coverage 94%
+   Patch compliance 77% (46 of 60 with patch data), coverage 94% (60 of 64)
    - DC01 (server): Critical. CVE-2024-0001 in KEV (SentinelOne finding, catalog 2026-11-14)
    - FS02 (server): Critical. Windows Server 2012 R2 past EOS (verify date)
+   - SQL01 (server): High. 2 missing Critical patches (datto_get_device_patches)
+   - WS-087 (workstation): High. CVE-2024-0002 exploited in the wild per SentinelOne, not in the catalog as of 2026-11-14
+   - WS-114 (workstation): High. Windows 10 past EOS (verify date)
    Draft tickets: "Example Dental Group: 2 critical exposures on servers", plus one each for High (5), Medium (11) and Low (30). DRAFT, not created.
 ```
 
@@ -278,7 +286,7 @@ it as-is.
 | Patch tool refused as admin-only | Report the client as patch "not assessed" and name the tool, rather than skipping it silently |
 | No KEV catalog supplied | KEV "not assessed" for the run; use the SentinelOne proxy labeled as such |
 | `cve_database_status` shows stale data | State the last update date in the header |
-| Paged results hit a cap | Report the examined count against the total |
+| Paged results hit a cap | Report the examined count against the total, and count the unexamined machines as patch "not assessed" (Step 2) |
 | Hostname differs between RMM and SentinelOne beyond the normalization in Step 4 (lowercase, DNS suffix stripped) | Join only on an exact match of the normalized hostname and list the rest as unmatched |
 | SentinelOne `siteName` maps to no RMM client | List the site's records as unmatched and ask for a mapping table; never guess |
 | `list_vulnerabilities` or `cve_search_by_id` refused as admin-only | Continue with `search_vulnerabilities` and name the refused tool as a coverage gap |
