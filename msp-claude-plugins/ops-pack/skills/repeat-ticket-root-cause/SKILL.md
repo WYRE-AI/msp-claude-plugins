@@ -1,18 +1,18 @@
 ---
-name: "Repeat Ticket Root Cause"
+name: "ops-pack-repeat-ticket-root-cause"
 description: >
-  Finds problems that keep coming back by grouping 90 days of PSA tickets,
-  closed ones included, by device, user and normalized issue type: how to pull
-  the history from each PSA family, what counts as a pattern, how to separate
-  recurrence from a one-off burst or a single noisy user, how to propose one
-  permanent fix per pattern, and how to hand the result over as a draft
-  problem ticket for a technician to approve.
+  Use when looking across closed tickets, not just the open board, for
+  recurring problems. Finds problems that keep coming back by grouping 90 days
+  of PSA tickets, closed ones included, by device, user and normalized issue
+  type: how to pull the history from each PSA family, what counts as a
+  pattern, how to separate recurrence from a one-off burst or a single noisy
+  user, how to propose one permanent fix per pattern, and how to hand the
+  result over as a draft problem ticket for a technician to approve.
 when_to_use: >-
-  When looking across closed tickets, not just the open board, for recurring
-  problems. Use when: repeat tickets, recurring issue, same problem every
-  week, keeps coming back, printer every Monday, VPN broken after every patch,
-  root cause, problem ticket, permanent fix, chronic device, repeat caller,
-  ticket recurrence, top ticket generators.
+  Use when: repeat tickets, recurring issue, same problem every week, keeps
+  coming back, printer every Monday, VPN broken after every patch, root cause,
+  problem ticket, permanent fix, chronic device, repeat caller, ticket
+  recurrence, top ticket generators.
 ---
 
 # Repeat Ticket Root Cause
