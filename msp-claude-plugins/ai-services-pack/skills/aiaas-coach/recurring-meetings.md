@@ -30,9 +30,9 @@ Ask the MSP: which cadence can you actually sustain across all your customers?
 1. Last actions (3 minutes): what was decided last time, what's done.
 2. Discovery update (6 minutes): new AI tools or connections found since last time, with usage levels.
 3. Policy and governance (6 minutes): requests for new tools or exceptions, incidents or near misses, policy changes needed.
-4. Agents and access (5 minutes): inventory changes, permission reviews, anything customer-built (see customer-built-apps.md).
+4. Agents and access (5 minutes): inventory changes, permission reviews, and anything customer-built (see customer-built-apps.md).
 5. Spend (5 minutes): spend against budget, seats active versus purchased, alerts and what triggered them.
-6. Value (7 minutes): what is working, hours saved where measured, use cases in progress, adoption by team.
+6. Value (7 minutes): what is working, hours saved where measured, use cases in progress, and adoption by team.
 7. Education (3 minutes): upcoming workshops, common questions.
 8. Roadmap and decisions (6 minutes): next quarter's priorities and the decisions needed today.
 9. Actions and owners (4 minutes): recap with names and dates.
@@ -55,10 +55,10 @@ Use only data you have. Do not invent a metric because it looks good.
 - Open actions and aging
 
 ## Talk track: proposing the recurring review (compare after their draft)
-"AI changes quickly: new tools, new settings, new prices. A review each quarter keeps your policy current, shows what your team is using and what it costs, and lets us bring you ideas tied to your own numbers. It's 45 minutes. You'll leave with decisions made and a short action list."
+"AI changes quickly: new tools, new settings, and new prices. A review each quarter keeps your policy current, shows what your team is using and what it costs, and lets us bring you ideas tied to your own numbers. It's 45 minutes. You'll leave with decisions made and a short action list."
 
 ## Follow-up routine
-- Send a one-page summary within two business days: decisions, actions, owners, dates.
+- Send a one-page summary within two business days: decisions, actions, owners, and dates.
 - Update the findings register, the agent inventory, and the budget one-pager.
 - Log the meeting and actions in the PSA.
 - Prepare the next agenda from open actions.

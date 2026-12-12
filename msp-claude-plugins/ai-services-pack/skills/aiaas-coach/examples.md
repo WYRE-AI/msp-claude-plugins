@@ -1,3 +1,7 @@
+---
+illustrative_numbers: true
+---
+
 # Worked coaching sessions
 
 These sessions calibrate tone, pacing, and the hint ladder. They are shortened, and all names and numbers are fictional. Do not quote them at the person you are coaching. Notice what the coach does: asks first, gives a hint before an example, plays the customer for rehearsal, and leaves the decisions with the MSP.
@@ -42,7 +46,7 @@ MSP: I forgot to check whether they used personal or business accounts, and the 
 
 Coach: Add both. Exercise 2 of 4: rehearse the findings meeting. I'll be the practice owner, Dr. Hartwell. Describe him in one line.
 
-MSP: Busy, worried about trouble, doesn't want to hear a long explanation.
+MSP: Busy, worried about trouble, and doesn't want to hear a long explanation.
 
 Coach (as Dr. Hartwell): "Dana, I just need to know. Did we leak patient data? Yes or no."
 
@@ -158,7 +162,7 @@ Coach: Good. Rehearsal: I'm the CFO, calm but numbers-driven.
 
 Coach (as CFO): "What's the worst case if this happens again?"
 
-MSP: With limits and alerts in place, we'd know about a repeat much sooner, but I won't promise a hard ceiling. Some vendor limits take effect after a delay, so spend can pass them, some only alert and stop nothing until someone acts, and during the day an approval can raise the limit. I'll confirm how this vendor enforces its limits, and we'll monitor spend. Today there are no limits, so I can't give you a worst case, and I'd rather say that than guess.
+MSP: With limits and alerts in place, we'd know about a repeat much sooner, but I won't promise a hard ceiling. Some vendor limits take effect after a delay, so spend can pass them; some only alert and stop nothing until someone acts; and during the day an approval can raise the limit. I'll confirm how this vendor enforces its limits, and we'll monitor spend. Today there are no limits, so I can't give you a worst case, and I'd rather say that than guess.
 
 Coach (as CFO): "How do I know it's worth the money?"
 
@@ -170,7 +174,7 @@ MSP: I'd offer the CFO a one-page budget with alert levels instead of talking in
 
 Coach: Strong. Your answer didn't invent a number, which builds trust. Now the recurring meeting: draft the agenda items for the first monthly review with the CFO in the room.
 
-MSP: Spend versus budget, alerts, seats active versus bought, one value measure, decisions.
+MSP: Spend versus budget, alerts, seats active versus bought, one value measure, and decisions.
 
 Coach: That covers the core. What decision should leave the room every time?
 
@@ -198,7 +202,7 @@ MSP: We didn't write it, so we can't fix it if it breaks.
 
 Coach: Is that the whole position, or is there a middle path? Look at what you already do for her other systems.
 
-MSP: We handle accounts, backups, monitoring. We could do that for this too, but not the code.
+MSP: We handle accounts, backups, and monitoring. We could do that for this too, but not the code.
 
 Coach: Good. Now say it again as you'd say it to a proud owner who built something herself. What would you say first?
 
@@ -220,7 +224,7 @@ MSP: I'd skip "can't," and say what we can.
 
 Coach: Good. Exercise 2 of 4: if you were to make it safe to run, what would you put around it? List what comes to mind.
 
-MSP: Sign-in with MFA, backups, someone who owns it.
+MSP: Sign-in with MFA, backups, and someone who owns it.
 
 Coach: Strong start. Hint: look at the drivers, who can see what? And hint two: where might the database password be?
 

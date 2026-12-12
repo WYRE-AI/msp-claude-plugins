@@ -91,7 +91,7 @@ Listed in alphabetical order. This is not a ranking and not a recommendation. De
 
 Notes for the coach
 - Lemhi is an assessment and governance program and says it does not block tools or monitor prompts, so customers who need enforcement pair it with other controls. Say this plainly if the MSP asks.
-- Check what the customer's existing platform already offers (identity provider, endpoint security, Microsoft 365 or Google Workspace admin settings, DNS filtering) before adding anything.
+- Check what the customer's existing platform already offers (identity provider, endpoint security, Microsoft 365 or Google Workspace admin settings, and DNS filtering) before adding anything.
 - Ask the MSP to score two or three options against their own criteria from the vendor questions above, and let the MSP decide.
 
 ## Fill-in template: agent inventory

@@ -1,3 +1,7 @@
+---
+illustrative_numbers: true
+---
+
 # Module: Pricing and packaging
 
 Coach note: the MSP sets their own prices. Every number in this file is illustrative, made up to show the math, and is not market data. No source was cited for any price here. Tell the MSP that plainly. Ask them to check their own costs, local market, and competitors, and current vendor price pages.
@@ -25,7 +29,7 @@ Each tier needs a clear definition of what is included, what is billed hourly, a
 A monthly fixed fee for ongoing advisory and operations: a regular AI review, policy updates, new tool evaluation, spend oversight, agent inventory, and a set number of hours for improvement work. Good for Stage C. Define the hours, the rollover rule, and what falls outside.
 
 ### 5. Project-based work
-Workshops, custom automations, pilot programs, migrations. Fixed price or time and materials, with a written scope and acceptance criteria.
+Workshops, custom automations, pilot programs, and migrations. Fixed price or time and materials, with a written scope and acceptance criteria.
 
 ### 6. License handling
 If the MSP buys AI licenses for customers, decide whether to bill them at cost plus a handling fee, bundled, or on the customer's own account with the MSP as administrator. Be transparent, and see spend-limits.md for who carries overage risk.
@@ -50,8 +54,8 @@ A 40-user customer on a Managed-tier package:
 - Overhead allocation: made-up $40
 - Total cost: $500
 - Price at a made-up $18 per user per month = $720
-- Gross margin: (720 minus 160 minus 300) divided by 720 = 260 divided by 720, about 36%
-- Margin after overhead: (720 minus 500) divided by 720 = 220 divided by 720, about 31%
+- Gross margin: (720 minus 160 minus 300) divided by 720 = 260 divided by 720, about 36 percent
+- Margin after overhead: (720 minus 500) divided by 720 = 220 divided by 720, about 31 percent
 - Effective labor rate: (720 minus 160 minus 40) divided by 5 hours = 520 divided by 5 = $104 per hour of labor
 The point is the method. The MSP replaces every number with their own.
 

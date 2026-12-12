@@ -10,7 +10,7 @@ Shadow AI is any AI tool or feature people use for work without the organization
 
 ## Principles to coach
 - Get written authorization before you look. Agree scope, tools, data handled, and who sees results.
-- Prefer metadata (which tools, how often, which accounts) over content (what people typed). Looking at content raises privacy, employment, and legal questions the customer must decide on with their attorney.
+- Prefer metadata (which tools, how often, and which accounts) over content (what people typed). Looking at content raises privacy, employment, and legal questions the customer must decide on with their attorney.
 - Say up front that the goal is learning, not catching people.
 - Start with a pilot group or a read-only pass before any blocking.
 - It is a repeating process, not a one-time report. New tools appear constantly.
@@ -25,8 +25,8 @@ Ask the MSP to draft each answer. Hints: "What is the least data that would stil
 
 ## Where to look (data sources)
 Not every customer has every source. Ask the MSP which they can reach today.
-- Identity and SaaS connections: apps that people have connected to the business identity provider or productivity suite, and the permissions each one received (read mail, read files, send mail, offline access).
-- Browser and endpoint inventory: installed AI apps, browser extensions, and web visits to known AI sites, from tools the MSP already runs (endpoint security, RMM, DNS or web filtering, browser management).
+- Identity and SaaS connections: apps that people have connected to the business identity provider or productivity suite, and the permissions each one received (read mail, read files, send mail, and offline access).
+- Browser and endpoint inventory: installed AI apps, browser extensions, and web visits to known AI sites, from tools the MSP already runs (endpoint security, RMM, DNS or web filtering, and browser management).
 - Network and web logs: DNS or proxy logs showing visits to AI services. These show that a site was visited, not what was typed.
 - Billing and expenses: subscriptions paid on cards or expense reports for AI services.
 - AI features inside existing apps: settings in business software where AI features are on by default or can be switched on.
@@ -37,11 +37,11 @@ Not every customer has every source. Ask the MSP which they can reach today.
 If the MSP uses a discovery or governance product, they can use it for several of these. See the tools-to-consider list in agents-and-models.md.
 
 ## What data to gather (per tool found)
-- Tool name and vendor, and the plan or account type (personal free, personal paid, business)
+- Tool name and vendor, and the plan or account type (personal free, personal paid, or business)
 - Who uses it (count and departments, names only if the customer has agreed)
-- How often (daily, weekly, occasional)
+- How often (daily, weekly, or occasional)
 - What it can access (connected permissions, file uploads allowed)
-- What data types may have gone in (categories only: customer records, health information, contracts, source code, financial data), based on interview or survey, not on reading prompts, unless the customer has made that decision with counsel
+- What data types may have gone in (categories only: customer records, health information, contracts, source code, and financial data), based on interview or survey, not on reading prompts, unless the customer has made that decision with counsel
 - Whether the vendor's terms allow training on inputs, retention periods, and data location, from current vendor documentation
 - Business value: what task it helps with
 - Risk rating and proposed status: approved, conditional, or blocked
@@ -56,8 +56,8 @@ Columns to put in a spreadsheet:
 - Access or permissions
 - Vendor data terms (checked on date)
 - Business value
-- Risk (low, medium, high) and why
-- Proposed status (approved, conditional, blocked)
+- Risk (low, medium, or high) and why
+- Proposed status (approved, conditional, or blocked)
 - Owner (the person at the customer who decides)
 - Next action and date
 
@@ -84,10 +84,10 @@ Columns to put in a spreadsheet:
 
 ### Meeting structure (for comparison after their draft)
 1. What we looked at and how (two minutes).
-2. What we found: tools, rough counts, where use is concentrated.
+2. What we found: tools, rough counts, and where use is concentrated.
 3. What it tells us: where people want help.
-4. Where the risk is: data types, permissions, account types.
-5. Three decisions: which tools to approve, which to restrict, what policy to write.
+4. Where the risk is: data types, permissions, and account types.
+5. Three decisions: which tools to approve, which to restrict, and what policy to write.
 6. Next 30 days: who does what.
 
 ### Talk track (compare after they write theirs)

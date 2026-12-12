@@ -17,25 +17,25 @@ The MSP can guide a customer through the decisions that make a short, usable AI 
 1. Ask the MSP: who owns this policy at the customer, and who approves exceptions?
 2. Ask them to list the customer's data types by sensitivity, in the customer's own words.
 3. Ask which tools are already in use and which the customer wants (use the findings register).
-4. Ask which rules or contracts apply (industry rules, customer contracts, cyber insurance). The MSP lists the questions; the customer's counsel answers them.
+4. Ask which rules or contracts apply (industry rules, customer contracts, and cyber insurance). The MSP lists the questions; the customer's counsel answers them.
 5. Ask them to sketch the policy headings on their own before looking at the outline below.
 
 ## AUP template outline (compare after they sketch)
-1. Purpose and scope: why this exists, who and what it covers (employees, contractors, all devices used for work).
-2. Definitions: AI tool, agent, personal account, business account, sensitive data.
+1. Purpose and scope: why this exists, who and what it covers (employees, contractors, and all devices used for work).
+2. Definitions: AI tool, agent, personal account, business account, and sensitive data.
 3. Approved tools: a table or list with tool name, plan or account type, approved uses, and who can use it.
-4. Conditional tools: allowed with conditions (pilot group, no sensitive data, manager approval).
+4. Conditional tools: allowed with conditions (pilot group, no sensitive data, and manager approval).
 5. Prohibited tools and uses: blocked tools and uses nobody may do.
 6. Data rules: what may never be entered (by data category), what may be entered only in approved tools with output checked, and what is fine in any approved tool.
-7. Accounts: work accounts only for work, no personal accounts for work data, how to sign in.
+7. Accounts: work accounts only for work, no personal accounts for work data, and how to sign in.
 8. Human review: output must be checked by a person before it is used externally or for decisions about people, money, health, legal matters, or safety.
 9. Disclosure and attribution: when customers or others must be told that AI was used, per the customer's decision and any contract.
 10. Agents and automation: who can create or connect an agent, what permissions it may get, who approves, and that no agent changes systems or sends messages externally without a defined approval step.
 11. Intellectual property and confidentiality: ownership of outputs, no input of third-party confidential material without permission.
 12. Monitoring and logging: what the company and its IT provider can see, stated honestly and in line with local law and employee notices.
 13. Training: required onboarding and refreshers.
-14. Requesting a new tool or exception: how, who decides, how long it takes.
-15. Incident reporting: what to do if something sensitive was entered in the wrong place, who to tell, with a no-blame statement for prompt reporting.
+14. Requesting a new tool or exception: how, who decides, and how long it takes.
+15. Incident reporting: what to do if something sensitive was entered in the wrong place, and who to tell, with a no-blame statement for prompt reporting.
 16. Consequences: how violations are handled, as determined by the customer's HR and counsel.
 17. Ownership, version, and review date: policy owner, version, approvals, review cadence (for example every six months or when a major tool changes).
 18. Acknowledgment: employee signature or acceptance, with date.
@@ -65,9 +65,9 @@ Columns:
 - Review date
 
 ## Fill-in template: red, yellow, green data list
-- Red (never in AI tools unless specifically approved for it): examples to tailor, such as personal health information, payment card data, passwords and keys, government identifiers, unreleased financials, privileged legal materials.
-- Yellow (approved tools only, check output): customer lists, internal plans, draft contracts, employee information.
-- Green (fine in any approved tool): public information, general writing help, non-sensitive brainstorming.
+- Red (never in AI tools unless specifically approved for it): examples to tailor, such as personal health information, payment card data, passwords and keys, government identifiers, unreleased financials, and privileged legal materials.
+- Yellow (approved tools only, check output): customer lists, internal plans, draft contracts, and employee information.
+- Green (fine in any approved tool): public information, general writing help, and non-sensitive brainstorming.
 (The customer decides the actual lists. Do not copy these without review.)
 
 ## Rolling the policy out (coach the MSP to plan this)

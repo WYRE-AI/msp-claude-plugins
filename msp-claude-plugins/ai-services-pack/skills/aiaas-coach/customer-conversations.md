@@ -8,10 +8,10 @@ The MSP can lead three kinds of conversation: an executive discovery meeting, an
 ## Part A: Executive discovery
 
 ### Preparation steps to coach
-1. Who is in the room and who decides? (owner, CFO, practice or office manager, department head). Ask them to name the one person who can say yes.
+1. Who is in the room and who decides? (owner, CFO, practice or office manager, or department head). Ask them to name the one person who can say yes.
 2. What does the customer already do with AI, as far as you know? Ask what they would be guessing at.
 3. What are the three outcomes this customer might want: save time, reduce risk, win work, control cost? Ask which they think matters most to this person, and why.
-4. What is the ask at the end of the meeting? Examples to offer only as prompts: agree to a short assessment, agree to pilot a policy, agree to a workshop, agree to a follow-up meeting with a defined agenda.
+4. What is the ask at the end of the meeting? Examples to offer only as prompts: agree to a short assessment, agree to pilot a policy, agree to a workshop, or agree to a follow-up meeting with a defined agenda.
 
 ### Discovery question bank (use after they draft their own)
 Opening
@@ -23,7 +23,7 @@ Work and value
 - "If you got five hours a week back for each person, where would they go?"
 Risk and data
 - "What information would hurt you or someone else if it showed up in the wrong place?"
-- "Which rules or contracts apply to your data (health, legal, financial, customer agreements, insurance)?"
+- "Which rules or contracts apply to your data (health, legal, financial, customer agreements, and insurance)?"
 - "Has a customer or insurer asked you about AI yet?"
 Ownership and money
 - "Who in your company is responsible for AI decisions today?"
@@ -32,7 +32,7 @@ Ownership and money
 
 ### Talk track skeleton (for comparison)
 1. Frame: "I'd like to understand how AI is showing up in your business, so we can make good decisions on purpose instead of by accident."
-2. Listen: use the question bank, take notes, repeat back what you heard.
+2. Listen: use the question bank, take notes, and repeat back what you heard.
 3. Name the pattern, without alarm: "Most businesses I talk to have people using AI already, some of it approved and some of it not. That's normal. The goal is to know what's happening and set simple guardrails."
 4. Offer a next step that is small and specific: "I'd like to run a short, read-only look at what's in use, then come back with three findings and one recommendation. About a week."
 5. Confirm: who, when, and what they will see at the next meeting.
@@ -61,7 +61,7 @@ Coach the MSP to write their own honest answer first. Use the starters below onl
 
 "It's too expensive."
 - Concern: unknown cost, no sense of value.
-- Direction: separate the pieces (assessment, policy, licenses, monitoring, training). Offer a first step with a fixed price and a defined end. Point to spend-limits.md for talking about usage costs.
+- Direction: separate the pieces (assessment, policy, licenses, monitoring, and training). Offer a first step with a fixed price and a defined end. Point to spend-limits.md for talking about usage costs.
 
 "Our staff are too busy to learn it."
 - Concern: change fatigue.
@@ -105,9 +105,9 @@ Ask the MSP: which of these do you usually skip?
 - Why a policy helps: it tells people what is fine, what needs a check, and what is off limits, so they stop guessing.
 
 ### The three-bucket explanation (for staff)
-- Green: general questions, drafting from non-sensitive facts, brainstorming, summarizing public material.
+- Green: general questions, drafting from non-sensitive facts, brainstorming, and summarizing public material.
 - Yellow: anything involving customers, vendors, or internal plans. Use only approved tools, check results before using them.
-- Red: patient, client, or personal data, passwords, financial records, and anything the rules or contracts forbid. Not in tools that haven't been approved for it.
+- Red: patient, client, or personal data; passwords; financial records; and anything the rules or contracts forbid. Not in tools that haven't been approved for it.
 
 ### Analogies the MSP can adapt (their voice, their choice)
 - AI is like a very fast new intern: helpful, eager, needs supervision, and doesn't know your rules unless you tell it.
@@ -117,7 +117,7 @@ Ask the MSP: which of these do you usually skip?
 - No jargon without a one-line definition.
 - One idea per sentence.
 - Say what to do, not only what to avoid.
-- Use the customer's own examples (their forms, their emails, their software).
+- Use the customer's own examples (their forms, their emails, and their software).
 
 ### Criteria for the coach to check
 They explained the difference between a chatbot and an agent in one or two sentences; they avoided absolute promises about privacy; they gave staff a clear do and don't; the language fits the audience.

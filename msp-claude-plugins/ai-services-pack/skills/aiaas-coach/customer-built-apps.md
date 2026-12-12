@@ -6,12 +6,12 @@ Coach note: the MSP drafts their own position first. Use this file to compare af
 The MSP can have an honest, friendly "are we on the hook for this?" conversation, then coach the customer toward making the app safe to run, and offer a defined, paid service with clear support boundaries.
 
 ## The scenario
-A customer used an AI tool to build an app (an internal dashboard, a client portal, an intake form with a database, a scheduling tool, an automation that touches company data). It works. Now they want the MSP to keep it running, or at least to make sure it won't cause a problem. The MSP didn't write the code, doesn't know how it works, and may not know where it runs.
+A customer used an AI tool to build an app (an internal dashboard, a client portal, an intake form with a database, a scheduling tool, or an automation that touches company data). It works. Now they want the MSP to keep it running, or at least to make sure it won't cause a problem. The MSP didn't write the code, doesn't know how it works, and may not know where it runs.
 
 ## Position to coach (the MSP decides their own, but these are the common points)
 - The MSP is not automatically responsible for supporting code it did not build. Saying so clearly and kindly is fine and protects both sides.
 - The MSP can still help the customer run the app safely: the surrounding controls are an infrastructure and security job the MSP already does.
-- There is a middle path: a paid, defined service with written boundaries: what the MSP covers (the environment, access, backups, monitoring) and what it doesn't (application code, features, bug fixes, data correctness) unless separately agreed.
+- There is a middle path: a paid, defined service with written boundaries: what the MSP covers (the environment, access, backups, and monitoring) and what it doesn't (application code, features, bug fixes, and data correctness) unless separately agreed.
 - Someone at the customer owns the app. If nobody owns it, it shouldn't be in production.
 
 ## Preparation steps to coach
@@ -27,7 +27,7 @@ A customer used an AI tool to build an app (an internal dashboard, a client port
 ### Principles
 - Start with appreciation: building it shows initiative and a real need.
 - Be plain about limits. Don't over-promise, and don't punish.
-- Separate three questions: who built it, who is accountable for it, who supports it.
+- Separate three questions: who built it, who is accountable for it, and who supports it.
 - Offer a path forward, not only a refusal.
 - Put it in writing.
 
@@ -62,7 +62,7 @@ Access
 - Are there admin accounts, and who holds them?
 
 Hosting and secrets
-- Where does it run (an AI builder platform, a hosting provider, a cloud account, a laptop)? In whose account?
+- Where does it run (an AI builder platform, a hosting provider, a cloud account, or a laptop)? In whose account?
 - Where are passwords, keys, and tokens kept? Are any written into the code or shared in chat?
 
 Resilience
@@ -84,7 +84,7 @@ Compliance and obligations
 Coach the MSP to explain each item in plain language to the customer. These are the standard controls the MSP likely knows already. The key is applying them to an unfamiliar app.
 
 1. Authentication and SSO: put the app behind the company's identity provider where possible, with multi-factor authentication. No shared logins. No open links for anything internal.
-2. Access control and least privilege: define roles (who can view, who can edit, who administers). Give each person and each connection only what they need. Remove default or demo accounts.
+2. Access control and least privilege: define roles (who can view, who can edit, and who administers). Give each person and each connection only what they need. Remove default or demo accounts.
 3. Secrets handling: no passwords or keys in the code, in documents, or in chat. Use a secrets manager or the hosting platform's secure settings. Rotate anything that has ever been exposed. Use separate credentials for testing and for live use.
 4. Hosting decision: choose where it lives on purpose. Options for the customer to weigh: stay on the builder's platform, move to a managed hosting account owned by the customer, or move into the MSP's managed environment under an agreement. Account ownership should be the customer's, with the MSP as administrator.
 5. Backups and recovery: back up data and configuration (and the source code in version control), set retention, and test a restore.
@@ -92,9 +92,9 @@ Coach the MSP to explain each item in plain language to the customer. These are 
 7. Data protection: encrypt in transit and at rest, limit what is stored, and set retention and deletion rules.
 8. Dependency and update plan: keep a list of libraries and services, decide who updates them, and how often.
 9. Change control: version control, a review step before changes go live, and a rule for when the AI tool may modify production.
-10. Ownership and documentation: a named owner, a one-page runbook (what it does, where it runs, who to call, how to restore), and an offboarding plan if the builder leaves.
+10. Ownership and documentation: a named owner, a one-page runbook (what it does, where it runs, who to call, and how to restore), and an offboarding plan if the builder leaves.
 11. Exit and end-of-life: when and how will the app be retired, and what happens to its data?
-12. A light security review: check for obvious issues such as exposed endpoints, missing authentication, weak input handling, and secrets in code. For anything that handles sensitive data or faces the public, recommend an independent security review or penetration test. State plainly that a light review is not a guarantee. If the app uses AI, treat anything it reads (email, files, web pages, tickets, chat) as untrusted input, and do not let the same app both read untrusted input and send externally or change systems without a person approving the action. Model output, such as generated code or SQL, is never executed or trusted without a person reviewing it.
+12. A light security review: check for obvious issues such as exposed endpoints, missing authentication, weak input handling, and secrets in code. For anything that handles sensitive data or faces the public, recommend an independent security review or penetration test. State plainly that a light review is not a guarantee. If the app uses AI, treat anything it reads (email, files, web pages, tickets, and chat) as untrusted input, and do not let the same app both read untrusted input and send externally or change systems without a person approving the action. Model output, such as generated code or SQL, is never executed or trusted without a person reviewing it.
 
 ## Packaging this as a paid, defined service (the MSP chooses)
 
@@ -103,7 +103,7 @@ Deliverables: completed intake, a short risk review, a findings list ranked by r
 Outcome: the customer knows what they have, and the MSP knows what it would be taking on.
 
 ### Option 2: Hardening project (fixed scope or time and materials)
-Deliverables: items from the checklist above that were agreed, with acceptance criteria (for example, "app is behind SSO", "restore test passed", "owner and runbook documented").
+Deliverables: items from the checklist above that were agreed, with acceptance criteria (for example, "app is behind SSO," "restore test passed," and "owner and runbook documented").
 Boundary: the MSP changes the environment and configuration. Application code changes are separate, or referred to a developer the customer engages, unless the agreement says otherwise.
 
 ### Option 3: Managed hosting and monitoring tier (monthly)
@@ -118,11 +118,11 @@ Boundary: the MSP does not warrant the code, fix application bugs, or build feat
 
 ## Support boundaries to write into the agreement (the MSP's attorney finalizes the wording)
 - Definition of "customer-built application" and a schedule listing each covered app by name
-- What the MSP supports (environment, access, backups, monitoring) and what it doesn't (code, features, data accuracy, outcomes)
+- What the MSP supports (environment, access, backups, and monitoring) and what it doesn't (code, features, data accuracy, and outcomes)
 - A statement that the customer owns the application, its code, and its data
 - Named customer owner and technical contact
 - Response times that apply to the environment, and the fact that they do not apply to application defects
-- Pre-conditions: authentication enabled, secrets removed from code, backup in place, owner named. If these aren't met, support doesn't start
+- Pre-conditions: authentication enabled, secrets removed from code, backup in place, and owner named. If these aren't met, support doesn't start
 - Change control: the customer informs the MSP before changes go live, and the MSP may refuse to support unreviewed changes
 - Customer responsibility for third-party terms and data obligations
 - A right to suspend or decline support if a serious security risk goes unaddressed
