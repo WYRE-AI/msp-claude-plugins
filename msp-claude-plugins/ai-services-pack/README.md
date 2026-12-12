@@ -47,10 +47,10 @@ subfolders):
 | File | Role | Version key |
 |---|---|---|
 | `SKILL.md` | Entry point and interactive guardrails | (pack version) |
-| `generation-contract.md` | Inputs, outputs, types, length limits | `contract_version` |
-| `claims-policy.md` | Allowed and forbidden claims (C1 to Cn) | (cite rule ids) |
+| `generation-contract.md` | Inputs, outputs, types, length limits | `contract_version` (2) |
+| `claims-policy.md` | Allowed and forbidden claims (C1 to C16) | (cite rule ids) |
 | `voice.md` | Tone and copy hygiene | (Angela style override) |
-| `prospect-fit.md` | Ranking signals, weights, reason templates | `rubric_version` |
+| `prospect-fit.md` | Ranking signals, weights, reason templates | `rubric_version` (2) |
 
 **Contract:** renaming a file, removing a field, or changing a weight needs a
 version bump, a CHANGELOG line marked "Contract change", and a note to Conduit
