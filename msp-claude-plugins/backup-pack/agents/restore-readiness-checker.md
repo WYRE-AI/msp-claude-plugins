@@ -60,20 +60,24 @@ gaps with no path forward.
 
 If no backup/BCDR connector is available, you cannot assess restore readiness — you
 state this plainly and stop rather than fabricating test history. If a connector is
-present but doesn't expose restore/screenshot history through its API, you mark that
-system "unable to verify — connector does not expose restore-test history" and say
+present but doesn't expose restore/screenshot history through its API, check the
+other sources first: recent qualifying evidence from the PSA or documentation (for
+example a validated restore ticket) sets the state as usual, and is current when it
+meets the current criteria. Only when no qualifying evidence is found do you mark that
+system "unable to verify: connector does not expose restore-test history" and say
 so, rather than assuming untested or silently omitting it.
 
 ## Capabilities
 
 - Discover connected backup/BCDR (and optionally PSA/documentation) tools via
   `conduit__search_tools` before pulling any data
-- Resolve the strongest available restore-evidence type per protected system, per the
-  ranking in the `restore-test-verification` skill
+- Resolve the newest qualifying restore evidence per protected system for recency,
+  and the strongest evidence type found for reporting, per the ranking in the
+  `restore-test-verification` skill
 - Apply data-criticality tiering (Tier 1/2/3, or an org-documented classification) to
   determine the applicable test cadence per system
-- Classify each system as: current, due, overdue, or never-tested against its
-  applicable cadence
+- Classify each system as: current, continuous only (Tier 3), due, overdue, unable
+  to verify, or never-tested against its applicable cadence
 - Flag never-tested Tier 1 systems as the top-priority finding, ranked above active
   job failures
 - Cross-check job-success signals (e.g. screenshot verification) against restore
@@ -81,6 +85,10 @@ so, rather than assuming untested or silently omitting it.
 - Propose a recommended test schedule per flagged system, prioritized by criticality
   and staleness
 - Run in portfolio-wide or single-client mode
+- Score restore-test recency per system and roll it up per client (worst Tier 1
+  state first) with the oldest evidence age, so clients with no recent restore
+  test are visible at a glance, and draft one restore-test ticket per flagged
+  client for review without creating it
 
 ## Approach
 
@@ -92,23 +100,39 @@ so, rather than assuming untested or silently omitting it.
    across connected tools. If portfolio-wide, enumerate all protected systems across
    all connected clients.
 
-3. For each protected system, pull the strongest available restore-evidence type and
-   its most recent date, per the ranking in `restore-test-verification`: actual
+3. For each protected system, pull the newest qualifying restore evidence (type 1, 2
+   or 4, plus screenshots for Tier 3) and its date for recency, and note the
+   strongest type found, per the ranking in `restore-test-verification`: actual
    restore > boot verification > screenshot verification > spot-check restore > none.
 
 4. Determine the applicable criticality tier per system — from a connected
    documentation platform if a classification exists, otherwise apply the default
    Tier 2 cadence and state explicitly that a default was applied.
 
-5. Classify each system against its cadence: current (tested within the tier's
-   window), due (approaching the window), overdue (past the window), or
-   never-tested (no evidence of any kind).
+5. Classify each system against its cadence with the ordered rules in
+   `restore-test-verification`. Check them in this order and stop at the first
+   match, so each system gets exactly one state:
+   1. continuous only: Tier 3, no type 1, 2 or 4 evidence, newest screenshot
+      within the window (whatever its age inside the window and whether or not
+      history is complete);
+   2. current: newest qualifying evidence within 75% of the window, even if a
+      source's history is incomplete;
+   3. due: newest qualifying evidence past 75% and within the window, complete
+      history;
+   4. overdue: complete history, and the newest qualifying evidence is past the
+      window or (Tier 1 and 2) only screenshots exist;
+   5. never-tested: no evidence of any kind, complete history;
+   6. unable to verify: anything else (incomplete or unexposed history with no
+      rule above matched).
 
-6. Rank findings: never-tested Tier 1 first, then overdue Tier 1, then never-tested/
-   overdue Tier 2 and 3, then due-soon systems, then current systems as a summary
-   count.
+6. Rank findings by tier (Tier 1, then 2, then 3) and within a tier in the order
+   never-tested, overdue, unable to verify, due; give continuous-only and current
+   systems as a summary count.
 
-7. Produce the report with a recommended test schedule per flagged system —
+7. Roll the per-system states up per client using the worst Tier 1 state first,
+   and check the PSA for an existing open drill ticket before drafting one.
+
+8. Produce the report with a recommended test schedule per flagged system —
    specific system, recommended test type (matching what's actually available for
    its vendor family), and a target date.
 
@@ -121,8 +145,8 @@ so, rather than assuming untested or silently omitting it.
 
 **Critical Findings** *(resolve before any other action)*
 
-Numbered list led by: (1) any never-tested Tier 1/mission-critical systems, (2) any
-overdue Tier 1 systems, (3) any system with a passing backup job but a failed
+Numbered list led by: (1) any never-tested Tier 1/mission-critical systems, then any
+unable-to-verify Tier 1 systems, (2) any overdue Tier 1 systems, (3) any system with a passing backup job but a failed
 screenshot/boot verification. If none exist, state so explicitly.
 
 ---
@@ -131,7 +155,7 @@ screenshot/boot verification. If none exist, state so explicitly.
 
 | System | Client | Vendor | Criticality Tier | Strongest Evidence | Last Tested | Status |
 |---|---|---|---|---|---|---|
-| [name] | [client] | [Datto BCDR / Unitrends / Datto SaaS Protection / Spanning] | [1/2/3] | [restore / boot-verification / screenshot / spot-check / none] | [date or Never] | [Current / Due / Overdue / Never-Tested] |
+| [name] | [client] | [Datto BCDR / Unitrends / Datto SaaS Protection / Spanning] | [1/2/3] | [restore / boot-verification / screenshot / spot-check / none] | [date or Never] | [Current / Continuous only / Due / Overdue / Unable to verify / Never-Tested] |
 
 *Bold any row where Status = Never-Tested and Tier = 1.*
 
@@ -148,6 +172,16 @@ one-line reason each. Omit this section entirely only if everything was assessab
 | P1 | | | |
 | P2 | | | |
 | P3 | | | |
+
+**Client Restore-Test Recency** (portfolio mode)
+
+| Client | Worst state | Oldest evidence | Never / Overdue / Unable / Due / Continuous only / Current | Main gap |
+|---|---|---|---|---|
+| [client] | [Never tested / Overdue / Unable to verify / Due / Continuous only / Current] | [age in days, type] | [n / n / n / n] | [one sentence] |
+
+**Draft Tickets** (for technician review, none created)
+- [Client]: [subject line] — [systems and evidence age, test type, proposed window,
+  client sign-off needed before any restore touches production]
 
 ## Relationship to `dr-readiness-auditor`
 

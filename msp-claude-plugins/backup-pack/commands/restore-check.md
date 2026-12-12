@@ -31,13 +31,18 @@ overdue or never tested. Omit `client` to run across the whole portfolio.
    least one connected backup/BCDR tool and run the check for each.
 3. **Invoke the `restore-readiness-checker` agent** for the resolved scope. The agent
    resolves the strongest available restore-evidence type per system, applies
-   data-criticality tiering, and classifies each system as current, due, overdue, or
-   never-tested.
-4. **Present the report**, critical findings first — never-tested Tier 1 systems
-   lead, followed by overdue systems, then the full status table and a recommended
-   test schedule.
-5. **If portfolio-wide**, close with a rollup ranking clients by number of
-   never-tested/overdue mission-critical systems.
+   data-criticality tiering, and classifies each system as current, continuous only
+   (Tier 3 screenshot-only), due, overdue, unable to verify, or never-tested.
+4. **Present the report**, critical findings first: Tier 1 systems lead, in the
+   order never-tested, overdue, unable to verify, then Tier 2 and 3 the same way,
+   then the full status table and a recommended test schedule.
+5. **If portfolio-wide**, close with a rollup ranking clients by restore-test
+   recency (worst Tier 1 state first, in the order never-tested, overdue, unable to
+   verify, due, continuous only, current; then oldest evidence age; system counts
+   for each state)
+   and number of never-tested/overdue mission-critical systems, plus one draft
+   restore-test ticket per flagged client. Drafts are for review; nothing is
+   created in the PSA and no restore is queued.
 
 ## Arguments
 
@@ -81,8 +86,8 @@ Restore-Test Status
 --------------------------------------------------------------------------------
 System        Vendor          Tier  Evidence            Last Tested   Status
 SQL01         Datto BCDR      1     None                Never         NEVER-TESTED
-FILE01        Datto BCDR      2     Screenshot           2026-04-02    Current
-M365 tenant   Spanning        —     Spot-check restore  2025-11-10    Overdue
+FILE01        Datto BCDR      3     Screenshot          2026-04-02    Continuous only
+M365 tenant   Spanning        2     Spot-check restore  2025-11-10    Overdue
 
 --------------------------------------------------------------------------------
 Recommended Test Schedule
@@ -116,8 +121,9 @@ Verify the name against the connected tool's own client/tenant listing.
 
 ```
 [Vendor] connector is connected but does not expose restore/screenshot history
-through its API for [system]. Marked "unable to verify" rather than assumed
-untested — confirm test status manually.
+through its API for [system], and no PSA or documentation record holds qualifying
+restore evidence. Marked "unable to verify" rather than assumed untested; confirm
+test status manually.
 ```
 
 ## Related Commands
