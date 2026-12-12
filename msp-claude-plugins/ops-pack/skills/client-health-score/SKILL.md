@@ -1,19 +1,18 @@
 ---
-name: "Client Health Score"
+name: "ops-pack-client-health-score"
 description: >
-  A weekly per-client health roll-up across the whole managed portfolio:
-  five risk dimensions (device failure risk, repeat-ticket patterns,
-  patch/end-of-life/known-exploited exposure, backup health trend,
-  renewals and capacity), a transparent scoring and trend method, an
-  unbilled-time flag that ties service load to profitability, and QBR
-  talking points. It composes existing skills for each dimension instead of
-  re-implementing them.
+  Use when ranking clients by overall health, preparing a quarterly business
+  review, or deciding where proactive work should go next. A weekly per-client
+  health roll-up across the whole managed portfolio: five risk dimensions
+  (device failure risk, repeat-ticket patterns, patch/end-of-life/known-
+  exploited exposure, backup health trend, renewals and capacity), a
+  transparent scoring and trend method, an unbilled-time flag that ties
+  service load to profitability, and QBR talking points. It composes existing
+  skills for each dimension instead of re-implementing them.
 when_to_use: >-
-  When ranking clients by overall health, preparing a quarterly business
-  review, or deciding where proactive work should go next. Use when: client
-  health score, which clients are getting worse, QBR prep, account review,
-  weekly client digest, proactive review, clients costing us time, unbilled
-  time, underbilled client, client risk ranking.
+  Use when: client health score, which clients are getting worse, QBR prep,
+  account review, weekly client digest, proactive review, clients costing us
+  time, unbilled time, underbilled client, client risk ranking.
 ---
 
 # Client Health Score
@@ -61,16 +60,32 @@ ticket, and say whether it is closed-and-returned or still open.
 ### Scoring
 
 Score each available dimension 0 to 100 (100 healthy) with a rule a reader can
-check, for example: start at 100, subtract points per finding by severity, floor
-at 0. Show the findings behind every score. Overall score is the average of
+check. The default rule: start at 100, subtract 25 per critical finding, 15 per
+high, 8 per medium and 3 per low, floor at 0. Use the org's own deduction table
+instead if it has one. Show the findings behind every score. Overall score is the average of
 assessed dimensions, with a note listing any not assessed; a client with only
 two assessed dimensions should not be compared directly to one with five.
 State the weights you used. Default to equal weights unless the org has its own.
 
+Every saved run records the deduction table and the dimension weights it used.
+A later run reuses the recorded rule before it compares trends. If the rule has
+changed, rescore the previous run's findings with the new rule or report "rule
+changed, no trend" rather than comparing scores made under different rules.
+
+**Bottom tier:** a client is in the bottom tier when its overall score is below
+60, or it is among the 5 lowest-scoring clients, whichever selects fewer
+clients. Rank only clients with at least three assessed dimensions this way;
+list clients with fewer assessed dimensions separately as "low coverage" rather
+than ranking them against fully assessed clients.
+
 ### Trend
 
-Compare with the previous run: improved by 5 or more points, worse by 5 or more,
-or steady. Without a saved previous run, report "first run, no trend" and ask the
+Compare with the previous run over the dimensions assessed in both runs only:
+recompute both overall scores from those common dimensions, then call it
+improved by 5 or more points, worse by 5 or more, or steady. If a dimension was
+assessed in one run but not the other, say which one and do not count the
+change it causes as an improvement or a decline. If no dimension is common to
+both runs, report "coverage changed, no trend". Without a saved previous run, report "first run, no trend" and ask the
 user to keep the output (or store it where the org keeps skill notes) so next
 week has a baseline. Rank the worsening clients first; a steady 70 is less
 urgent than a client who fell from 85 to 68.
@@ -102,7 +117,7 @@ case for a conversation.
 3. Score, compute trend, and compute the unbilled-time flag.
 4. Output, worst-trending first: client, overall score and trend, top three
    fixes, not-assessed dimensions, unbilled-time flag.
-5. For each client in the bottom tier, draft one proactive ticket or
+5. For each client in the bottom tier (defined under Scoring), draft one proactive ticket or
    suggested action list. Stop before creating anything.
 
 ### QBR talking points for one client
@@ -126,9 +141,14 @@ Acme Co    71 (was 82, worse)   Fix first: replace SRV-FS01 disk; clear 14 devic
 ## Error Handling
 
 - **No PSA connected:** the repeat-ticket and unbilled-time parts cannot run. Say
-  so and score only what the RMM and backup tools support.
+  so and score only what the RMM and backup tools support. To resolve, connect
+  the PSA through the gateway; both parts are assessed again on the next run
+  after the connection works.
 - **A source skill fails for one client:** mark that dimension "not assessed" for
-  that client with the reason and continue.
+  that client with the reason and continue. To resolve, fix the cause the source
+  skill reported (for example an expired connection or a missing permission) and
+  rerun that skill for the client; the dimension is assessed again on the next
+  run once the source returns data.
 - **Client names differ across tools:** match on documented client IDs or
   domains where possible, and list unmatched names rather than guessing.
 

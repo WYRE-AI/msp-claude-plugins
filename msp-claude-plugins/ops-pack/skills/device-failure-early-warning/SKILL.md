@@ -1,19 +1,19 @@
 ---
-name: "Device Failure Early Warning"
+name: "ops-pack-device-failure-early-warning"
 description: >
-  Predictive device-failure detection from 30-90 days of RMM telemetry across
-  every client: which signals actually predict failure (disk wear and
-  reallocated sectors, sustained memory pressure, repeatedly crashing
-  services, rising event-log error rates, battery wear), how to score them
-  into a failure-risk tier for the next 2-4 weeks, what to do when an RMM
-  exposes only a point-in-time reading instead of history, and how to turn
-  the result into one draft proactive ticket per client.
+  Use when looking for devices likely to fail before they do, across a
+  portfolio rather than one machine. Predictive device-failure detection from
+  30-90 days of RMM telemetry across every client: which signals actually
+  predict failure (disk wear and reallocated sectors, sustained memory
+  pressure, repeatedly crashing services, rising event-log error rates,
+  battery wear), how to score them into a failure-risk tier for the next 2-4
+  weeks, what to do when an RMM exposes only a point-in-time reading instead
+  of history, and how to turn the result into one draft proactive ticket per
+  client.
 when_to_use: >-
-  When looking for devices likely to fail before they do, across a portfolio
-  rather than one machine. Use when: predictive maintenance, failing disk,
-  about to fail, proactive tickets, early warning, disk health, SMART,
-  memory leak, crashing service, battery health, which devices will die
-  soon, weekly device risk digest.
+  Use when: predictive maintenance, failing disk, about to fail, proactive
+  tickets, early warning, disk health, SMART, memory leak, crashing service,
+  battery health, which devices will die soon, weekly device risk digest.
 ---
 
 # Device Failure Early Warning
@@ -118,8 +118,13 @@ return the text for them to paste.
 
 - **No RMM connected:** stop and say "No RMM is connected through the gateway, so
   there is no device telemetry to assess." Do not fall back to warranty age.
+  To resolve, connect the RMM through the gateway. No devices are assessed
+  until that connection exists.
 - **A client's RMM returns an error or partial data:** report that client as
-  "not assessed" with the reason; keep going on the rest.
+  "not assessed" with the reason; keep going on the rest. To resolve, restore
+  that client's RMM data (reconnect the site or tenant, or fix the permission
+  the error names). The next scheduled weekly run assesses the client again, or
+  rerun the sweep for that client once the data is back.
 - **Very large fleets:** page through devices and score as you go; report counts
   assessed versus total so a truncated run is visible.
 
