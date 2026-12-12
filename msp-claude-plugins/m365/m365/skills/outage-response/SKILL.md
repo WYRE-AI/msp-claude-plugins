@@ -1,18 +1,18 @@
 ---
-name: "Microsoft 365 Outage Response"
+name: "m365-outage-response"
 description: >
-  Per-tenant response to a Microsoft 365 service incident: reading Microsoft's
-  own service-health incident IDs for each client tenant, drafting client
-  status and impact messages from what Microsoft has actually published, and
-  preparing and recording SLA service-credit claims, including the CSP-purchased
-  tenant variant and batching claims across tenants through a distributor.
+  Use when Microsoft 365 or another Microsoft cloud service is degraded or
+  down and clients are asking what happened. Per-tenant response to a
+  Microsoft 365 service incident: reading Microsoft's own service-health
+  incident IDs for each client tenant, drafting client status and impact
+  messages from what Microsoft has actually published, and preparing and
+  recording SLA service-credit claims, including the CSP-purchased tenant
+  variant and batching claims across tenants through a distributor.
 when_to_use: >-
-  When Microsoft 365 or another Microsoft cloud service is degraded or down and
-  clients are asking what happened. Use when: m365 outage, microsoft 365 down,
-  exchange online outage, teams outage, service health, service health incident,
-  incident id, what do I tell customers, client communication outage, sla credit,
-  service credit, microsoft sla claim, csp credit, pax8 credit, or post-outage
-  report.
+  Use when: m365 outage, microsoft 365 down, exchange online outage, teams
+  outage, service health, service health incident, incident id, what do I tell
+  customers, client communication outage, sla credit, service credit,
+  microsoft sla claim, csp credit, pax8 credit, or post-outage report.
 ---
 
 # Microsoft 365 Outage Response
@@ -42,7 +42,7 @@ The Conduit `m365` connector has no tools for this area. The service-health read
 | Every managed tenant | `cipp-official`: `SearchTools`, `GetToolInfo`, then `ListGraphRequest` | Admin tier, read-only. Do not use `ExecTool`: it is admin + write and can dispatch any CIPP catalog tool. Read the tool schema with `GetToolInfo` before the first call; the Graph path and tenant arguments come from that schema. |
 | Tenant list and domains | `cipp_list_tenants`, `cipp_get_tenant_details` | Resolve the client name to the `defaultDomainName` first; never guess a tenant identifier. |
 
-The curated `cipp` connector has no service-health tool. Do not invent one. If neither route is connected, say so, ask the operator to paste the incident IDs from the Microsoft 365 admin center (Health > Service health) or the Partner Center service-health view, and record the missing read as a gap (see Gaps).
+The curated `cipp` connector has no service-health tool. Do not invent one. If neither route is connected, say so, ask the operator to paste, per tenant and per issue, the incident ID, title, service, status, classification, impact text, start and end times, last update time, and the latest posts from the Microsoft 365 admin center (Health > Service health) or the Partner Center service-health view. Mark any field the operator cannot supply as "not provided" in the table and drafts, never fill it in, and record the missing read as a gap (see Gaps).
 
 Per tenant, collect for each issue: `id`, `title`, `service`, `status`, `classification` (incident or advisory), `impactDescription`, `startDateTime`, `endDateTime` (empty while open), `lastModifiedDateTime`, `isResolved`, and the posts (newest first). Pull open issues plus the last 30 days. Keep the raw values; the claim pack needs them unedited.
 
@@ -50,7 +50,7 @@ Per tenant, collect for each issue: `id`, `title`, `service`, `status`, `classif
 
 ### 1. Triage per tenant
 
-1. `cipp_list_tenants`, then run the health read for each client the operator names (default: every tenant with the affected service licensed; use `cipp_list_licenses` to decide).
+1. With CIPP connected: `cipp_list_tenants`, then run the health read for each client the operator names (default: every tenant with the affected service licensed; use `cipp_list_licenses` to decide). With only `microsoft-graph` connected: use the single-tenant route for the tenant you are signed in to, confirm with the operator which client that tenant is, and say that other tenants were not read.
 2. Build one row per tenant and issue: client, tenant domain, incident ID, service, classification, status, start (UTC), last update (UTC), impact text as published.
 3. Mark a tenant "affected" only when an issue appears in that tenant's own service health. A tenant with no listed issue is "no published impact", not "unaffected". Microsoft scopes some incidents to subsets of tenants.
 4. Stop and show the table before drafting anything.

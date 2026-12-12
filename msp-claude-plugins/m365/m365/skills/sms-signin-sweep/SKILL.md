@@ -1,18 +1,19 @@
 ---
-name: "Entra SMS Sign-In Sweep"
+name: "m365-sms-signin-sweep"
 description: >
-  Read-only exposure sweep of the SMS authentication method across managed
-  Entra ID tenants: whether SMS is enabled as a first factor ("Use for
-  sign-in"), who actually signs in with SMS, which privileged accounts have
-  SMS or voice registered, what to hunt for in sign-in and audit logs, and a
-  sequenced, operator-approved remediation plan that avoids lockouts and
-  covers the 2027 retirement of Microsoft's SMS and voice code delivery.
+  Use when checking client tenants for SMS first-factor sign-in exposure, or
+  planning the move off SMS and voice MFA. Read-only exposure sweep of the SMS
+  authentication method across managed Entra ID tenants: whether SMS is
+  enabled as a first factor ("Use for sign-in"), who actually signs in with
+  SMS, which privileged accounts have SMS or voice registered, what to hunt
+  for in sign-in and audit logs, and a sequenced, operator-approved
+  remediation plan that avoids lockouts and covers the 2027 retirement of
+  Microsoft's SMS and voice code delivery.
 when_to_use: >-
-  When checking client tenants for SMS first-factor sign-in exposure, or
-  planning the move off SMS and voice MFA. Use when: sms sign-in, sms first
-  factor, sms as first factor, entra sms policy, text message sign-in, phone
-  sign-in, ccb advisory sms, disable sms sign-in, sms mfa retirement, voice
-  call mfa, privileged accounts with sms, or passkey rollout.
+  Use when: sms sign-in, sms first factor, sms as first factor, entra sms
+  policy, text message sign-in, phone sign-in, ccb advisory sms, disable sms
+  sign-in, sms mfa retirement, voice call mfa, privileged accounts with sms,
+  or passkey rollout.
 ---
 
 # Entra SMS Sign-In Sweep
@@ -58,12 +59,12 @@ For each tenant read the SMS method configuration and record: `state` (enabled o
 ### 2. Who actually uses it
 
 1. Pull the registration report and count users with a phone method registered, split admin and non-admin.
-2. In sign-in logs, find successful sign-ins where the primary-authentication step used a text message. Log retention bounds this: Entra keeps sign-in logs for a limited number of days depending on licence, so state the actual window you read and say that older activity is not visible. Use `cipp_list_user_signin_logs` per privileged user first, then a bounded tenant read; do not pull a whole tenant's logs when the policy shows SMS sign-in is off.
+2. In sign-in logs, find successful sign-ins where the primary-authentication step used a text message. Log retention bounds this: Entra keeps sign-in logs for a limited number of days depending on licence, so state the actual window you read and say that older activity is not visible. Use `cipp_list_user_signin_logs` per privileged user first, then a bounded tenant read. If the policy shows SMS sign-in is off now, still check the audit log for a policy change inside the lookback window; if it was on at any point in the window, run the tenant read and the hunt for the period it was on.
 3. For privileged users, also read `smsSignInState`.
 
 ### 3. Hunt (as far back as retention allows)
 
-For each tenant where first-factor SMS was on, look for:
+For each tenant where first-factor SMS was on at any point in the window read (including tenants where it has since been turned off), look for:
 
 - Successful SMS-based sign-ins from new countries, ASNs or devices, or outside the user's normal hours.
 - Phone number or method changes (`auditLogs/directoryAudits`, then `cipp_list_audit_logs`): a number added shortly before an SMS sign-in, methods removed, methods added by an admin.
@@ -83,7 +84,7 @@ Sort by first-factor on plus privileged accounts with SMS, then by suspicious fi
 Do these in order, and never turn SMS off blindly.
 
 1. **Handle suspicious findings first** through `secops-pack-bec-response`.
-2. **Give every user an alternative before taking SMS away.** Microsoft Authenticator (number matching) is the baseline. Privileged accounts get a passkey or FIDO2 key; issue a Temporary Access Pass for onboarding and recovery. Check `cipp_list_mfa_users` or the registration report for who has no non-phone method.
+2. **Give every user an alternative before taking SMS away.** Microsoft Authenticator (number matching) is the baseline. Privileged accounts get a passkey or FIDO2 key; issue a Temporary Access Pass for onboarding and recovery. Check `cipp_list_mfa_users` or the registration report for who has no non-phone method. A registered method is not proof it works: a Temporary Access Pass may have expired and an Authenticator registration may be on a lost phone. Before removing SMS from a user, confirm a successful sign-in with the alternative method in the sign-in logs, or have the user confirm it, and treat users without that confirmation as having no alternative.
 3. **Turn off "Use for sign-in" on the SMS method.** Do it in the Entra admin center under Authentication methods > SMS, or through a CIPP standard if `cipp_list_standards` shows one that covers it. For a large tenant, scope the change to a pilot group first. This setting is separate from SMS as a second factor, so users with an SMS second factor keep it until step 5.
 4. **Take SMS and voice off privileged accounts** once each holder has a passkey or FIDO2 key and a tested recovery path.
 5. **Phase out SMS and voice MFA** for everyone ahead of the Microsoft retirement dates cited above, in waves ordered by role (admins and executives first). Update the Conditional Access and authentication strength policies that still allow them.

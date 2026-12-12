@@ -1,21 +1,20 @@
 ---
-name: "Microsoft 365 Reseller Control Audit"
+name: "m365-reseller-control-audit"
 description: >
-  Read-only audit across managed Microsoft 365 tenants of who really holds
-  Global Administrator and other privileged roles (users and service principals
-  in the tenant, plus the MSP's own GDAP access), which domains are federated to a third-party
-  identity provider, and which tenants a reseller such as GoDaddy appears to
-  control. Produces a per-tenant findings table, a defederate-or-migrate
-  recommendation, and an operator-run defederation runbook with draft client
-  comms and PSA ticket text.
-when_to_use: >-
-  When an MSP may have lost, or may be about to lose, Global Administrator
+  Use when an MSP may have lost, or may be about to lose, Global Administrator
   access in a client tenant to a reseller, or needs to know who holds admin
-  control. Use when: godaddy m365, godaddy global admin removed, godaddy
-  federated tenant, defederate godaddy, lost global admin, reseller took global
-  admin, service principal global administrator, who has global admin across
-  tenants, privileged role audit, federated domain audit, or migrate off
-  godaddy.
+  control. Read-only audit across managed Microsoft 365 tenants of who really
+  holds Global Administrator and other privileged roles (users and service
+  principals in the tenant, plus the MSP's own GDAP access), which domains are
+  federated to a third-party identity provider, and which tenants a reseller
+  such as GoDaddy appears to control. Produces a per-tenant findings table, a
+  defederate-or-migrate recommendation, and an operator-run defederation
+  runbook with draft client comms and PSA ticket text.
+when_to_use: >-
+  Use when: godaddy m365, godaddy global admin removed, godaddy federated
+  tenant, defederate godaddy, lost global admin, reseller took global admin,
+  service principal global administrator, who has global admin across tenants,
+  privileged role audit, federated domain audit, or migrate off godaddy.
 ---
 
 # Microsoft 365 Reseller Control Audit
@@ -43,9 +42,9 @@ Start with `conduit__search_tools` and use only the read tools it returns. Do no
 |----------|------|-------|
 | Which tenants | `cipp_list_tenants`, `cipp_get_tenant_details` | Resolve each client to `defaultDomainName`. Tenant details list domains. |
 | Domain federation state | `cipp-official`: `SearchTools`, `GetToolInfo`, `ListGraphRequest`; or one tenant via `microsoft_graph_suggest_queries` then `microsoft_graph_get` | Graph `domains` carries `authenticationType` (Managed or Federated) and, for federated domains, `domains/{id}/federationConfiguration` with `issuerUri` and `passiveSignInUri`. |
-| Who holds Global Administrator and other privileged roles in the tenant | same routes | Graph `roleManagement/directory/roleAssignments` with the principal expanded, or `directoryRoles/{id}/members`. Read this for users and service principals only (`@odata.type` user or servicePrincipal). GDAP and legacy DAP partner access is **not** listed here, because the partner's security groups live in the partner tenant. |
+| Who holds Global Administrator and other privileged roles in the tenant | same routes | Graph `roleManagement/directory/roleAssignments` with the principal expanded, or `directoryRoles/{id}/members`. Read users, service principals and role-assignable groups (`@odata.type` user, servicePrincipal or group). For a group principal, expand its transitive members (`groups/{id}/transitiveMembers`) and report each member as holding the role through that group, naming the group. Also read eligible PIM assignments (`roleManagement/directory/roleEligibilitySchedules`) where the tenant licence allows, and label them eligible rather than active. GDAP and legacy DAP partner access is **not** listed here, because the partner's security groups live in the partner tenant. |
 | Service principals and their owner | `cipp_list_enterprise_apps` with `tenantFilter` set to the tenant | Admin tier. Gives the app name and the owning tenant (`appOwnerOrganizationId`). `includeBuiltIn` defaults to false, so Microsoft first-party service principals are hidden. Join the role-assignment principal IDs to this list; for any principal it does not return, read `servicePrincipals/{id}` through Graph. |
-| MSP's GDAP access to the tenant ("MSP has GA?") | `cipp-official`: `SearchTools`, `GetToolInfo`, `ListGraphRequest` against the partner tenant: `tenantRelationships/delegatedAdminRelationships` (filter on the customer tenant ID and active status), then `delegatedAdminRelationships/{id}/accessAssignments` | Partner-side read. A relationship counts as GA only if an access assignment's `accessDetails.unifiedRoles` includes the Global Administrator template ID. `cipp_list_gdap_invites` shows pending invites. Do not use `cipp_list_gdap_roles`: it lists CIPP's available GDAP role mappings, not per-tenant relationships. |
+| MSP's GDAP access to the tenant ("MSP has GA?") | `cipp-official`: `SearchTools`, `GetToolInfo`, `ListGraphRequest` against the partner tenant: `tenantRelationships/delegatedAdminRelationships` (filter on the customer tenant ID and active status), then `delegatedAdminRelationships/{id}/accessAssignments` | Partner-side read. A relationship counts as GA only if an access assignment with `status` active has `accessDetails.unifiedRoles` that include the Global Administrator template ID. Report an assignment in any other status (for example pending or error) as "GA assignment not active", not as current access. `cipp_list_gdap_invites` shows pending invites. Do not use `cipp_list_gdap_roles`: it lists CIPP's available GDAP role mappings, not per-tenant relationships. |
 | Other partners (a reseller's delegated admin relationship) | Not readable through these tools | Visible only on the customer side: Microsoft 365 admin center > Settings > Partner relationships. Treat as an operator-supplied column, and list it under Gaps. |
 | Licence and purchase path | `cipp_list_licenses`, `cipp_list_csp_licenses`, `pax8-list-subscriptions` | For the defederate-or-migrate call. |
 
@@ -61,8 +60,8 @@ For each tenant:
 
 1. List domains and mark any with `authenticationType` Federated. For those, record the `issuerUri` and `passiveSignInUri` host. A GoDaddy hostname there is a strong signal. Treat it as a heuristic until the operator has compared it against one tenant known to be affected.
 2. List Global Administrator holders in the tenant and split them into user and service principal. For each service principal record display name, application ID and `appOwnerOrganizationId`.
-3. Flag "reseller-controlled" when a service principal holds Global Administrator and its owning tenant is not the client's own or the MSP's. Leave the reseller's name as "unconfirmed" unless the operator provides the owning tenant ID to match.
-4. Record "MSP has GA?" from the partner-side GDAP read, not from the tenant role list: yes only if an active MSP GDAP relationship for this tenant has an access assignment with the Global Administrator role, or a named MSP user in the tenant holds it today. If the partner-side read is not available, record "not readable", never "no".
+3. When a service principal holds Global Administrator and its owning tenant is not the client's own or the MSP's, flag it "externally owned GA service principal". Flag "reseller-controlled" only when that owning tenant matches a reseller tenant ID the operator supplied, or the federation host or partner relationship evidence ties it to the reseller. Microsoft first-party and other vendor apps also have external owners, so name the owner where known and never call them reseller control without that match.
+4. Record "MSP has GA?" from the partner-side GDAP read, not from the tenant role list: yes only if an active MSP GDAP relationship for this tenant has an active access assignment with the Global Administrator role, or a named MSP user in the tenant holds it today. Legacy DAP can also grant the MSP Global Administrator without any GDAP assignment, and neither read shows it. Before recording "no", ask the operator to check Partner Center (Customers > the client > Admin relationships) for a legacy DAP relationship and record the answer; without that check record "no GDAP GA; DAP not checked". If the partner-side read is not available, record "not readable", never "no".
 5. Record "Other partner relationships" as supplied by the operator from Settings > Partner relationships in the customer's admin center (a reseller such as GoDaddy shows up there), or "not readable".
 
 ### 2. Privileged-role audit
@@ -95,11 +94,12 @@ Present as a checklist. Every vendor-specific step below is to be confirmed with
 1. **Billing and licence check.** Record the licence expiry dates, how the licences were bought, and any refund or cancellation terms. One commenter reported GoDaddy's no-refund policy (Oct 15) and licences expiring 7 days after a transfer; confirm with the reseller before touching anything. Do not cancel or let a licence lapse until the replacement CSP subscription exists (`pax8-list-subscriptions` shows what is already in place).
 2. **Capture state.** Export domains, federation configuration, role holders, Conditional Access policies (`cipp_list_conditional_access_policies`) and MFA state (`cipp_list_mfa_users`) so a rollback target exists.
 3. **Break-glass first.** Make sure at least two cloud-only Global Administrator accounts exist, held by the MSP, with phishing-resistant MFA, before federation changes.
-4. **Remove federation for the domain** in the Entra admin center (or the Graph federation-configuration delete) so the domain authenticates in Microsoft Entra directly. Do the lowest-risk domain first.
-5. **Password resets.** Users whose sign-in ran through the reseller's identity provider may have no usable cloud password. Plan a reset for each (`cipp_reset_password` after approval) and tell users in advance. Check MFA registration afterwards.
-6. **Reseller access and licences.** Move licences to the MSP's CSP (or distributor), remove or confirm removal of the reseller's service principals and partner roles, and ask the reseller in writing to release delegated access.
-7. **Recover Global Administrator** for the MSP's GDAP group and the emergency accounts, then re-run this audit to confirm.
-8. **Close out.** Update documentation (the client's runbook in IT Glue or Hudu), and record the change in the PSA ticket.
+4. **Prepare user sign-in before the cutover.** Users whose sign-in ran through the reseller's identity provider may have no usable cloud password. Before removing federation, decide per user how they will sign in afterwards (a staged password set, or Temporary Access Pass plus passwordless registration), test it on a pilot user, and tell users in advance. Where the tenant allows it, use staged rollout of cloud authentication for a pilot group first.
+5. **Remove federation for the domain** in the Entra admin center (or the Graph federation-configuration delete) so the domain authenticates in Microsoft Entra directly. Do the lowest-risk domain first.
+6. **Complete password resets** prepared in step 4 (`cipp_reset_password` after approval) right after the cutover, and confirm the pilot users can sign in before moving to the next domain. Check MFA registration afterwards.
+7. **Reseller access and licences.** Move licences to the MSP's CSP (or distributor), remove or confirm removal of the reseller's service principals and partner roles, and ask the reseller in writing to release delegated access.
+8. **Recover Global Administrator** for the MSP's GDAP group and the emergency accounts, then re-run this audit to confirm.
+9. **Close out.** Update documentation (the client's runbook in IT Glue or Hudu), and record the change in the PSA ticket.
 
 ### 6. Draft comms and ticket text
 
