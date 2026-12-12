@@ -116,8 +116,12 @@ Rules for the projection:
   rotated, is a spike; discard the step change and say so.
 - Give a range: the fill date at the observed average rate, and at the faster
   of the last two intervals. State the readings used. If the two dates are the
-  same (the readings rise by the same amount each interval), print one date
-  and say the readings do not support a range, not two identical endpoints.
+  same (the readings rise by the same amount each interval), never print one
+  point date. Three readings are a small sample, so widen the range by an
+  explicit allowance: the later date is the fill date at the observed rate and
+  the earlier date is the fill date at a rate 25% faster. Label the earlier
+  date "assumes 25% faster growth to allow for a small sample; not measured",
+  and say the readings alone support no range.
 - Band a forecast range by its earliest fill date, so a disk that may fill
   inside 60 days is not left out of the draft because its later date falls in
   Watch. Show the full range in the item.
