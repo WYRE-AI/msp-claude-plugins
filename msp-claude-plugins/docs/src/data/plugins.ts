@@ -3115,6 +3115,30 @@ export const plugins: Plugin[] = [
     compatibility: { claudeCode: true, claudeDesktop: true, validated: false }
   },
   {
+    id: 'ai-services-pack',
+    name: 'Ai Services Pack',
+    vendor: 'Ai-services-pack',
+    description: 'AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews.',
+    category: 'workflow-pack',
+    maturity: 'alpha',
+    features: [
+      'Aiaas Coach'
+    ],
+    skills: [
+      { name: 'aiaas-coach', description: 'Coaches an MSP owner, vCIO, service manager, or sales lead through deploying AI as a service to their customer base.' }
+    ],
+    agents: [],
+    commands: [],
+    apiInfo: {
+      baseUrl: '',
+      auth: '',
+      rateLimit: '',
+      docsUrl: ''
+    },
+    path: 'ai-services-pack',
+    compatibility: { claudeCode: true, claudeDesktop: true, validated: false }
+  },
+  {
     id: 'clio',
     name: 'Clio',
     vendor: 'Clio',
