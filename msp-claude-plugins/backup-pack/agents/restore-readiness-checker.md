@@ -68,12 +68,13 @@ so, rather than assuming untested or silently omitting it.
 
 - Discover connected backup/BCDR (and optionally PSA/documentation) tools via
   `conduit__search_tools` before pulling any data
-- Resolve the strongest available restore-evidence type per protected system, per the
-  ranking in the `restore-test-verification` skill
+- Resolve the newest qualifying restore evidence per protected system for recency,
+  and the strongest evidence type found for reporting, per the ranking in the
+  `restore-test-verification` skill
 - Apply data-criticality tiering (Tier 1/2/3, or an org-documented classification) to
   determine the applicable test cadence per system
-- Classify each system as: current, due, overdue, or never-tested against its
-  applicable cadence
+- Classify each system as: current, due, overdue, unable to verify, or never-tested
+  against its applicable cadence
 - Flag never-tested Tier 1 systems as the top-priority finding, ranked above active
   job failures
 - Cross-check job-success signals (e.g. screenshot verification) against restore
@@ -96,17 +97,20 @@ so, rather than assuming untested or silently omitting it.
    across connected tools. If portfolio-wide, enumerate all protected systems across
    all connected clients.
 
-3. For each protected system, pull the strongest available restore-evidence type and
-   its most recent date, per the ranking in `restore-test-verification`: actual
+3. For each protected system, pull the newest qualifying restore evidence (type 1, 2
+   or 4, plus screenshots for Tier 3) and its date for recency, and note the
+   strongest type found, per the ranking in `restore-test-verification`: actual
    restore > boot verification > screenshot verification > spot-check restore > none.
 
 4. Determine the applicable criticality tier per system — from a connected
    documentation platform if a classification exists, otherwise apply the default
    Tier 2 cadence and state explicitly that a default was applied.
 
-5. Classify each system against its cadence: current (tested within the tier's
-   window), due (approaching the window), overdue (past the window), or
-   never-tested (no evidence of any kind).
+5. Classify each system against its cadence, one state each: current (newest
+   qualifying evidence within 75% of the tier's window), due (past 75% and within
+   the window), overdue (past the window), unable to verify (no evidence found but
+   the history was incomplete or not exposed), or never-tested (no evidence of any
+   kind in complete history).
 
 6. Rank findings: never-tested Tier 1 first, then overdue Tier 1, then never-tested/
    overdue Tier 2 and 3, then due-soon systems, then current systems as a summary

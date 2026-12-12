@@ -110,24 +110,35 @@ an unknown one that looks fine until the moment it matters most.
 
 ### Restore-test recency per client
 
-Recency is the age of the strongest evidence you can actually find, measured
-against the tier window above. Score it per protected system, then roll up per
+Recency is the age of the newest qualifying evidence you can actually find,
+measured against the tier window above. Qualifying evidence is type 1, 2 or 4
+for every tier, plus type 3 (screenshot) for Tier 3 only. Use the newest
+qualifying date for the state, even when an older item is a stronger type, and
+report the strongest type found as a separate column. Score it per protected system, then roll up per
 client so a service manager sees which clients have gone longest without proof
 of recovery.
 
+Each system gets exactly one state, from the age of its newest qualifying
+evidence against the tier window (the same rule for every evidence type):
+
 | State | Meaning |
 |---|---|
-| Current | Evidence of type 1, 2 or 4 dated inside the tier window, or type 3 (screenshot) for Tier 3 |
-| Due | Newest qualifying evidence is older than 75% of the window |
-| Overdue | Newest qualifying evidence is older than the window |
-| Never tested | No type 1-4 evidence found anywhere checked |
+| Current | Newest qualifying evidence is no older than 75% of the window |
+| Due | Newest qualifying evidence is older than 75% of the window and no older than the window |
+| Overdue | Newest qualifying evidence is older than the window, or (Tier 1 and 2 only) no type 1, 2 or 4 evidence exists but screenshots do |
+| Unable to verify | No qualifying evidence was found, but a checked source could not show its full history (see the table below), or the connector exposes no restore history |
+| Never tested | No type 1-4 evidence found, and every source checked returned its complete history |
 
 For Tier 1 and 2, screenshot verification alone does not make a system
-Current: age it by the newest type 1, 2 or 4 evidence, and treat a system with
-screenshots but no drill on record as Overdue.
+Current. Apply the Overdue fallback for screenshots only when no type 1, 2 or
+4 evidence exists at all; a recent type 2 boot verification makes the system
+Current or Due by its own age, with or without screenshots. A Tier 3 screenshot
+older than the window is Overdue like any other evidence.
 
 Client roll-up: the client takes the worst state among its Tier 1 systems, then
-Tier 2, then Tier 3. SaaS tenants (the semi-annual row above) roll up as Tier 2
+Tier 2, then Tier 3, in the order Never tested, Overdue, Unable to verify, Due,
+Current. Always show the count of Unable to verify systems in the client
+roll-up, so an unverified system is never reported as untested or as fine. SaaS tenants (the semi-annual row above) roll up as Tier 2
 unless the org documents them as Tier 1, and the ticket rule below treats them
 that way. Report the oldest evidence age and the count of systems in
 each state, not an average. A client with ten Current workstations and one
@@ -138,7 +149,7 @@ Where each kind of evidence lives, since few tools log a manual drill:
 | Evidence | Where to look |
 |---|---|
 | Screenshot or boot verification | `datto_bcdr_list_screenshots` per asset; read the status and timestamp of the newest passing result, and count consecutive failures |
-| Restore or recovery events on appliances | `unitrends_list_job_history` and `unitrends_list_recovery_points`; look for restore-type entries rather than backup runs. Job history returns only the most recent page whatever `since`/`until` say, so older restore jobs may be missing; treat absence there as inconclusive |
+| Restore or recovery events on appliances | `unitrends_list_job_history` and `unitrends_list_recovery_points`; look for restore-type entries rather than backup runs. Job history returns only the most recent page whatever `since`/`until` say, so older restore jobs may be missing; treat absence there as inconclusive, which makes the system Unable to verify, not Never tested |
 | SaaS restores | `spanning_list_audit_log` (the admin audit log, including restores; Read tier), and for Datto SaaS Protection the PSA or documentation record, since the connector exposes backup status but no restore history |
 | Deliberate DR drills and spot-check restores | PSA tickets (search closed tickets with restore, DR test or recovery drill wording against the client) and the client's DR runbook or documentation page in IT Glue or Hudu |
 
@@ -169,20 +180,21 @@ Do not fabricate test dates or pass/fail status.
 ### Portfolio-wide untested-backup sweep
 
 1. Discover connected backup/BCDR tools via `conduit__search_tools`.
-2. For each protected unit, pull the strongest available restore-evidence type (per
-   the ranking above) and its most recent date.
-3. Classify against the criticality-tiered cadence table: current, due, overdue, or
-   never-tested.
+2. For each protected unit, pull every qualifying restore-evidence item, take the
+   newest qualifying date for recency, and record the strongest type found
+   separately.
+3. Classify against the criticality-tiered cadence table: current, due, overdue,
+   unable to verify, or never-tested.
 4. Report never-tested Tier 1 systems first, then overdue Tier 1, then the rest in
    descending criticality/staleness order.
 
 ### Weekly recency roll-up
 
-1. Run the portfolio sweep above to get the strongest evidence and its date per
-   system.
+1. Run the portfolio sweep above to get the newest qualifying evidence date and
+   the strongest evidence type per system.
 2. Apply the recency states per system, then roll up per client using the worst
    Tier 1 state first.
-3. Report clients ordered Never tested, Overdue, Due, Current, each with oldest
+3. Report clients ordered Never tested, Overdue, Unable to verify, Due, Current, each with oldest
    evidence age, system counts per state, and one sentence on the main gap. This
    roll-up sits next to the backup trend label from `backup-job-health` and is
    what a client health score consumes as its restore-recency input.

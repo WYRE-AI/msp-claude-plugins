@@ -133,7 +133,7 @@ baseline: last week's report, or 21 days of history.
 | Success rate | Successful runs / expected runs | Down 5-15 points | Down more than 15 points, or any live failure streak |
 | Running late | Age of the newest successful run against the expected interval (24h for a nightly job) | Newest success older than 1.5 intervals | Older than 2.5 intervals |
 | Duration drift | Median run duration, only where runs carry start and end times | Up 25% or more | Up 100% or more, for 3 or more consecutive runs |
-| Silent skip | Assets or seats in the unit's inventory with no run recorded in the last 7 days but with runs in the prior 7 | One asset | Two or more, or any Tier 1 asset |
+| Silent skip | Assets or seats currently expected in the unit's inventory with no run recorded in the last 7 days, whether or not they had runs in the prior 7. Leave out assets with an approved removal or decommission record, and assets first seen in the last 7 days (onboarding) | One asset | Two or more, or any Tier 1 asset |
 | Verification slip (image-based only) | Screenshot verification failure share | Any new failure | Failure on 2 or more consecutive screenshots |
 | Offsite lag (Datto BCDR) | Gap between newest local recovery point and newest offsite point | Gap grew week over week (only with a prior report; the offsite tool returns current status only) | Gap over 48 hours |
 | Storage growth | Daily growth rate, as in Storage-consumption trending above | Rate doubled | Projected full inside 30 days |
@@ -150,6 +150,11 @@ current streak is Degrading regardless of its points.
 Duration drift and offsite lag are only as good as the fields the connector
 returns. If a run record carries no start and end time, mark duration "unable
 to verify" for that unit instead of inferring it from recovery-point spacing.
+
+A silent skip stays flagged every week until runs resume, the asset is removed
+with an approved record, or the operator confirms it is intentionally excluded.
+It must not fade after one week because the prior week also had no runs, and a
+unit with an unresolved silent skip is never labelled Improving.
 
 **Silent skips** are the signal a success rate cannot show: the job succeeds
 for the 14 machines it still sees while the 15th stopped being backed up. A
