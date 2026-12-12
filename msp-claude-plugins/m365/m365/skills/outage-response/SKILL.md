@@ -50,8 +50,8 @@ Per tenant, collect for each issue: `id`, `title`, `service`, `status`, `classif
 
 ### 1. Triage per tenant
 
-1. With CIPP connected: `cipp_list_tenants`, then run the health read for each client the operator names (default: every tenant with the affected service licensed; use `cipp_list_licenses` to decide). With only `microsoft-graph` connected: use the single-tenant route for the tenant you are signed in to, confirm with the operator which client that tenant is, and say that other tenants were not read.
-2. Build one row per tenant and issue: client, tenant domain, incident ID, service, classification, status, start (UTC), last update (UTC), impact text as published.
+1. Fleet triage needs `cipp-official` (the `ListGraphRequest` route) to be connected: with it, run `cipp_list_tenants`, then the health read for each client the operator names (default: every tenant with the affected service licensed; use `cipp_list_licenses` to decide). Curated `cipp` alone cannot read service health. If `cipp-official` is not connected, read only the tenant you are signed in to through `microsoft-graph` (if connected), confirm with the operator which client that tenant is, and mark every other tenant "not checked". If a read for a tenant fails (for example a permission error), record the failure as a gap for that tenant and ask the operator to paste the same fields listed above for it, as in the manual fallback.
+2. Build one row per tenant and issue: client, tenant domain, incident ID, service, classification, status, start (UTC), last update (UTC), impact text as published. The incident IDs belong to the tenant row they came from; never merge IDs across tenants.
 3. Mark a tenant "affected" only when an issue appears in that tenant's own service health. A tenant with no listed issue is "no published impact", not "unaffected". Microsoft scopes some incidents to subsets of tenants.
 4. Stop and show the table before drafting anything.
 
@@ -63,7 +63,7 @@ Write from the published fields only.
 - **Update / resolved notice**: Microsoft's latest status, the time it was marked restored, and what we will confirm afterwards.
 - **Rules**: no root cause unless Microsoft has published one, and then quoted and attributed. No recovery estimate that Microsoft has not given. No statement that data is safe, or that the incident was or was not malicious, unless Microsoft's post says it. If the client asks, say "Microsoft's published information is X; we will tell you if that changes."
 - Output two versions per tenant: a short end-user message and a longer one for the client's IT contact. Mark each draft "not sent".
-- Sending (email, PSA, status page) happens only after the operator approves the exact text, through a discovered, connected tool. Record the send in the PSA ticket.
+- This skill never sends client messages. Give the operator the approved text to send themselves (email, PSA or status page), and record in the PSA ticket, after they confirm, that it was sent.
 
 ### 3. Prepare SLA credit claims
 
@@ -87,7 +87,7 @@ Not every incident is claimable. Advisories, feature-level degradation, and inci
 
 - **Direct Microsoft agreement**: the customer files with Microsoft support, citing the incident IDs. Prepare the text for the client's admin to submit, or for the MSP to submit with the client's authority.
 - **CSP, direct bill**: the partner files for the customer through the Partner Center support route. Confirm the current process in Partner Center before drafting.
-- **CSP via a distributor** (for example Pax8): file through the distributor. One MSP reports Pax8 accepts claims for more than 10 organizations on a single ticket with shared evidence, following Pax8's outage guide. Treat that as reported; ask the distributor to confirm the batch limit and the evidence format. Group the pack so one evidence block (incident IDs, services, window) is shared and each tenant contributes one row (company, tenant ID, subscription, seat count). `pax8-list-companies` and `pax8-list-subscriptions` supply the company and subscription identifiers.
+- **CSP via a distributor** (for example Pax8): file through the distributor. One MSP reports Pax8 accepts claims for more than 10 organizations on a single ticket with shared evidence, following Pax8's outage guide. Treat that as reported; ask the distributor to confirm the batch limit and the evidence format. Group only tenants that have the same incident set under one shared evidence block (services, window, incident IDs). Tenants with different incident IDs (for example EX123456 in one and MO123456 in another) get separate blocks, or each tenant row carries its own incident IDs. Each tenant contributes one row (company, tenant ID, incident IDs, subscription, seat count). `pax8-list-companies` and `pax8-list-subscriptions` supply the company and subscription identifiers.
 
 Credits normally land on the bill of the party that paid Microsoft. Whether the MSP passes them on to the client is a contract decision for the operator, not for this skill.
 

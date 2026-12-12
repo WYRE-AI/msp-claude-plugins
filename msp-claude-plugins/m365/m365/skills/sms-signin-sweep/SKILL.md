@@ -54,12 +54,12 @@ If the policy cannot be read for a tenant, say "not checked" for that tenant and
 
 ### 1. Per-tenant policy read
 
-For each tenant read the SMS method configuration and record: `state` (enabled or disabled), which groups are targeted (or all users), and whether any include target has `isUsableForSignIn` true. First-factor SMS is **exposed** only when SMS is enabled, a target is usable for sign-in, and at least some targeted users have a phone number registered.
+For each tenant read the SMS method configuration and record: `state` (enabled or disabled), which groups are targeted (or all users), and whether any include target has `isUsableForSignIn` true. First-factor SMS is **exposed** only when SMS is enabled, a target is usable for sign-in, and at least some targeted users have a phone number registered. A registered phone is not proof a user can sign in with SMS: it also needs `smsSignInState` ready. Count users as exposed only when `smsSignInState` is ready; where it was not checked, label them "potential exposure".
 
 ### 2. Who actually uses it
 
 1. Pull the registration report and count users with a phone method registered, split admin and non-admin.
-2. In sign-in logs, find successful sign-ins where the primary-authentication step used a text message. Log retention bounds this: Entra keeps sign-in logs for a limited number of days depending on licence, so state the actual window you read and say that older activity is not visible. Use `cipp_list_user_signin_logs` per privileged user first, then a bounded tenant read. If the policy shows SMS sign-in is off now, still check the audit log for a policy change inside the lookback window; if it was on at any point in the window, run the tenant read and the hunt for the period it was on.
+2. In sign-in logs, find successful sign-ins where the primary-authentication step used a text message. The method is in `authenticationDetails`, which the v1.0 `signIn` resource does not return; it exists on the Graph beta endpoint (`/beta/auditLogs/signIns`). Use the beta route through the connected Graph or CIPP read tool, and when the field is unavailable report SMS method coverage as "not checked" rather than "no SMS sign-ins". Log retention bounds this: Entra keeps sign-in logs for a limited number of days depending on licence, so state the actual window you read and say that older activity is not visible. Use `cipp_list_user_signin_logs` per privileged user first, then a bounded tenant read. If the policy shows SMS sign-in is off now, still check the audit log for a policy change inside the lookback window; if it was on at any point in the window, run the tenant read and the hunt for the period it was on.
 3. For privileged users, also read `smsSignInState`.
 
 ### 3. Hunt (as far back as retention allows)
