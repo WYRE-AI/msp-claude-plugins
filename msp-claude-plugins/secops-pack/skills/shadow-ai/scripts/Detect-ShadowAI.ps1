@@ -377,7 +377,7 @@ $script:Hits = @{}
 $Signatures = @($SignatureData | ConvertFrom-Csv -Delimiter "`t" | Where-Object { $_.os -eq 'win' })
 function Write-PartialStatus { $script:ScanStatus = 'partial' }
 function Add-Hit([string]$Id, [string]$Scope) { $script:Hits["$Id.$Scope"] = $true }
-function Get-SafeMatch([string]$Base, [string]$Pattern, [string[]]$SkipLinkNames = @()) {
+function Get-SafeMatch([string]$Base, [string]$Pattern, [string[]]$SkipLinkNames = @(), [switch]$Literal) {
     # Resolve trusted glob one component at a time; never enter reparse points.
     if ([DateTime]::UtcNow -gt $script:Deadline) { Write-PartialStatus; return }
     try {
@@ -392,7 +392,8 @@ function Get-SafeMatch([string]$Base, [string]$Pattern, [string[]]$SkipLinkNames
                 $children = @(Get-ChildItem -LiteralPath $parent.FullName -Force | Select-Object -First 2001)
                 if ($children.Count -gt 2000) { Write-PartialStatus }
                 foreach ($child in ($children | Select-Object -First 2000)) {
-                    if ($child.Name -notlike $part) { continue }
+                    # -Literal: ProfileList paths are real directory names, not patterns (Team[1]).
+                    if ($Literal) { if ($child.Name -ne $part) { continue } } elseif ($child.Name -notlike $part) { continue }
                     if (($child.Attributes -band [IO.FileAttributes]::ReparsePoint) -and ($SkipLinkNames -contains $child.Name)) { continue }
                     if ($child.Attributes -band [IO.FileAttributes]::ReparsePoint) { Write-PartialStatus; continue }
                     $next += $child
@@ -463,7 +464,7 @@ function Read-Profile([string]$Base) {
     foreach ($file in @(Get-SafeMatch $Base 'AppData/Roaming/Mozilla/Firefox/Profiles/*/extensions.json')) {
         $manifest = Read-JsonFile $file
         if ($manifest) {
-            if ($null -eq $manifest.addons) { Write-PartialStatus; continue }
+            if ($null -eq $manifest.addons -or $manifest.addons -isnot [array]) { Write-PartialStatus; continue }
             if (@($manifest.addons).Count -gt 2000) { Write-PartialStatus }
             foreach ($addon in ($manifest.addons | Select-Object -First 2000)) {
                 if ($addon.active -ne $false) { Test-MetadataName -Name $addon.defaultLocale.name -Kind 'manifest' -Scope 'u' }
@@ -523,7 +524,7 @@ if (-not $fixture) {
             if ($path -and (Test-Path -LiteralPath $path)) {
                 # Validate every ancestor, not just the leaf, before accepting custom roots.
                 $drive = [IO.Path]::GetPathRoot($path)
-                foreach ($userProfile in @(Get-SafeMatch $drive $path.Substring($drive.Length))) { $userProfilePaths[$userProfile.FullName] = $true }
+                foreach ($userProfile in @(Get-SafeMatch $drive $path.Substring($drive.Length) -Literal)) { $userProfilePaths[$userProfile.FullName] = $true }
             } elseif ($path) { Write-PartialStatus }
         }
     } catch { Write-PartialStatus }
@@ -533,7 +534,7 @@ $priority = @{}
 foreach ($sig in $Signatures) { $priority[$sig.id] = $(if ($sig.category -in @('desktop','cli','local-llm')) { 0 } else { 1 }) }
 $ordered = @($script:Hits.Keys | Sort-Object @{Expression={ $priority[($_ -split '\.')[0]] }}, @{Expression={ $_ }})
 $total = $ordered.Count
-$ts = [DateTime]::UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'")
+$ts = [DateTime]::UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'", [Globalization.CultureInfo]::InvariantCulture)
 $prefix = "SAI1;v=1.0.0;ts=$ts;os=win;st=$script:ScanStatus;n=$total;f="
 $kept = $total
 do {

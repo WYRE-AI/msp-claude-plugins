@@ -416,6 +416,20 @@ expand() (
 safe_expand() {
     expand / "${1#/}" | awk 'NR<=2000 {print} NR==2001 {print "!";exit}'
 }
+# Base is a discovered directory name: check it and every ancestor literally
+# (no symlinks), and glob only the signature components in $2. A name such as
+# alice[1] must never be re-read as a pattern that matches alice1.
+safe_expand_in() {
+    lit=$1 rel=$2
+    p=$lit
+    while [ -n "$p" ] && [ "$p" != / ]; do
+        if [ -L "$p" ]; then printf '!\n'; return; fi
+        up=${p%/*}
+        [ "$up" != "$p" ] || break
+        p=$up
+    done
+    expand "$lit" "$rel" | awk 'NR<=2000 {print} NR==2001 {print "!";exit}'
+}
 # Only JSON schema fields are read; endpoint strings never enter the result.
 # Python is optional; missing interpreter/malformed/oversized JSON makes scan partial.
 regular_file() {
@@ -461,7 +475,7 @@ json_names() {
                     locale=$(read_plutil "$1" -extract default_locale raw -o - 2>/dev/null) || { printf '!\n'; return; }
                     key=${name#\_\_MSG_}; key=${key%__}
                     case "$locale:$key" in *[!a-zA-Z0-9_:@-]*|:*) printf '!\n'; return;; esac
-                    messages=$(safe_expand "${1%/*}/_locales/$locale/messages.json")
+                    messages=$(safe_expand_in "${1%/*}" "_locales/$locale/messages.json")
                     case "$messages" in ''|*'!'*) printf '!\n'; return;; esac
                     regular_file "$messages" || { printf '!\n'; return; }
                     size=$(file_size "$messages") || { printf '!\n'; return; }
@@ -525,20 +539,20 @@ scan_root() (
         if [ "$sos" != "$OS" ] || [ "$scope" != "$target_scope" ]; then continue; fi
         if [ "$(date +%s)" -gt "$DEADLINE" ]; then printf '!\n'; break; fi
         case "$kind" in
-            path) paths=$(safe_expand "$base/$pattern");;
+            path) paths=$(safe_expand_in "$base" "$pattern");;
             vscode)
                 paths=
                 for editor in .vscode .vscode-insiders .vscode-oss .vscodium .cursor .windsurf; do
                     paths="$paths
-$(safe_expand "$base/$editor/extensions/$pattern")"
+$(safe_expand_in "$base" "$editor/extensions/$pattern")"
                 done;;
             jetbrains)
                 if [ "$OS" = mac ]; then
-                    paths=$(safe_expand "$base/Library/Application Support/JetBrains/*/plugins/$pattern")
+                    paths=$(safe_expand_in "$base" "Library/Application Support/JetBrains/*/plugins/$pattern")
                 else
-                    paths=$(safe_expand "$base/.local/share/JetBrains/*/$pattern")
+                    paths=$(safe_expand_in "$base" ".local/share/JetBrains/*/$pattern")
                     paths="$paths
-$(safe_expand "$base/.local/share/JetBrains/*/plugins/$pattern")"
+$(safe_expand_in "$base" ".local/share/JetBrains/*/plugins/$pattern")"
                 fi;;
             *) continue;;
         esac
@@ -571,7 +585,7 @@ snap/firefox/common/.mozilla/firefox
     IFS='
 '
     for browser in $browsers; do
-        manifests=$(safe_expand "$base/$browser/*/Extensions/*/*/manifest.json")
+        manifests=$(safe_expand_in "$base" "$browser/*/Extensions/*/*/manifest.json")
         for manifest in $manifests; do
             if [ "$manifest" = '!' ]; then printf '!\n'; continue; fi
             NAMES=$(json_names "$manifest" chromium)
@@ -579,7 +593,7 @@ snap/firefox/common/.mozilla/firefox
             match_names manifest u
         done
         # Installed PWA web-app manifests use the same JSON schema when present.
-        manifests=$(safe_expand "$base/$browser/*/Web Applications/Manifest Resources/*/manifest.json")
+        manifests=$(safe_expand_in "$base" "$browser/*/Web Applications/Manifest Resources/*/manifest.json")
         for manifest in $manifests; do
             if [ "$manifest" = '!' ]; then printf '!\n'; continue; fi
             NAMES=$(json_names "$manifest" chromium)
@@ -588,7 +602,7 @@ snap/firefox/common/.mozilla/firefox
         done
     done
     for browser in $firefox; do
-        manifests=$(safe_expand "$base/$browser/*/extensions.json")
+        manifests=$(safe_expand_in "$base" "$browser/*/extensions.json")
         for manifest in $manifests; do
             if [ "$manifest" = '!' ]; then printf '!\n'; continue; fi
             NAMES=$(json_names "$manifest" firefox)
@@ -599,7 +613,7 @@ snap/firefox/common/.mozilla/firefox
     IFS=$oldifs
     if [ "$OS" = lin ]; then
         for place in .local/share/flatpak/app .local/share/applications; do
-            entries=$(safe_expand "$base/$place/*")
+            entries=$(safe_expand_in "$base" "$place/*")
             NAMES=$(printf '%s\n' "$entries" | sed 's|.*/||')
             match_names package u
             printf '%s\n' "$entries" | grep -q '^!$' && printf '!\n'
@@ -608,6 +622,7 @@ snap/firefox/common/.mozilla/firefox
 '
                 for file in $entries; do
                     [ "$file" = '!' ] && continue
+                    if [ "$(date +%s)" -gt "$DEADLINE" ]; then printf '!\n'; break; fi
                     regular_file "$file" || { printf '!\n'; continue; }
                     case "$file" in *.desktop) ;; *) continue;; esac
                     size=$(file_size "$file") || { printf '!\n'; continue; }
@@ -645,7 +660,7 @@ scan() {
         paths=$(safe_expand "$db")
         if [ "$paths" = '!' ]; then printf '!\n'; elif [ -n "$paths" ]; then
             if regular_file "$db"; then
-                NAMES=$(awk 'BEGIN {RS=""; FS="\n"} /Status: install ok installed/ {for(i=1;i<=NF;i++) if($i ~ /^Package: /) print substr($i,10)}' "$db" 2>/dev/null) || printf '!\n'
+                NAMES=$(awk 'BEGIN {RS=""; FS="\n"} /(^|\n)Status: [^ ]+ [^ ]+ installed(\n|$)/ {for(i=1;i<=NF;i++) if($i ~ /^Package: /) print substr($i,10)}' "$db" 2>/dev/null) || printf '!\n'
                 match_names package m
             else printf '!\n'; fi
         fi
@@ -667,6 +682,7 @@ scan() {
 '
                 for file in $entries; do
                     [ "$file" = '!' ] && continue
+                    if [ "$(date +%s)" -gt "$DEADLINE" ]; then printf '!\n'; break; fi
                     regular_file "$file" || { printf '!\n'; continue; }
                     case "$file" in *.desktop) ;; *) continue;; esac
                     size=$(file_size "$file") || { printf '!\n'; continue; }

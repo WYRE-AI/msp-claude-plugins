@@ -34,7 +34,7 @@ def parse(value):
 class InventoryFixtures(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='sai-fixture-')
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()  # harness-owned root only; fixtures keep their symlinks
 
     def tearDown(self):
         self.temp.cleanup()
@@ -53,12 +53,23 @@ class InventoryFixtures(unittest.TestCase):
     def run_scan(self, os_name, max_len=255):
         script = 'detect-shadow-ai-'+('macos' if os_name=='mac' else 'linux')+'.sh'
         before = sorted((str(x.relative_to(self.root)), x.lstat().st_size, x.lstat().st_mtime_ns) for x in self.root.rglob('*'))
-        result = subprocess.run(['bash' if os_name=='mac' else 'sh',str(HERE/script)], env={**os.environ,'SAI_ROOT':str(self.root),'RMM':'stdout','MAX_LEN':str(max_len)}, capture_output=True, text=True, timeout=45, check=True)
+        env = {**os.environ,'SAI_ROOT':str(self.root),'RMM':'stdout','MAX_LEN':str(max_len)}
+        result = subprocess.run(['bash' if os_name=='mac' else 'sh',str(HERE/script)], env=env, capture_output=True, text=True, timeout=45, check=True)
         self.assertEqual(before, sorted((str(x.relative_to(self.root)), x.lstat().st_size, x.lstat().st_mtime_ns) for x in self.root.rglob('*')))
         self.assertEqual(result.stderr,'')
         value = result.stdout.strip()
         self.assertLessEqual(len(value),max_len)
-        return parse(value)
+        parsed = parse(value)
+        self.assertEqual(parsed[0], os_name)  # the scanner must report the OS the test asked for
+        return parsed
+
+    def json_names(self, manifest, kind='chromium'):
+        # Source only the helper functions (everything before scan_root) and call the reader.
+        text=(HERE/'detect-shadow-ai-linux.sh').read_text()
+        helpers=text[:text.index('scan_root() (')]
+        env={**os.environ,'SAI_ROOT':str(self.root),'RMM':'stdout','MAX_LEN':'255'}
+        out=subprocess.run(['sh','-c',helpers+'\njson_names "$1" "$2"\n','sh',str(manifest),kind],env=env,capture_output=True,text=True,timeout=30,check=True)
+        return out.stdout.strip()
 
     def test_strict_parser(self):
         now=datetime(2026,11,11,15,tzinfo=timezone.utc)
@@ -126,8 +137,24 @@ class InventoryFixtures(unittest.TestCase):
         self.assertIn('bm.u',self.run_scan('mac')[2])
 
     def test_malformed_and_unresolved_manifest_partial(self):
-        self.file('home/alice/.config/microsoft-edge/Default/Extensions/id/1/manifest.json','{bad')
+        manifest='home/alice/.config/microsoft-edge/Default/Extensions/id/1/manifest.json'
+        self.file(manifest,'{bad')
         self.assertEqual(self.run_scan('lin')[1],'partial')
+        # A non-root run is already partial, so also test the manifest read path itself:
+        # a valid manifest yields its name, a malformed one yields the '!' partial marker.
+        self.assertEqual(self.json_names(self.root/manifest),'!')
+        self.file(manifest,json.dumps({'name':'Plain Extension'}))
+        self.assertEqual(self.json_names(self.root/manifest),'Plain Extension')
+
+    def test_bracketed_profile_name_is_literal(self):
+        # alice[1] must not be re-read as a glob that matches alice1.
+        self.directory('home/alice1')
+        self.file('home/alice[1]/.vscode/extensions/github.copilot-1.0.0/package.json','{}')
+        self.assertIn('ve.u',self.run_scan('lin')[2])
+
+    def test_dpkg_hold_is_installed(self):
+        self.file('var/lib/dpkg/status','Package: claude-desktop\nStatus: hold ok installed\nVersion: 1\n\nPackage: other\nStatus: deinstall ok config-files\n\n')
+        self.assertIn('cl.m',self.run_scan('lin')[2])
 
     def test_extension_directory_cap_partial(self):
         base=self.directory('home/alice/.vscode/extensions')
