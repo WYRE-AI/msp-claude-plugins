@@ -222,6 +222,27 @@ class InventoryFixtures(unittest.TestCase):
         self.assertNotEqual(p.returncode,0)
         self.assertEqual(p.stdout,b'')
 
+    def test_powershell_empty_or_non_object_manifest_partial(self):
+        pwsh=shutil.which('pwsh') or '/home/box/.local/bin/pwsh'
+        if not Path(pwsh).exists():self.skipTest('pwsh unavailable')
+        source=(HERE/'Detect-ShadowAI.ps1').read_text()
+        match=re.search(r'^function Read-JsonFile.*?^}\n',source,re.S|re.M)
+        self.assertTrue(match)
+        cases={'empty':('',True),'blank':('  \n',True),'array':('[]',True),'scalar':('3',True),'object':('{"name":"x"}',False),'firefox':('{"addons":[]}',False)}
+        for label,(text,partial) in cases.items():
+            path=self.root/('case-'+label+'.json')
+            path.write_text(text)
+            script='$global:p=0; function Write-PartialStatus { $global:p=1 }\n'+match.group(0)+'\n$r = Read-JsonFile (Get-Item -LiteralPath $env:SAI_CASE); Write-Output ("p=" + $global:p + " r=" + [int]($null -ne $r))'
+            out=subprocess.run([pwsh,'-NoProfile','-Command',script],capture_output=True,text=True,timeout=45,check=True,env={**os.environ,'SAI_CASE':str(path)}).stdout.strip()
+            self.assertEqual(out,'p=1 r=0' if partial else 'p=0 r=1',label)
+
+    def test_large_sparse_manifest_is_bounded(self):
+        # A sparse 2 GiB file must be rejected as partial without reading it in full.
+        path=self.root/'Users/alice/Library/Application Support/Google/Chrome/Default/Extensions/id/1/manifest.json'
+        path.parent.mkdir(parents=True)
+        with path.open('wb') as stream:stream.truncate(2*1024**3)
+        self.assertEqual(self.run_scan('mac')[1],'partial')
+
     def test_powershell_sanity(self):
         pwsh=shutil.which('pwsh') or '/home/box/.local/bin/pwsh'
         if not Path(pwsh).exists():self.skipTest('pwsh unavailable')

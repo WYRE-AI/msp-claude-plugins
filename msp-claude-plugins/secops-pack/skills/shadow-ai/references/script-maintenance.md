@@ -62,7 +62,7 @@ manager link. Traversal checks cannot eliminate filesystem replacement races;
 this is inventory, not a hostile-filesystem forensic sandbox.
 
 Each matching directory expansion is capped at 2000 entries, metadata at
-1 MiB, and scanning has a cooperative 120-second deadline. RPM queries require
+1 MiB (the size check reads at most 1 MiB plus one byte, never the whole file), and scanning has a cooperative 120-second deadline. RPM queries require
 an available 10-second timeout helper; otherwise partial. Configure a larger
 outer RMM script timeout (for example 180 seconds) to allow result output.
 The deadline cannot interrupt an OS call blocked on storage; outer RMM timeout

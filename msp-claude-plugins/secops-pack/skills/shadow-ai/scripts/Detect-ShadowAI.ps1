@@ -409,7 +409,10 @@ function Read-JsonFile([IO.FileSystemInfo]$File) {
     try {
         if ($File -isnot [System.IO.FileInfo] -or ($File.Attributes -band [IO.FileAttributes]::ReparsePoint)) { Write-PartialStatus; return }
         if ($File.Length -gt 1MB) { Write-PartialStatus; return }
-        Get-Content -LiteralPath $File.FullName -Raw | ConvertFrom-Json
+        $root = Get-Content -LiteralPath $File.FullName -Raw | ConvertFrom-Json
+        # An empty or whitespace file makes ConvertFrom-Json emit nothing, and a JSON array or scalar is not a manifest.
+        if ($null -eq $root -or $root -isnot [System.Management.Automation.PSCustomObject]) { Write-PartialStatus; return }
+        $root
     } catch { Write-PartialStatus }
 }
 function Test-MetadataName([string]$Name, [string]$Kind, [string]$Scope) {
