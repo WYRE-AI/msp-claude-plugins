@@ -33,7 +33,9 @@ mapping from the operator instead.
 | `saas_alerts_events_query` | One mapped customer only; no advanced cross-tenant query. |
 
 Graph allowlist: applications / servicePrincipals; oauth2PermissionGrants /
-appRoleAssignments; directory / unified audit logs; service-principal
+appRoleAssignments; directory-role assignments
+(roleManagement/directory/roleAssignments, a separate read from
+appRoleAssignments); directory / unified audit logs; service-principal
 sign-in logs; non-interactive user sign-in logs. No candidate means a gap,
 not permission to construct an endpoint. Do not call `request_access`
 unless requested by the operator.
