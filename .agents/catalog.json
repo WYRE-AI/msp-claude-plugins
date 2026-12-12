@@ -30,8 +30,8 @@
     }
   },
   "totals": {
-    "packs": 106,
-    "skills": 488,
+    "packs": 107,
+    "skills": 489,
     "commands": 316,
     "agents": 173
   },
@@ -4735,7 +4735,7 @@
     {
       "name": "secops-pack",
       "displayName": "Security Operations",
-      "version": "0.1.13",
+      "version": "0.1.14",
       "description": "Security Operations — cross-vendor alert triage, containment playbooks, management-plane compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, and incident timelines across your EDR/MDR/SIEM and RMM stack.",
       "category": "workflow-pack",
       "tags": [
@@ -5407,6 +5407,31 @@
           "path": "msp-claude-plugins/assets-pack/agents/warranty-status-auditor.md"
         }
       ]
+    },
+    {
+      "name": "ai-services-pack",
+      "displayName": "AI Services Pack",
+      "version": "0.1.0",
+      "description": "AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "ai-services",
+        "ai-governance",
+        "coaching",
+        "msp"
+      ],
+      "path": "msp-claude-plugins/ai-services-pack",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/wyre-technology/msp-claude-plugins",
+      "skills": [
+        {
+          "id": "aiaas-coach",
+          "path": "msp-claude-plugins/ai-services-pack/skills/aiaas-coach/SKILL.md"
+        }
+      ],
+      "commands": [],
+      "agents": []
     },
     {
       "name": "clio",
