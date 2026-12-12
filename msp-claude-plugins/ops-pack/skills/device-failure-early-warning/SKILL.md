@@ -64,7 +64,10 @@ or two Medium signals together), **watch** (one Medium signal, any unconfirmed H
 whether seen once or in two or more readings that do not yet meet the
 3-readings-over-7-days bar, or a confirmed Low signal such as battery wear with
 nothing else), and **healthy**. A device with only a confirmed Low signal is reported
-under watch with the note "batch with the next visit", never dropped. Report the evidence behind every device in
+under watch with the note "batch with the next visit", never dropped. When more than one tier applies to a device, the highest applicable tier wins:
+for example a confirmed High SMART signal plus an unconfirmed High event-log signal
+is "likely within 2-4 weeks", not watch, so the device enters the proactive
+ticket draft. Report the evidence behind every device in
 the first tier; a risk with no evidence is a guess.
 
 ### Data availability varies by RMM
