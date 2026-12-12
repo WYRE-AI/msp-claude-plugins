@@ -100,7 +100,11 @@ Coach: Good, and your answer included review time. One last piece: the cost. Tel
 
 MSP: It's a monthly license per person. Usage-based things like custom automations would cost extra and we'd put a cap on them.
 
-Coach: You're right about the license structure, but check the actual current price and terms for the plan with the vendor, not memory. Ready to rehearse? I'll be the managing partner, impatient and a little defensive.
+Coach: You're right about the license structure, but check the actual current price and terms for the plan with the vendor, not memory. And the cap: how does this vendor enforce it? Does it block usage, or only alert, and is there a delay? Who watches automation spend, and how often?
+
+MSP: I don't know yet. I'll check whether the vendor's limit actually blocks or only alerts, and I'll review automation spend weekly until we trust the limit. I won't call it a hard ceiling until I know.
+
+Coach: Good. Ready to rehearse? I'll be the managing partner, impatient and a little defensive.
 
 Coach (as the partner): "I don't want a 'pilot.' I want everyone to have it by the first of the month."
 
@@ -196,7 +200,11 @@ Coach: Before the plan: what do you know about what it does and where it runs?
 
 MSP: Not much. I know it holds customer orders. I don't know where it's hosted.
 
-Coach: That's honest. Exercise 1 of 4: what are you and aren't you responsible for? Say it the way you'd say it to Lena.
+Coach: That's honest. One check first: what does your current agreement with Lena say about software you didn't provide? Could it already cover this app?
+
+MSP: I'm not sure. It covers "supported applications," and I don't know whether this counts. I'll read it before I tell her anything.
+
+Coach: Good. Exercise 1 of 4: what are you and aren't you responsible for? Say it the way you'd say it to Lena.
 
 MSP: We didn't write it, so we can't fix it if it breaks.
 

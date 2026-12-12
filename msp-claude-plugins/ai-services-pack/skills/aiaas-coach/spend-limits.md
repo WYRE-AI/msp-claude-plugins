@@ -46,7 +46,7 @@ Check each vendor's current pricing page for the unit prices. Do not rely on mem
 ## Limits to consider setting (the customer decides)
 - Per-user or per-team monthly caps on usage-based tools
 - Per-agent or per-automation daily and monthly caps
-- Rate limits (maximum requests in a time window) to stop runaway loops
+- Rate limits (maximum requests in a time window) to slow runaway loops; they throttle a loop but do not stop it, so pair them with caps and step limits
 - Maximum steps or time an agent can run without a person
 - Model defaults: use a cheaper model for simple tasks, require approval for the most costly models
 - Pilot budgets with an end date

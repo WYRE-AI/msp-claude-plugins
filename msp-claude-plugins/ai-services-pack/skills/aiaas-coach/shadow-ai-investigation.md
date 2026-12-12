@@ -91,7 +91,7 @@ Columns to put in a spreadsheet:
 6. Next 30 days: who does what.
 
 ### Talk track (compare after they write theirs)
-"We looked at which AI tools show up in your environment, using the tools we already run for you. We found [number] tools in use. Most are ordinary things people use to save time. A few connect to company accounts in ways you might not want. This isn't about anyone doing something wrong. There was no policy telling people what was fine. Here are three decisions that would give your team a safe way to keep using what helps."
+"We looked at which AI tools show up in your environment, using [the tools we already run for you / the tools we added for this review, with your approval]. We found [number] tools in use. Most are ordinary things people use to save time. A few connect to company accounts in ways you might not want. This isn't about anyone doing something wrong. [If there was no policy: There was no policy telling people what was fine.] [If there was one: The policy exists, but it wasn't clear enough, or not everyone knew about it.] Here are three decisions that would give your team a safe way to keep using what helps."
 
 ### Words to avoid
 "Violations", "caught", "offenders", "leak" (unless there was an actual confirmed leak), "compliance failure" (unless a qualified professional says so).

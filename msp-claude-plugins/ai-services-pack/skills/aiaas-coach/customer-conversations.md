@@ -53,7 +53,7 @@ Coach the MSP to write their own honest answer first. Use the starters below onl
 
 "We don't use AI here."
 - Concern: they may be right, or may not know. 
-- Direction: acknowledge it, then offer to check. "That may be true. Many owners are surprised, so a quick look costs little and gives you a clear answer either way."
+- Direction: acknowledge it, then offer to check. "That may be true. Many owners are surprised, so a quick look costs little and shows what turns up in the systems we can check. It won't see personal AI accounts used on personal devices or outside your environment, so it's a starting point, not the whole picture."
 
 "AI is too risky, ban it."
 - Concern: fear of data loss, liability.
@@ -105,9 +105,9 @@ Ask the MSP: which of these do you usually skip?
 - Why a policy helps: it tells people what is fine, what needs a check, and what is off limits, so they stop guessing.
 
 ### The three-bucket explanation (for staff)
-- Green: general questions, drafting from non-sensitive facts, brainstorming, and summarizing public material.
-- Yellow: anything involving customers, vendors, or internal plans. Use only approved tools, check results before using them.
-- Red: patient, client, or personal data; passwords; financial records; and anything the rules or contracts forbid. Not in tools that haven't been approved for it.
+- Green: general questions, drafting from non-sensitive facts, brainstorming, and summarizing public material. Use only approved tools.
+- Yellow: anything involving customers, vendors, or internal plans. Use only approved tools, and check results before using them.
+- Red: patient, client, or personal data; passwords; financial records; and anything the rules or contracts forbid. Never in AI tools. Ask the policy owner if you think you need an exception.
 
 ### Analogies the MSP can adapt (their voice, their choice)
 - AI is like a very fast new intern: helpful, eager, needs supervision, and doesn't know your rules unless you tell it.

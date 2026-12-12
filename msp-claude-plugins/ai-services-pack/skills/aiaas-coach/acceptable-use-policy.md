@@ -28,7 +28,7 @@ The MSP can guide a customer through the decisions that make a short, usable AI 
 5. Prohibited tools and uses: blocked tools and uses nobody may do.
 6. Data rules: what may never be entered (by data category), what may be entered only in approved tools with output checked, and what is fine in any approved tool.
 7. Accounts: work accounts only for work, no personal accounts for work data, and how to sign in.
-8. Human review: output must be checked by a person before it is used externally or for decisions about people, money, health, legal matters, or safety.
+8. Human review: output must be checked by a person before it is used externally or for decisions about people, money, health, legal matters, or safety. AI-generated code, scripts, and database queries (such as SQL) must be reviewed by a person before they are used or run, including for internal work.
 9. Disclosure and attribution: when customers or others must be told that AI was used, per the customer's decision and any contract.
 10. Agents and automation: who can create or connect an agent, what permissions it may get, who approves, and that no agent changes systems or sends messages externally without a defined approval step.
 11. Intellectual property and confidentiality: ownership of outputs, no input of third-party confidential material without permission.
@@ -65,7 +65,7 @@ Columns:
 - Review date
 
 ## Fill-in template: red, yellow, green data list
-- Red (never in AI tools unless specifically approved for it): examples to tailor, such as personal health information, payment card data, passwords and keys, government identifiers, unreleased financials, and privileged legal materials.
+- Red (never in AI tools; approving a tool does not make red data allowed in it, and any exception goes through the written exception process in section 14, with the decision and its limits recorded): examples to tailor, such as personal health information, payment card data, passwords and keys, government identifiers, unreleased financials, and privileged legal materials.
 - Yellow (approved tools only, check output): customer lists, internal plans, draft contracts, and employee information.
 - Green (fine in any approved tool): public information, general writing help, and non-sensitive brainstorming.
 (The customer decides the actual lists. Do not copy these without review.)
