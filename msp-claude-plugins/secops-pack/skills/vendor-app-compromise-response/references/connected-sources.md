@@ -21,7 +21,7 @@ mapping from the operator instead.
 | Canonical tool | Allowed use / coverage limit |
 |---|---|
 | `cipp_list_enterprise_apps` | `tenantFilter=<one tenant>`, `includeBuiltIn` per discovered schema. appId, displayName, publisher, owner organization only; no grants or credential metadata. Error rows mean unavailable. |
-| `cipp_list_audit_logs` | `tenantFilter`, optional `startDate`, `endDate`, `userId`, `operation`. Customer M365 UAL, not `cipp_list_logs`. Minutes-to-hours lag; license-dependent retention. |
+| `cipp_list_audit_logs` | `tenantFilter`, optional `days` (lookback, defaults to 7) and `type` (for example `AzureActiveDirectory`, `Exchange`, `SharePoint`). No date, user, or operation filters: derive `days` from the exposure window and filter returned events locally. Customer M365 UAL, not `cipp_list_logs`. Minutes-to-hours lag; license-dependent retention. |
 | `cipp_list_user_signin_logs` | `tenantFilter`, `userId`, optional `top`. One user's recent interactive sign-ins only; neither service-principal nor non-interactive sign-ins. |
 | `cipp_list_users`, `cipp_list_mfa_users` | One tenant; unexpected/new/re-enabled users only where returned fields support the finding. |
 | `cipp_bec_check` | Only after a specific user is implicated; hand off to BEC Response. |
@@ -52,8 +52,11 @@ Example parameter shapes, only after discovery confirms these schemas:
 ```
 
 ```json
-{"tenantFilter":"<one-mapped-tenant>","startDate":"<UTC-start>","endDate":"<UTC-end>","operation":"MailItemsAccessed"}
+{"tenantFilter":"<one-mapped-tenant>","days":"<whole days from exposure-window start to today>","type":"Exchange"}
 ```
+
+Then filter the returned events locally to the exposure window and to
+hunt operations such as MailItemsAccessed.
 
 ```json
 {"tenantFilter":"<one-mapped-tenant>","userId":"<implicated-user-id>","top":50}
@@ -82,8 +85,10 @@ no dedicated ITDR/Entra sign-in tool in this catalog.
 ## Documentation inventory, never secret retrieval
 
 Allowed titles/folders only: `hudu_list_assets`, IT Glue
-`search_flexible_assets` / `search_configurations`, Keeper `list_secrets` /
-`list_folders`. Minimize returned fields; do not fetch content/values.
+`search_configurations`, Keeper `list_secrets` / `list_folders`. Do not
+use IT Glue `search_flexible_assets` for this inventory: it can return
+password-field values even though it is a read tool, and it cannot
+exclude credential fields before returning results. Minimize returned fields; do not fetch content/values.
 Never call `hudu_list_asset_passwords`, `hudu_get_asset_password`,
 `search_passwords`, `get_password`, `search_secrets`, `get_secret`,
 `get_field`, or `get_totp_code`.

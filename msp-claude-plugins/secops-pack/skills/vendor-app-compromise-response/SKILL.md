@@ -111,9 +111,15 @@ only to confirm selectable properties on allowed resources. If no safe
 candidate exists, record a gap and request an operator console review.
 
 Allowed resource classes are applications / servicePrincipals,
-oauth2PermissionGrants / appRoleAssignments, directory / unified audit
+oauth2PermissionGrants / appRoleAssignments, directory-role assignments
+(roleManagement/directory/roleAssignments), directory / unified audit
 logs, service-principal sign-in logs, and non-interactive user sign-in
-logs. Correlate application IDs with tenant-local object IDs explicitly;
+logs. appRoleAssignments do not cover Entra directory roles such as
+Global Administrator: read directory-role assignments separately for
+each discovered, tenant-bound vendor principal. If no safe candidate
+exists for that read, record an explicit console-review gap (Entra admin
+center, Roles and administrators) rather than implying the app-role read
+covered it. Correlate application IDs with tenant-local object IDs explicitly;
 object IDs differ across tenants. Read grants to identify actual access,
 not permissions inferred from vendor marketing. Flag returned
 User.ReadWrite.All, authentication-method, mail and file permissions,
@@ -146,6 +152,7 @@ successful token issuance and downstream actions.
 | Pattern in the exposure window | Read and interpretation |
 |---|---|
 | `Add app role assignment to service principal` | Directory audit candidate: vendor app (or another vendor app) grants roles to itself; match initiator and target IDs. |
+| `Add member to role` | Directory audit candidate, separate from app role assignments: a vendor service principal adds itself or another principal to a directory role such as Global Administrator; match initiator, target, and role IDs. |
 | `Update application – Certificates and secrets management` | Directory audit candidate: service-principal initiator, especially bursts across apps; compare safe credential metadata/change records. |
 | `Enable account` after a disable | Audit timeline plus users: identify the app initiator and ordering, not just current enabled state. |
 | New service accounts / unexpected users | `cipp_list_users`, `cipp_list_mfa_users`; report absent accountEnabled, createdDateTime, or disable timestamps explicitly. |
@@ -154,9 +161,13 @@ successful token issuance and downstream actions.
 | `MailItemsAccessed`, `FileDownloaded` | `cipp_list_audit_logs` or allowed Graph unified audit candidate; match returned ClientAppId or ApplicationId to the vendor app. |
 | GDAP / partner relationship changes | Only a tenant-bound discovered audit candidate that exposes them; otherwise a Partner Center / Entra console gap. |
 
-`cipp_list_audit_logs(tenantFilter, startDate?, endDate?, userId?, operation?)`
-reads the customer tenant M365 Unified Audit Log, not CIPP's own
-`cipp_list_logs`. Filter using these hunt operations when supported.
+`cipp_list_audit_logs(tenantFilter, days?, type?)` reads the customer
+tenant M365 Unified Audit Log, not CIPP's own `cipp_list_logs`. It has
+no date, user, or operation parameters, and `days` defaults to 7 when
+omitted, which can miss an older exposure window. Derive `days` from the
+start of the exposure window to today, optionally set `type` (for
+example `AzureActiveDirectory`, `Exchange`, `SharePoint`), and filter the
+returned events locally by time, user, and the hunt operations above.
 UAL can lag minutes to hours; retention varies by license. A missing
 event in an incomplete or delayed window is not evidence it did not occur.
 
@@ -196,7 +207,11 @@ and dependencies. Do not execute them or infer authorization.
    expired stored tokens and failed attempts in MSP Process tenants it
    reviewed; deleting the app secret also blocks that path, but revocation
    closes the gap for tokens not observed. Operator executes via the
-   user-response playbooks, CIPP, or Entra admin center.
+   user-response playbooks, CIPP, or Entra admin center. If that admin
+   is a B2B guest in the affected tenant, revocation in the resource
+   tenant does not revoke their refresh tokens: identify the user's home
+   tenant, direct the operator to revoke sessions there, and record that
+   home-tenant action separately in the plan.
 3. Review GDAP relationships and members of the security groups they use.
    Record operator Partner Center / Entra checks where tooling is absent.
 4. If documentation exports or password sheets in SharePoint / OneDrive
@@ -204,7 +219,12 @@ and dependencies. Do not execute them or infer authorization.
    of their contents, starting with directory/cloud admins, then service
    and API credentials. Use titles/folders only; do not retrieve values.
 5. Keep the integration disconnected; do not issue a replacement secret
-   to the vendor until it confirms its platform is clean. For ConnectWise,
+   to the vendor until it confirms its platform is clean. For a
+   vendor-owned multi-tenant app, the customer cannot remove a secret
+   from the vendor's registration, so disconnection alone can leave the
+   tenant exposed while that secret stays valid. After approval,
+   recommend the operator disable the local enterprise app (sign-in
+   disabled on the service principal) in each affected tenant. For ConnectWise,
    follow current instructions to disable rather than delete the apps as
    first response and await formal restoration guidance.
 
