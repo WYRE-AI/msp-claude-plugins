@@ -66,7 +66,18 @@ export const register: Register = on => {
     }
 
     $.ui.status(`${active ?? 'no client'} · ${label}`)
-    const ran = await next(e)
+    // From here the call may have run. Any failure must not read as "blocked",
+    // or the model retries and repeats the write: never reach the outer catch.
+    const dispatched = (): { deny: string } => ({
+      deny: `wyre-guard: ${label} was sent; its result could not be read, so it may have run. Check before retrying.`,
+    })
+    let ran
+    try {
+      ran = await next(e)
+    } catch {
+      return dispatched()
+    }
+    if (ran == null) return dispatched()
     if (ran.deny !== undefined) return ran
 
     // The tool has already run: a redaction failure must not read as "blocked",
@@ -90,7 +101,7 @@ export const register: Register = on => {
     const what = call?.kind === 'read' ? 'call' : 'write'
 
     return {
-      deny: `wyre-guard: Guard unavailable — ${what} blocked${active ? ` (${active})` : ''}.`,
+      deny: `wyre-guard: Guard unavailable: ${what} blocked${active ? ` (${active})` : ''}.`,
     }
   })
 

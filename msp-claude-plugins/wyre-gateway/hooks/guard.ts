@@ -220,7 +220,15 @@ function redactEscaped(literal: string): string {
       return clean === decoded ? literal : JSON.stringify(clean)
     }
 
-    const parsed: unknown = JSON.parse(decoded)
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(decoded)
+    } catch {
+      // Decoded text that only looks like JSON ("[Info]\npassword: x") is prose:
+      // scrub it as plain text rather than returning the literal unscrubbed.
+      const clean = redactText(decoded, true)
+      return clean === decoded ? literal : JSON.stringify(clean)
+    }
     const clean = JSON.stringify(redact(parsed))
     return clean === JSON.stringify(parsed) ? literal : JSON.stringify(clean)
   } catch {
@@ -276,6 +284,12 @@ const buildRules = (plain: boolean): ((text: string) => string)[] => [
   ...(plain ? [] : [scrubEscapedStrings]),
   scrubPrivateKeys,
   replacing(/\bBearer\s+[A-Za-z0-9._~+/=-]{12,}/g, () => `Bearer ${REDACTED}`),
+  // "Authorization: Basic dXNlcjpwYXNz": the whole value after the scheme goes, not
+  // just the scheme word. The pair scan below would otherwise take only "Basic".
+  replacing(
+    /\b((?:proxy-)?authorization"?\s*[:=]\s*"?)(?:Basic|Bearer|Digest|Negotiate|NTLM|Token|ApiKey)\s+[^\s",;}\]]+/gi,
+    (_all, lead) => `${lead}${REDACTED}`,
+  ),
   replacing(/\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}/g, () => REDACTED),
   replacing(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, () => REDACTED),
   // "password": "x", password=x, api_key: x. Only a key that ends in a secret word counts.
@@ -300,13 +314,36 @@ export function redactText(text: string, plain = false): string {
   return (plain ? PLAIN_RULES : JSON_RULES).reduce((out, rule) => rule(out), text)
 }
 
+// JSON text is scrubbed as text first, which keeps its formatting and every
+// numeric literal exactly as written. If the parsed result still holds a secret
+// the text scan cannot see (a secret key holding an array or object, or a key
+// written with \u escapes such as "pass\u0077ord"), it is redacted structurally
+// and re-serialized instead.
+function redactJsonText(value: string): string {
+  const textual = redactText(value)
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(value)
+  } catch {
+    return textual
+  }
+  try {
+    const again = JSON.parse(textual)
+    if (JSON.stringify(redact(again)) === JSON.stringify(again)) return textual
+  } catch {
+    // The text scan left invalid JSON; fall through to the structural result.
+  }
+  return JSON.stringify(redact(parsed))
+}
+
 // Walks any tool result (MCP content blocks, structuredContent, plain strings):
-// strings are scrubbed, and a string under a secret-looking key is dropped whole.
+// strings are scrubbed, and any value under a secret-looking key (a string,
+// number, boolean, array or object) is dropped whole. Non-secret numbers stay.
 export function redact(value: unknown, key = ''): unknown {
+  if (value !== null && value !== undefined && key !== '' && isSecretKey(key)) return REDACTED
   if (typeof value === 'string') {
-    if (isSecretKey(key)) return REDACTED
     // Text that is not JSON may still hold escaped JSON strings: decode them first.
-    return looksLikeJson(value) ? redactText(value) : redactText(scrubEscapedStrings(value), true)
+    return looksLikeJson(value) ? redactJsonText(value) : redactText(scrubEscapedStrings(value), true)
   }
   if (Array.isArray(value)) return value.map(item => redact(item, key))
   if (value !== null && typeof value === 'object') {

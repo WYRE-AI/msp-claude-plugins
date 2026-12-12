@@ -253,6 +253,26 @@ test('redaction scrubs credentials and PII, keeps JSON valid', async () => {
   })
 })
 
+test('an Authorization header loses its credential, not just the scheme', async () => {
+  expect(redact('Authorization: Basic dXNlcjpwYXNz')).toBe('Authorization: [redacted]')
+  expect(redact('proxy-authorization=Digest abc123def456')).toBe('proxy-authorization=[redacted]')
+  expect(JSON.parse(String(redact('{"Authorization":"Basic dXNlcjpwYXNz"}')))).toEqual({ Authorization: '[redacted]' })
+})
+
+test('decoded prose that only looks like JSON is still scrubbed', async () => {
+  const out = String(redact(JSON.stringify({ note: '[Info]\npassword: Hunter2' })))
+  expect(out.includes('Hunter2')).toBe(false)
+  expect(() => JSON.parse(out)).not.toThrow()
+})
+
+test('a secret key drops numbers, arrays, objects and escaped spellings, keeps numeric IDs', async () => {
+  expect(redact({ structuredContent: { otp: 123456, id: 42 } })).toEqual({ structuredContent: { otp: '[redacted]', id: 42 } })
+  expect(JSON.parse(String(redact('{"secrets":["Hunter2"],"id":5}')))).toEqual({ secrets: '[redacted]', id: 5 })
+  expect(JSON.parse(String(redact('{"pass\\u0077ord":"Hunter2","id":5}')))).toEqual({ password: '[redacted]', id: 5 })
+  const ids = '{"ts":1700000000008,"id":"1000000000000000009"}'
+  expect(redact(ids)).toBe(ids)
+})
+
 test('a write with no active client is blocked', async ($, on) => {
   await start($, on, 'Allow for Acme')
   const ran = await $.tool.call({ tool: UPDATE, id: 1 })
@@ -283,7 +303,7 @@ test('a dismissed dialog fails closed with the client named', async ($, on) => {
   await start($, on, new Error('dismissed'))
   await $.command.run({ command: 'client', args: 'Acme' })
   const ran = await $.tool.call({ tool: UPDATE, id: 1 })
-  expect(ran.deny).toBe('wyre-guard: Guard unavailable — write blocked (Acme).')
+  expect(ran.deny).toBe('wyre-guard: Guard unavailable: write blocked (Acme).')
 })
 
 test('a redaction failure after the tool ran says so, and does not read as blocked', async ($, on) => {
