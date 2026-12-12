@@ -73,13 +73,18 @@ cadence as the lead clue, because it is cheaper to confirm than a root cause.
 
 ### Normalizing issue type
 
-Subjects are free text. Group on, in order of reliability:
+Subjects are free text. For the issue-type view, group on, in order of
+reliability:
 
 1. The PSA's own category, sub-category or issue type, when the technicians
    fill it in consistently.
-2. The linked asset or configuration item.
-3. Fuzzy subject match after stripping client names, ticket numbers and
-   hostnames ("can't print" and "printer offline" are one cluster).
+2. Fuzzy subject match after stripping client names, ticket numbers and
+   hostnames ("can't print" and "printer offline" are one cluster). Match
+   subjects across devices: four VPN tickets on two devices are one issue-type
+   cluster even though no single device has three.
+
+The linked asset or configuration item is the key for the device view, not an
+issue-type signal, so it is never used to split or merge issue-type clusters.
 
 If a PSA's category field is mostly blank or "Other", say that the grouping
 fell back to subject text and the clusters are weaker for it.
@@ -123,7 +128,11 @@ what share of tickets had a linked device.
    category, subject, created and closed dates.
 3. Drop excluded request types and alert-generated tickets into a "volume
    only" count.
-4. Group three ways, apply the pattern thresholds, and compute cadence.
+4. Group three ways, apply the pattern thresholds, and compute cadence. When
+   the same tickets qualify in more than one view (same user, same device and
+   same issue), keep one primary pattern for them, preferring the issue-type
+   view, then device, then user, and list the other keys as supporting
+   evidence. Never draft more than one ticket for the same set of tickets.
 5. For each pattern, work out the likely root cause from the ticket notes and
    resolutions already in the history. Compare what technicians did each time:
    the same workaround repeated four times is the clearest sign of a missing
