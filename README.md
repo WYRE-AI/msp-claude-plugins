@@ -194,6 +194,7 @@ These work across vendors through Conduit's single endpoint and adapt to whichev
 | Plugin | What it does |
 |---|---|
 | [`advanced-workflows`](msp-claude-plugins/advanced-workflows/advanced-workflows) | Vendor-generic MSP automation workflows that adapt to the customer's connected stack. |
+| [`ai-services-pack`](msp-claude-plugins/ai-services-pack) | AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews. |
 | [`assets-pack`](msp-claude-plugins/assets-pack) | IT Asset Lifecycle — cross-vendor warranty tracking, end-of-life/end-of-support flagging, and hardware refresh-cycle planning across whatever RMM platforms and documentation tools you have connected. |
 | [`awareness-pack`](msp-claude-plugins/awareness-pack) | Security Awareness & Training — cross-vendor training completion tracking, phishing simulation results, and per-user risk scoring across whatever security-awareness training tools you have connected. |
 | [`backup-pack`](msp-claude-plugins/backup-pack) | Backup & DR Assurance — cross-vendor backup job health monitoring, restore-test verification, retention/RPO compliance, and DR readiness across whatever backup and BCDR tools you have connected. |

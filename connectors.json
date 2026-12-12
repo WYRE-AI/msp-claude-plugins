@@ -1246,7 +1246,8 @@
         "cloudops-pack",
         "awareness-pack",
         "backup-pack",
-        "assets-pack"
+        "assets-pack",
+        "ai-services-pack"
       ]
     },
     {
@@ -1428,6 +1429,12 @@
       "source": "./msp-claude-plugins/anthropic-admin/ai-org-admin",
       "connectors": [
         "anthropic-admin"
+      ]
+    },
+    "ai-services-pack": {
+      "source": "./msp-claude-plugins/ai-services-pack",
+      "connectors": [
+        "conduit"
       ]
     },
     "alga-psa": {
