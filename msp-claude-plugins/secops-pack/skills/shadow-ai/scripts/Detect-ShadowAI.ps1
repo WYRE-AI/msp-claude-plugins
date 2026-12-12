@@ -246,6 +246,7 @@ ai	aider	aider	cli	lin	m	path	usr/local/lib/python*/site-packages/aider	review	N
 ai	aider	aider	cli	lin	m	path	usr/lib/python*/site-packages/aider	review	Name/path evidence; validate publisher before sanction matching
 gp	Gemini PWA/shortcut	Google (unverified)	desktop	mac	u	pwa	gemini	review	Shortcut/manifest name only; no native Gemini desktop signature; https://gemini.google.com/
 gp	Gemini PWA/shortcut	Google (unverified)	desktop	lin	u	pwa	gemini	review	Shortcut/manifest name only; no native Gemini desktop signature; https://gemini.google.com/
+gp	Gemini PWA/shortcut	Google (unverified)	desktop	lin	m	pwa	gemini	review	System .desktop Name= only; no native Gemini desktop signature; https://gemini.google.com/
 gp	Gemini PWA/shortcut	Google (unverified)	desktop	win	u	pwa	gemini	review	Shortcut/manifest name only; no native Gemini desktop signature; https://gemini.google.com/
 cg	ChatGPT	OpenAI	desktop	win	m	path	Program Files/ChatGPT	review	Name/path evidence; validate publisher before sanction matching
 cg	ChatGPT	OpenAI	desktop	win	m	path	Program Files (x86)/ChatGPT	review	Name/path evidence; validate publisher before sanction matching
@@ -376,7 +377,7 @@ $script:Hits = @{}
 $Signatures = @($SignatureData | ConvertFrom-Csv -Delimiter "`t" | Where-Object { $_.os -eq 'win' })
 function Write-PartialStatus { $script:ScanStatus = 'partial' }
 function Add-Hit([string]$Id, [string]$Scope) { $script:Hits["$Id.$Scope"] = $true }
-function Get-SafeMatch([string]$Base, [string]$Pattern) {
+function Get-SafeMatch([string]$Base, [string]$Pattern, [string[]]$SkipLinkNames = @()) {
     # Resolve trusted glob one component at a time; never enter reparse points.
     if ([DateTime]::UtcNow -gt $script:Deadline) { Write-PartialStatus; return }
     try {
@@ -392,6 +393,7 @@ function Get-SafeMatch([string]$Base, [string]$Pattern) {
                 if ($children.Count -gt 2000) { Write-PartialStatus }
                 foreach ($child in ($children | Select-Object -First 2000)) {
                     if ($child.Name -notlike $part) { continue }
+                    if (($child.Attributes -band [IO.FileAttributes]::ReparsePoint) -and ($SkipLinkNames -contains $child.Name)) { continue }
                     if ($child.Attributes -band [IO.FileAttributes]::ReparsePoint) { Write-PartialStatus; continue }
                     $next += $child
                     if ($next.Count -ge 2000) { Write-PartialStatus; break parents }
@@ -506,12 +508,16 @@ foreach ($sig in $Signatures) {
 }
 # Standard profiles plus ProfileList paths (custom profile locations), without hive loads.
 $userProfilePaths = @{}
-foreach ($userProfile in @(Get-SafeMatch $machineRoot 'Users/*')) {
+# 'All Users' and 'Default User' are standard OS compatibility links, not profiles.
+foreach ($userProfile in @(Get-SafeMatch $machineRoot 'Users/*' @('All Users', 'Default User'))) {
     if ($userProfile.PSIsContainer) { $userProfilePaths[$userProfile.FullName] = $true }
 }
 if (-not $fixture) {
     try {
         foreach ($key in Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList') {
+            # Interactive accounts only: local/domain (S-1-5-21-*) and Entra ID (S-1-12-1-*), including .bak keys.
+            # Service profiles (S-1-5-18/19/20) point under System32 and would force partial status.
+            if ($key.PSChildName -notmatch '^S-1-(5-21|12-1)-[0-9-]+(\.bak)?$') { continue }
             $path = [Environment]::ExpandEnvironmentVariables((Get-ItemProperty $key.PSPath).ProfileImagePath)
             if ($path -and $path.StartsWith('\\')) { Write-PartialStatus; continue }
             if ($path -and (Test-Path -LiteralPath $path)) {

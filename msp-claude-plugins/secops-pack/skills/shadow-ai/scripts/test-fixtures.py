@@ -27,6 +27,7 @@ def parse(value):
     assert len(tokens) == len(set(tokens))
     assert int(count) == len(tokens) + int(omitted)
     assert all(re.fullmatch(r'[a-z][a-z0-9]*\.[mu]', t) and t.split('.')[0] in KNOWN for t in tokens)
+    parse_result(value, max_age_days=3650)  # enforce the consumer ID/OS/scope contract
     return os_name, status, set(tokens), int(omitted)
 
 

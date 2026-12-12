@@ -242,6 +242,7 @@ ai	aider	aider	cli	lin	m	path	usr/local/lib/python*/site-packages/aider	review	N
 ai	aider	aider	cli	lin	m	path	usr/lib/python*/site-packages/aider	review	Name/path evidence; validate publisher before sanction matching
 gp	Gemini PWA/shortcut	Google (unverified)	desktop	mac	u	pwa	gemini	review	Shortcut/manifest name only; no native Gemini desktop signature; https://gemini.google.com/
 gp	Gemini PWA/shortcut	Google (unverified)	desktop	lin	u	pwa	gemini	review	Shortcut/manifest name only; no native Gemini desktop signature; https://gemini.google.com/
+gp	Gemini PWA/shortcut	Google (unverified)	desktop	lin	m	pwa	gemini	review	System .desktop Name= only; no native Gemini desktop signature; https://gemini.google.com/
 gp	Gemini PWA/shortcut	Google (unverified)	desktop	win	u	pwa	gemini	review	Shortcut/manifest name only; no native Gemini desktop signature; https://gemini.google.com/
 cg	ChatGPT	OpenAI	desktop	win	m	path	Program Files/ChatGPT	review	Name/path evidence; validate publisher before sanction matching
 cg	ChatGPT	OpenAI	desktop	win	m	path	Program Files (x86)/ChatGPT	review	Name/path evidence; validate publisher before sanction matching
@@ -389,6 +390,7 @@ TAB=$(printf '\t')
 # Each directory is capped at 2000 entries. Subshell recursion isolates variables.
 expand() (
     set +f # Only this component-by-component trusted pattern expansion may glob.
+    IFS= # No field splitting: components with spaces stay whole; globbing stays on.
     if [ "$(date +%s)" -gt "$DEADLINE" ]; then printf '!\n'; exit; fi
     parent=$1 rest=$2
     if [ -L "$parent" ]; then printf '!\n'; exit; fi
@@ -509,7 +511,7 @@ except Exception: print("!")
 match_names() {
     # $NAMES is bounded metadata; only canonical IDs are emitted.
     while IFS="$TAB" read -r sid product vendor category sos scope kind pattern confidence notes; do
-        if [ "$sos" != "$OS" ] || [ "$kind" != "$1" ]; then continue; fi
+        if [ "$sos" != "$OS" ] || [ "$kind" != "$1" ] || [ "$scope" != "$2" ]; then continue; fi
         if printf '%s\n' "$NAMES" | grep -Eiq -- "$pattern"; then printf '%s.%s\n' "$sid" "$2"; fi
     done <<EOF
 $SIGNATURES

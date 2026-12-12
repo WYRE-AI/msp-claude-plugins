@@ -235,6 +235,7 @@ ai	aider	aider	cli	lin	m	path	usr/local/lib/python*/site-packages/aider	review	N
 ai	aider	aider	cli	lin	m	path	usr/lib/python*/site-packages/aider	review	Name/path evidence; validate publisher before sanction matching
 gp	Gemini PWA/shortcut	Google (unverified)	desktop	mac	u	pwa	gemini	review	Shortcut/manifest name only; no native Gemini desktop signature; https://gemini.google.com/
 gp	Gemini PWA/shortcut	Google (unverified)	desktop	lin	u	pwa	gemini	review	Shortcut/manifest name only; no native Gemini desktop signature; https://gemini.google.com/
+gp	Gemini PWA/shortcut	Google (unverified)	desktop	lin	m	pwa	gemini	review	System .desktop Name= only; no native Gemini desktop signature; https://gemini.google.com/
 gp	Gemini PWA/shortcut	Google (unverified)	desktop	win	u	pwa	gemini	review	Shortcut/manifest name only; no native Gemini desktop signature; https://gemini.google.com/
 cg	ChatGPT	OpenAI	desktop	win	m	path	Program Files/ChatGPT	review	Name/path evidence; validate publisher before sanction matching
 cg	ChatGPT	OpenAI	desktop	win	m	path	Program Files (x86)/ChatGPT	review	Name/path evidence; validate publisher before sanction matching

@@ -164,7 +164,9 @@ Microsoft consumer Copilot and the M365 hub are distinct signatures; neither
 proves a Copilot subscription or Windows built-in feature usage.
 
 Missing, stale, future, malformed, unsupported-version, `st=partial|error`,
-or truncated (`tr>0`) results make that device **incomplete inventory**.
+truncated (`tr>0`), or OS-mismatched (record `os` differs from the scoped
+device's OS) results make that device **incomplete inventory**. Compare the
+record `os` at the scoped-device level; `parse_result` has no device context.
 Valid listed IDs still count as time-stamped observations; never infer
 absence from incomplete results or call a partial scan clean. Even a fresh
 `ok` record covers only the documented signatures and readable paths.
