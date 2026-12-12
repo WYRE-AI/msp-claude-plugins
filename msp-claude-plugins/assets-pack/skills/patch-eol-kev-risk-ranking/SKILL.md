@@ -190,7 +190,7 @@ Then assign each machine to the first tier it qualifies for.
 |------|----------------|
 | Critical | An open CVE on the machine is in KEV, or the OS is past EOS on a high-criticality machine (servers, domain controllers, anything internet-facing) |
 | High | OS past EOS on any other machine; or an open CVE with `exploitMaturity` `ACTIVE` without a KEV match; or a missing top-severity patch on a high-criticality machine |
-| Medium | Missing top-severity patches on other machines; or OS reaches EOS within 6 months; or an open non-KEV CVE that is `CRITICAL` severity or `exploitMaturity` `WEAPONIZED` |
+| Medium | Missing top-severity patches on other machines; or OS reaches EOS within 6 months; or an open CVE without a confirmed KEV match (not in the catalog, or KEV not assessed) that is `CRITICAL` severity or `exploitMaturity` `WEAPONIZED`; when KEV was not assessed, keep the "KEV not assessed" tag on the machine |
 | Low | Only lower-severity patches or lower-severity open CVEs |
 | No findings | At least one signal was assessed and none produced a finding |
 | Not assessed | No patch, OS, or CVE data could be read |
