@@ -115,7 +115,12 @@ Rules for the projection:
 - Project only sustained growth. One large copy, or a backup that has not yet
   rotated, is a spike; discard the step change and say so.
 - Give a range: the fill date at the observed average rate, and at the faster
-  of the last two intervals. State the readings used.
+  of the last two intervals. State the readings used. If the two dates are the
+  same (the readings rise by the same amount each interval), print one date
+  and say the readings do not support a range, not two identical endpoints.
+- Band a forecast range by its earliest fill date, so a disk that may fill
+  inside 60 days is not left out of the draft because its later date falls in
+  Watch. Show the full range in the item.
 - Prioritize servers, file shares, and database volumes. Workstation system
   drives matter only when under 15% free.
 - If a volume was expanded recently, start the trend after the change.
