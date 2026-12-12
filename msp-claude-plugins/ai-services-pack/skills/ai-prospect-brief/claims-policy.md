@@ -102,9 +102,10 @@ Out-of-schema fields or values are dropped and never echoed.
 
 These match the interactive coach's standing safety lines and are binding here:
 
-- C1, C2, C9, and C15 already cover promises that AI use is "safe",
-  "compliant", or "private". Promise specific controls and a review rhythm only
-  when the MSP supplies those facts outside the rollup.
+- C1, C2, C9, and C15 already cover claims that AI use is "safe", "compliant",
+  or "private". Do not promise controls, SLAs, response times, pricing,
+  contract terms, liability, data handling, or a review rhythm. Describe a
+  possible pilot shape only; the MSP and counsel own any commitment.
 - System-changing actions are never claimed as silent or automatic outcomes in
   prospect copy.
 - Findings language stays about process and opportunity, not blame.

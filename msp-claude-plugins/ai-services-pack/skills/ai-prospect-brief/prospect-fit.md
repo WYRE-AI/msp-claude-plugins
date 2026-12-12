@@ -109,7 +109,12 @@ signals:
     reason_templates:
       - "{{client}} is on a recurring agreement in the {band} tenure band, so a ninety-day AI assist pilot can sit inside an existing relationship."
       - "With agreement tenure at {band}, {{client}} is a steady place to aim a pilot at outcomes you already review together."
-      - "Agreement tenure for {{client}} is {band}, so treat commercial fit as neutral and confirm the recurring agreement before pitching a long pilot."
+    reason_templates_omit_bands: ["unknown"]
+    operator_notes: >
+      When commercial.agreement_age_band is unknown, omit the reason line for
+      this signal or skip the signal in the top-three reason pick. Confirm the
+      recurring agreement with the MSP before pitching a long pilot. Never
+      render the raw enum member unknown in client-facing copy.
     coach_stage: C
     readiness_checks: ["5.1", "5.2"]
   - id: reopen_drag
@@ -151,7 +156,9 @@ ids, fields, weights, and reason templates.
 
 For `agreement_stability`, `commercial.has_recurring_agreement` false is a hard
 miss. When that prerequisite passes, score `commercial.agreement_age_band`
-`unknown` as neutral and prefer the third reason template.
+`unknown` as neutral and omit the client-facing reason line for this signal
+(see `reason_templates_omit_bands` and `operator_notes`). Never print a raw
+enum member such as `unknown` in client copy.
 
 `coach_stage` maps to the AI as a Service Coach stages:
 

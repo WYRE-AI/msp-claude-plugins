@@ -56,8 +56,8 @@ fail closed with a clear admin-facing error.
 Read these when generating or when a person asks what the skill produces:
 
 - `generation-contract.md`: ClientRollup inputs; DeckContent, PlanContent,
-  SiteContent, and reason-line outputs; placeholders `{{client}}` and
-  `{{msp}}`; `contract_version: 2`.
+  SiteContent, and reason-line outputs; placeholders `{{client}}`,
+  `{{msp}}`, and `{{msp_contact}}`; `contract_version: 2`.
 - `claims-policy.md`: Allowed claim patterns, forbidden claims, hedging, and
   numbered safety rules C1 to Cn for Marketing's style checker.
 - `voice.md`: Warm, plain-spoken, no fear. Headline case for slide titles,
@@ -82,9 +82,10 @@ Read these when generating or when a person asks what the skill produces:
    from the top signals. Do not invent weights. Do not put readiness-check ids
    in any draft copy.
 5. Draft DeckContent, PlanContent, and SiteContent to the contract limits.
-   Keep `{{client}}` and `{{msp}}` as placeholders. The model never receives or
-   types real display names; substitution happens outside the model after MSP
-   approval.
+   Keep `{{client}}`, `{{msp}}`, and `{{msp_contact}}` as placeholders. The
+   model never receives or types real display names or contact strings;
+   substitution happens outside the model after MSP approval. The renderer
+   must reject any unknown `{{...}}` token.
 6. Lint every surface, including speaker notes (they ship in exported decks),
    against `claims-policy.md` and `voice.md`. Fix every block finding before
    showing the draft.
@@ -110,8 +111,9 @@ apply unchanged, including to speaker notes.
 - No guarantees; no SLA, pricing, contract-term, liability, or data-handling
   promises; no compliance or framework claims (hedged or not).
 - No invented statistics, competitor disparagement, or fear framing.
-- Brand placeholders stay `{{msp}}` and `{{client}}`. Real names are substituted
-  outside the model.
+- Brand and contact placeholders stay `{{msp}}`, `{{client}}`, and
+  `{{msp_contact}}`. Real values are substituted outside the model. Unknown
+  `{{...}}` tokens are rejected.
 - Readiness-check ids never appear in client-facing copy.
 - Outputs are drafts. The MSP owns the final text.
 

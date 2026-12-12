@@ -26,6 +26,11 @@ or reason lines.
 |---|---|
 | `{{client}}` | Client display name. The model never receives or types a real display name. Substitution happens outside the model after MSP approval. |
 | `{{msp}}` | MSP brand name only. Same rule: placeholder in, substitution outside the model. |
+| `{{msp_contact}}` | MSP contact method or address for CTAs (for example a phone number or inbox label). Same rule: placeholder in, substitution outside the model. |
+
+Allowed placeholders are exactly the three rows above. The renderer must reject any
+unknown `{{...}}` token, and must reject contact-shaped free text that is not a
+substituted allowed placeholder.
 
 ## Input: ClientRollup
 
@@ -94,7 +99,7 @@ mailbox.
 | Field | Type | Allowed values | Client copy |
 |---|---|---|---|
 | `commercial.has_recurring_agreement` | boolean | | Prerequisite for agreement stability. `false` is a hard miss. Not echoed as free prose beyond templates that need the fact of a recurring agreement. |
-| `commercial.agreement_age_band` | enum | `under_1y`, `1_to_3y`, `3_to_5y`, `over_5y`, `unknown` | Allowed. Score `unknown` as neutral (not a miss) and use its reason template. |
+| `commercial.agreement_age_band` | enum | `under_1y`, `1_to_3y`, `3_to_5y`, `over_5y`, `unknown` | Allowed. Score `unknown` as neutral (not a miss) and omit the client-facing reason line for that band. |
 | `commercial.services_count_band` | enum | `0`, `1-2`, `3-5`, `6-9`, `10+` | Not used in client copy |
 | `commercial.contract_end_within_180d` | boolean | | Not used in client copy |
 
@@ -148,7 +153,7 @@ Ninety days in three phases: pilot, evaluate, expand.
 | `plan_overview` | string | Sentence case. Max 280 characters. Summarizes the three phases |
 | `how_we_work` | string[] | Two to four bullets. Each max 140 characters |
 | `cta.label` | string | Max 40 characters. Prefer style-guide CTA |
-| `cta.contact_method` | string | Max 80 characters. Placeholder contact only until MSP substitution outside the model |
+| `cta.contact_method` | string | Max 80 characters. Must be the `{{msp_contact}}` placeholder until substitution outside the model |
 
 ## Draft ownership
 
