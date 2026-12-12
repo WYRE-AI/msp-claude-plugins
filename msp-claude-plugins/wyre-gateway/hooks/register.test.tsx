@@ -365,6 +365,24 @@ test('ordinary labels and keys are left alone by the new rules', async () => {
   expect(redact(obj)).toEqual(obj)
 })
 
+test('a multi-word label survives an escaped quote in its value and a literal \n before it', async () => {
+  const escaped = redact('API Key: "prefix\\"sk_live_xyz" next')
+  expect(escaped).not.toContain('sk_live_xyz')
+  expect(escaped).toContain(' next')
+  expect(redact('API Key: "sk live xyz" next')).toBe('API Key: "[redacted]" next')
+  for (const text of ['line\\nAPI Key: sk_live_xyz', 'line\\tClient Secret Value = sk_live_xyz', 'x\\u000aAPI Key: sk_live_xyz']) {
+    expect(redact(text)).not.toContain('sk_live_xyz')
+  }
+})
+
+test('a flat array under a secret key in a text result is redacted; nested arrays still reach their inner keys', async () => {
+  const out = String(redact('Result: {"password":["ExamplePwd!42"],"id":7}'))
+  expect(out).not.toContain('ExamplePwd!42')
+  expect(out).toContain('"id":7')
+  expect(String(redact('Result: {"tokens":["a1b2","c3d4"]}'))).not.toMatch(/a1b2|c3d4/)
+  expect(String(redact('Result: {"items":[{"password":"Hunter2"}]}'))).not.toContain('Hunter2')
+})
+
 test('multi-word label scanning stays linear', async () => {
   const hostile = [
     'api '.repeat(100_000),
@@ -376,6 +394,11 @@ test('multi-word label scanning stays linear', async () => {
     'api key\n'.repeat(50_000),
     'api key:' + ' '.repeat(100_000) + '\n',
     'api key:\n'.repeat(50_000),
+    'API Key: "' + 'a\\"'.repeat(100_000),
+    'API Key: "' + '\\'.repeat(100_000),
+    '{"password":[' + '['.repeat(100_000),
+    '{"password":' + '["a",'.repeat(50_000),
+    'x\\nAPI Key: '.repeat(30_000),
     'API Key**'.repeat(50_000),
     '| api key '.repeat(50_000),
     'api key =>'.repeat(50_000),

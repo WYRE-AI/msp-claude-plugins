@@ -177,6 +177,7 @@ function scrubSecretPairs(text: string, plain: boolean): string {
   const pair = new RegExp(`("?)(?:(?<=\\\\)${ESCAPE_LETTER}|(?<![\\w-]))([\\w-]+)("?\\s*[:=]\\s*)`, 'g')
   const quoted = new RegExp(QUOTED_VALUE, 'y')
   const bare = new RegExp(bareValue(plain), 'y')
+  const flatArray = /\[[^\][{}]{0,500}\]/y
   const cookie = new RegExp(plain ? '[^\\r\\n]+' : '[^\\r\\n"]+', 'y')
   // A quoted value that never closes runs to the end of the text, and so would
   // every later one: after the first miss, stop trying quoted values.
@@ -200,11 +201,19 @@ function scrubSecretPairs(text: string, plain: boolean): string {
       found = cookie.exec(text)
     }
     found ??= bare.exec(text)
+    // A flat array of scalars ("password":["x"]) is replaced whole. A nested array
+    // is not matched: its inner secret keys are still found by this scan.
+    let isArray = false
+    if (!found && text[start] === '[' && !text.startsWith(REDACTED, start)) {
+      flatArray.lastIndex = start
+      found = flatArray.exec(text)
+      isArray = found !== null
+    }
     if (!found) continue
 
     // Quote the value when it was quoted or the key was a JSON key ("password":).
     // A key inside a string ("Password: x") has no closing quote of its own.
-    const asString = found[0].startsWith('"') || (open === '"' && sep.startsWith('"'))
+    const asString = found[0].startsWith('"') || isArray || (open === '"' && sep.startsWith('"'))
     out += text.slice(from, start) + (asString ? `"${REDACTED}"` : REDACTED)
     from = pair.lastIndex = start + found[0].length
   }
@@ -318,7 +327,7 @@ const buildRules = (plain: boolean): ((text: string) => string)[] => [
   // The pair scan reads one word, so it sees only "Key". Bounded repeats keep this linear.
   replacing(
     new RegExp(
-      `\\b((?:${LABEL_WORD})(?:[\\s_-]+(?:${LABEL_WORD})){0,2}[\\s_-]+(?:key|secret|token|seed|password|passphrase)(?:[\\s_-]+value)?${LABEL_END}${LABEL_SEP})("[^"\\n]{0,200}"|${bareValue(plain)})`,
+      `(?:\\b|(?<=\\\\${ESCAPE_LETTER}))((?:${LABEL_WORD})(?:[\\s_-]+(?:${LABEL_WORD})){0,2}[\\s_-]+(?:key|secret|token|seed|password|passphrase)(?:[\\s_-]+value)?${LABEL_END}${LABEL_SEP})("(?:[^"\\\\\\r\\n]|\\\\[^\\r\\n]){0,200}"|${bareValue(plain)})`,
       'gi',
     ),
     (_all, lead, value) => `${lead}${value.startsWith('"') ? `"${REDACTED}"` : REDACTED}`,
