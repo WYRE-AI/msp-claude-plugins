@@ -100,7 +100,9 @@ function probe(appDir, slug) {
         for (const v of key ? props[key].enum : []) {
           const nres = await rpc('tools/call', { name: nav.name, arguments: { [key]: v } });
           if (nres.error) { clearTimeout(timer); return finish(`navigate walk failed at ${v}`); }
-          ((await rpc('tools/list', {})).result?.tools ?? []).forEach((t) => all.add(t.name));
+          const relist = await rpc('tools/list', {});
+          if (relist.error || !relist.result) { clearTimeout(timer); return finish(`relist failed at ${v}`); }
+          (relist.result.tools ?? []).forEach((t) => all.add(t.name));
           const back = [...all].find((n) => /_back$/.test(n));
           if (back) await rpc('tools/call', { name: back, arguments: {} });
         }
@@ -149,6 +151,11 @@ for (const c of mapping.connectors) {
   // first-party WYRE images are accepted; run the refresh in a disposable VM or
   // container (CONTRIBUTING.md, "Connector mapping").
   if (!/^ghcr\.io\/wyre-(ai|technology)\//.test(c.image)) { failures.push(`${c.slug}: refusing to execute non-WYRE image ${c.image}`); continue; }
+  // Authorize the exact reference that will be extracted and run: it must be a
+  // digest of the approved catalog image, so a snapshot pin naming another
+  // image (or a mutable tag) is refused before anything executes.
+  const escaped = c.image.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
+  if (!new RegExp(`^${escaped}@sha256:[0-9a-f]{64}$`).test(ref)) { failures.push(`${c.slug}: refusing to execute ${ref}: not a digest of ${c.image}`); continue; }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `cnt-${c.slug}-`));
   let res = { tools: [], reason: 'not probed' };
   try {
