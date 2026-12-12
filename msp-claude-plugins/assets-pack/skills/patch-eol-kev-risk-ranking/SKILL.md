@@ -1,20 +1,20 @@
 ---
-name: "Patch, EOL and KEV Risk Ranking"
+name: "assets-pack-patch-eol-kev-risk-ranking"
 description: >
-  Ranks every client's machines, and then the clients themselves, by three
-  signals: missing patches, OS past end of support, and exposure to CISA
-  Known Exploited Vulnerabilities (KEV). Read-only and safe to run on a
-  schedule. Composes the RMM patch tools, EOL/EOS Flagging, and
-  SentinelOne's CVE data, and ends in draft tickets that the operator
-  creates; it never creates one.
+  Use when producing a recurring, cross-client ranking of which machines are
+  most exposed through unpatched software, unsupported operating systems, or
+  actively exploited CVEs, or when preparing draft remediation tickets from
+  that ranking. Ranks every client's machines, and then the clients
+  themselves, by three signals: missing patches, OS past end of support, and
+  exposure to CISA Known Exploited Vulnerabilities (KEV). Read-only and safe
+  to run on a schedule. Composes the RMM patch tools, EOL/EOS Flagging, and
+  SentinelOne's CVE data, and ends in draft tickets that the operator creates;
+  it never creates one.
 when_to_use: >-
-  When producing a recurring, cross-client ranking of which machines are
-  most exposed through unpatched software, unsupported operating systems,
-  or actively exploited CVEs, or when preparing draft remediation tickets
-  from that ranking. Use when: patch compliance report, cross-client
-  patch, EOL and KEV ranking, known exploited vulnerabilities across
-  clients, which machines are most at risk, weekly patch and EOL risk
-  sweep, unpatched machines by client, patch compliance rollup.
+  Use when: patch compliance report, cross-client patch, EOL and KEV ranking,
+  known exploited vulnerabilities across clients, which machines are most at
+  risk, weekly patch and EOL risk sweep, unpatched machines by client, patch
+  compliance rollup.
 ---
 
 # Patch, EOL and KEV Risk Ranking
