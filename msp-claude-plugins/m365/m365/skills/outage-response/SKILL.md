@@ -42,7 +42,7 @@ The Conduit `m365` connector has no tools for this area. The service-health read
 | Every managed tenant | `cipp-official`: `SearchTools`, `GetToolInfo`, then `ListGraphRequest` | Admin tier, read-only. Do not use `ExecTool`: it is admin + write and can dispatch any CIPP catalog tool. Read the tool schema with `GetToolInfo` before the first call; the Graph path and tenant arguments come from that schema. |
 | Tenant list and domains | `cipp_list_tenants`, `cipp_get_tenant_details` | Resolve the client name to the `defaultDomainName` first; never guess a tenant identifier. |
 
-The curated `cipp` connector has no service-health tool. Do not invent one. If neither route is connected, say so, ask the operator to paste, per tenant and per issue, the incident ID, title, service, status, classification, impact text, start and end times, last update time, and the latest posts from the Microsoft 365 admin center (Health > Service health) or the Partner Center service-health view. Mark any field the operator cannot supply as "not provided" in the table and drafts, never fill it in, and record the missing read as a gap (see Gaps).
+The curated `cipp` connector has no service-health tool. Do not invent one. If neither route is connected (or a route cannot reach a given tenant, see step 1), say so, ask the operator to paste, per tenant and per issue, the incident ID, title, service, status, classification, impact text, start and end times, last update time, and the latest posts from the Microsoft 365 admin center (Health > Service health) or the Partner Center service-health view. Mark any field the operator cannot supply as "not provided" in the table and drafts, never fill it in, and record the missing read as a gap (see Gaps).
 
 Per tenant, collect for each issue: `id`, `title`, `service`, `status`, `classification` (incident or advisory), `impactDescription`, `startDateTime`, `endDateTime` (empty while open), `lastModifiedDateTime`, `isResolved`, and the posts (newest first). Pull open issues plus the last 30 days. Keep the raw values; the claim pack needs them unedited.
 
@@ -50,9 +50,18 @@ Per tenant, collect for each issue: `id`, `title`, `service`, `status`, `classif
 
 ### 1. Triage per tenant
 
-1. Fleet triage needs both connectors: `cipp-official` (the `ListGraphRequest` route) for the health read, and the curated `cipp` connector for `cipp_list_tenants` and `cipp_list_licenses`. With both connected, run `cipp_list_tenants`, then the health read for each client the operator names (default: every tenant with the affected service licensed; use `cipp_list_licenses` to decide). Curated `cipp` alone cannot read service health, and `cipp-official` alone has no tenant or licence list here. If either is missing, say which one, read only the tenant you are signed in to through `microsoft-graph` (if connected), confirm with the operator which client that tenant is, and mark every other tenant "not checked". If a read for a tenant fails (for example a permission error), record the failure as a gap for that tenant and ask the operator to paste the same fields listed above for it, as in the manual fallback.
-2. Build one row per tenant and issue: client, tenant domain, incident ID, service, classification, status, start (UTC), last update (UTC), impact text as published. The incident IDs belong to the tenant row they came from; never merge IDs across tenants. Add one row for every tenant that was read and has no issue, with the incident ID cell "no published impact", and one row for every tenant you did not read, marked "not checked" with the reason.
-3. Mark a tenant "affected" only when an issue appears in that tenant's own service health. A tenant with no listed issue is "no published impact", not "unaffected". Microsoft scopes some incidents to subsets of tenants.
+1. Fleet triage needs both connectors: `cipp-official` (the `ListGraphRequest` route) for the health read, and the curated `cipp` connector for `cipp_list_tenants` and `cipp_list_licenses`. With both connected, run `cipp_list_tenants`, then the health read for each client the operator names (default: every tenant with the affected service licensed; use `cipp_list_licenses` to decide). Curated `cipp` alone cannot read service health, and `cipp-official` alone has no tenant or licence list here. If either is missing, say which one, read the tenant you are signed in to through `microsoft-graph` (if connected) and confirm with the operator which client that tenant is. For every tenant you cannot read this way, and for any tenant whose read fails (for example a permission error, recorded as a gap), ask the operator to paste the fields listed above, as in the manual fallback.
+2. Give every tenant in scope exactly one status, from this list:
+
+   | Status | When |
+   |--------|------|
+   | Affected | At least one issue appears in that tenant's own service health, read by a tool or pasted by the operator |
+   | No published impact | The read returned no issue and was complete: it succeeded with a role that can read service health, or the operator confirms the admin center shows none |
+   | Unknown | The read returned no issue but may be permission-limited, and the operator cannot confirm it was complete |
+   | Not checked | No read ran and the operator could not supply the fields; give the reason |
+
+   Build one row per tenant and issue for affected tenants: client, tenant domain, incident ID, service, classification, status, start (UTC), last update (UTC), impact text as published, and the source (tool read or operator-supplied). The incident IDs belong to the tenant row they came from; never merge IDs across tenants. Every other tenant gets one row with its status in the incident ID cell.
+3. A tenant is never "unaffected": "no published impact" is the strongest healthy label, because Microsoft scopes some incidents to subsets of tenants, and "unknown" is used whenever completeness cannot be confirmed.
 4. Stop and show the table before drafting anything.
 
 ### 2. Draft client communications
@@ -83,6 +92,8 @@ Not every incident is claimable. Advisories, feature-level degradation, and inci
 | Estimated credit at each tier | arithmetic on the monthly fee, labelled an estimate |
 | Impact observed locally | PSA ticket count and time window, if the operator wants to include it |
 
+If the curated `cipp` connector is not connected, ask the operator for the tenant and licence fields above and mark any they cannot supply "not provided"; never estimate them.
+
 **Choose the route per tenant:**
 
 - **Direct Microsoft agreement**: the customer files with Microsoft support, citing the incident IDs. Prepare the text for the client's admin to submit, or for the MSP to submit with the client's authority.
@@ -103,7 +114,7 @@ Lead with the per-tenant table from step 1. Then list drafts waiting for approva
 
 - **Which incidents appear differs by tenant.** Service-health IDs (EX123456, MO123456) are global, but cite an ID only if it appears in that tenant's own service health, not one copied from a social post.
 - **Graph can lag the admin center.** Say "as of <UTC time>" on every table.
-- **Delegated reads in customer tenants need the right GDAP role.** An empty result can be a permissions boundary, not a healthy tenant. Say which it was if you can tell; if not, say it is unknown.
+- **Delegated reads in customer tenants need the right GDAP role.** An empty result can be a permissions boundary, not a healthy tenant. Say which it was if you can tell; if not, the tenant's status is "unknown" (step 2), never "no published impact".
 - **Per-tenant claim hours are the real cost.** Build the pack once and fill rows from `cipp_list_licenses`; do not rewrite the narrative per client.
 - **Claim windows are short.** Put the deadline next to every claim candidate.
 
