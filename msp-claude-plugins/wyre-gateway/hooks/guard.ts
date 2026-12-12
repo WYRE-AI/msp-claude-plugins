@@ -49,7 +49,7 @@ const WRITE_VERBS = new Set([
 ])
 
 const READ_VERBS = new Set([
-  'get', 'list', 'search', 'find', 'read', 'query', 'count', 'status', 'test',
+  'get', 'list', 'search', 'find', 'lookup', 'read', 'query', 'count', 'status', 'test',
   'check', 'ping', 'describe', 'show', 'my', 'audit', 'suggest', 'evaluate',
   'statistics', 'billing', 'threat', 'cve', 'powerquery',
 ])
@@ -120,10 +120,10 @@ export function impact(call: ConduitCall, input: Record<string, unknown>): strin
 }
 
 // The secret word must end the key, at a word or camelCase boundary:
-// client_secret, accessToken and apiKey match; tokenExpiry, rootPath, footprint
-// and passwordNeverExpires do not.
+// client_secret, accessToken, apiKey and admin_pin match; tokenExpiry, rootPath,
+// footprint, spinner and passwordNeverExpires do not.
 const SECRET_WORD =
-  /(?:^|_)(?:pass(?:word|wd|phrase)?|pwd|secret(?:_?value)?|token|(?:api|secret|access|signing|encryption|private)_?key|authorization|otp|totp|mfa_?seed|set_?cookie|cookie|jwt|credentials?)s?$/
+  /(?:^|_)(?:pass(?:word|wd|phrase)?|pwd|secret(?:_?value)?|token|(?:api|secret|access|signing|encryption|private)_?key|authorization|otp|totp|mfa_?seed|set_?cookie|cookie|jwt|credentials?|pin(?:_?code)?)s?$/
 
 function isSecretKey(key: string): boolean {
   const words = key
@@ -228,7 +228,12 @@ const looksLikeJson = (text: string) => /^\s*[{[]/.test(text)
 // Structural redaction therefore parses each number token as a tagged string, and
 // the tag is stripped again after JSON.stringify, so a number that is not redacted
 // comes back exactly as written. One linear pass; strings are skipped whole.
-const NUM_TAG = '__wyre_num_' + Math.random().toString(36).slice(2) + '_'
+// The tag is unguessable, so tool output cannot forge a tagged number.
+const randomTag = (): string => {
+  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto
+  return (c?.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^A-Za-z0-9]/g, '')
+}
+const NUM_TAG = '__wyre_num_' + randomTag() + '_'
 const NUM_TOKEN = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y
 const NUM_TAGGED = new RegExp('"' + NUM_TAG + '([-0-9.eE+]+)"', 'g')
 
@@ -334,6 +339,9 @@ function scrubPrivateKeys(text: string): string {
 const replacing = (pattern: RegExp, replace: (...m: string[]) => string) => (text: string) =>
   text.replace(pattern, replace)
 
+// Field names that hold the label of a name/value pair.
+const LABEL_FIELD_KEYS = 'name|field|label|key|title|attribute|property|setting'
+
 // First words of a multi-word secret label ("API Key", "Client Secret Value", "MFA Seed").
 const LABEL_WORD = 'api|secret|private|access|auth|client|signing|encryption|recovery|master|mfa|totp'
 // After the label: closing markdown or quote marks (**API Key**:, "API Key":), then a
@@ -370,6 +378,16 @@ const buildRules = (plain: boolean): ((text: string) => string)[] => [
       'gi',
     ),
     (_all, lead, value) => `${lead}${value.startsWith('"') ? `"${REDACTED}"` : REDACTED}`,
+  ),
+  // A name/value object after a prose prefix ('Result: {"name":"Password","value":"x"}')
+  // is not parsed as JSON, so match the pair as text: the label, at most one other
+  // short field, then the value. Every part is bounded, so this stays linear.
+  replacing(
+    new RegExp(
+      `("(?:${LABEL_FIELD_KEYS})"\\s*:\\s*"([^"\\\\\\r\\n]{1,100})"\\s*,\\s*(?:"[^"\\\\\\r\\n]{1,40}"\\s*:\\s*(?:"[^"\\\\\\r\\n]{0,100}"|[-\\w.]{1,40})\\s*,\\s*)?"(?:value|val)"\\s*:\\s*)("(?:[^"\\\\\\r\\n]|\\\\[^\\r\\n]){0,200}"|\\[[^\\][{}]{0,500}\\]|${bareValue(plain)})`,
+      'gi',
+    ),
+    (all, lead, label) => (isSecretKey(label) ? `${lead}"${REDACTED}"` : all),
   ),
   replacing(/\b\d{3}-\d{2}-\d{4}\b/g, () => REDACTED),
   // Cards: only a grouped number (4-4-4-4 or Amex 4-6-5, spaces or dashes) that
@@ -408,8 +426,7 @@ function redactJsonText(value: string): string {
   return restoreNumbers(JSON.stringify(redact(parsed)))
 }
 
-// Field names that hold the label of a name/value pair.
-const LABEL_FIELD = /^(?:name|field|label|key|title|attribute|property|setting)$/i
+const LABEL_FIELD = new RegExp('^(?:' + LABEL_FIELD_KEYS + ')$', 'i')
 
 // Walks any tool result (MCP content blocks, structuredContent, plain strings):
 // strings are scrubbed, and any value under a secret-looking key (a string,

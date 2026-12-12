@@ -404,6 +404,38 @@ test('structural redaction keeps a large ID and decimal formatting exactly as wr
   expect(twice).toContain('1.10')
 })
 
+test('a name/value object after a prose prefix is redacted, other fields kept', async () => {
+  for (const text of [
+    'Result: {"name":"Password","value":"X1secret","id":5}',
+    'note: {"label":"API Key","value":"X1secret"} done',
+    'Result: {"name":"Password","type":"secret","value":"X1secret"}',
+    'Result: {"field":"PIN","val":"X1secret"}',
+    'Result: {"name":"Password","value":["X1secret"]}',
+  ]) {
+    expect(String(redact(text))).not.toContain('X1secret')
+  }
+  const out = String(redact('Result: {"name":"Password","value":"X1secret","id":5}'))
+  expect(out).toContain('"id":5')
+  expect(out).toContain('"name":"Password"')
+  const kept = 'Result: {"name":"Hostname","value":"srv1"}'
+  expect(redact(kept)).toBe(kept)
+})
+
+test('pin is a secret word only as a whole word', async () => {
+  const out = JSON.stringify(redact({ pin: 1234, admin_pin: '9X', pinCode: '1X', PIN: 'zz', pins: ['7X'] }))
+  for (const leak of ['1234', '9X', '1X', 'zz', '7X']) expect(out).not.toContain(leak)
+  const kept = { spinner: 'on', pinned: true, shipping: 'x', mapping: 'y', pinterest: 'z' }
+  expect(redact(kept)).toEqual(kept)
+  expect(JSON.stringify(redact({ field: 'PIN', value: 1234 }))).not.toContain('1234')
+  expect(redact('PIN: 4821 and spinner: 5')).toBe('PIN: [redacted] and spinner: 5')
+})
+
+test('a lookup action is a read, unless it also writes', async () => {
+  const base = 'mcp__plugin_wyre-gateway_msp-mcp-gateway__scalepad__'
+  expect(classify(base + 'scalepad_lookup_client')?.kind).toBe('read')
+  expect(classify(base + 'lookup_and_update')?.kind).toBe('write')
+})
+
 test('multi-word label scanning stays linear', async () => {
   const hostile = [
     'api '.repeat(100_000),
@@ -417,6 +449,13 @@ test('multi-word label scanning stays linear', async () => {
     'api key:\n'.repeat(50_000),
     'API Key: "' + 'a\\"'.repeat(100_000),
     '{"name":"API Key","value":"x","n":' + '1'.repeat(200_000) + '}',
+    '{"name":"Password","value":'.repeat(20_000),
+    '{"name":"Password","type":"'.repeat(20_000),
+    '{"name":"' + 'a'.repeat(200_000),
+    '{"name":"Password","value":"' + 'a\\"'.repeat(100_000),
+    '{"name":"Password","value":[' + 'a,'.repeat(100_000),
+    'pin '.repeat(100_000),
+    '_pin'.repeat(100_000) + ': x',
     '{"name":"API Key","a":[' + '-1.5e3,'.repeat(50_000) + '0]}',
     '{"name":"API Key","a":"' + '\\'.repeat(100_000),
     'API Key: "' + '\\'.repeat(100_000),
