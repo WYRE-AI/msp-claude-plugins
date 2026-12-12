@@ -125,7 +125,8 @@ EDR organization keys, site tokens and DNS roaming-client keys are installer sec
 If the client has an existing tenant, onboard it; do not create a tenant for them.
 
 1. Check whether the tenant already appears in CIPP or the tenant-management tool.
-2. Send the **GDAP relationship invitation** with least-privilege roles only: the narrowest roles the agreement actually needs. Do not request Global Administrator unless the operator explicitly confirms it for this client, and set a finite relationship duration (never open-ended; state it in the plan). List the roles and the duration in the plan row so the operator approves them before the invitation is sent. **Manual:** a Global Administrator at the client must accept it. Report it as pending until the tenant shows as managed.
+2. Send the **GDAP relationship invitation** (only when a connected tool can create one; see the manual fallback below) with least-privilege roles only: the narrowest roles the agreement actually needs. Do not request Global Administrator unless the operator explicitly confirms it for this client, and set a finite relationship duration (never open-ended; state it in the plan). List the roles and the duration in the plan row so the operator approves them before the invitation is sent. **Manual:** a Global Administrator at the client must accept it. Report it as pending until the tenant shows as managed.
+   **Manual fallback:** some connected tools can only list GDAP roles and invitations (for example `cipp_list_gdap_roles` and `cipp_list_gdap_invites` in the CIPP connector) and cannot create the invitation. If discovery shows no tool that creates one, mark sending the invitation **Manual**: the plan row still lists the approved roles and duration, the operator sends it from Partner Center or CIPP, and the handoff report lists the send step as an open manual item next to acceptance.
 3. Once accepted, apply the baseline: standards template, alerts, secure-score review, license inventory, MFA and conditional-access state. Present baseline changes as a plan; many are tenant-wide and can lock users out.
 4. Record the tenant ID and default domain.
 
@@ -174,7 +175,7 @@ Give the operator a short report, not a log:
 
 1. **Created**, with the ledger (system, object, ID).
 2. **Linked or adopted** existing records, and anything left unlinked.
-3. **Manual steps still open**, each with owner and instructions: agent installs, GDAP acceptance, DNS and MX changes, credential entry, client sign-offs.
+3. **Manual steps still open**, each with owner and instructions: agent installs, GDAP invitation sending (when no connected tool can create it) and acceptance, DNS and MX changes, credential entry, client sign-offs.
 4. **Skipped** categories with no connected vendor, and tier-blocked steps.
 5. **Assumptions and unanswered intake items.**
 6. **Go-live checklist** with dates from intake.
