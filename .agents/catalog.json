@@ -31,8 +31,8 @@
   },
   "totals": {
     "packs": 106,
-    "skills": 487,
-    "commands": 314,
+    "skills": 489,
+    "commands": 316,
     "agents": 173
   },
   "packs": [
@@ -1929,7 +1929,7 @@
     {
       "name": "ninjaone",
       "displayName": "NinjaOne",
-      "version": "0.2.12",
+      "version": "0.2.13",
       "description": "NinjaOne (NinjaRMM) - devices, organizations, alerts, tickets",
       "category": "rmm",
       "tags": [
@@ -4887,8 +4887,8 @@
     {
       "name": "compliance-pack",
       "displayName": "Compliance",
-      "version": "0.1.4",
-      "description": "Compliance — evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires.",
+      "version": "0.2.1",
+      "description": "Compliance: evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires, plus AI governance readiness reviews.",
       "category": "workflow-pack",
       "tags": [
         "workflow-pack",
@@ -4909,6 +4909,10 @@
       },
       "skills": [
         {
+          "id": "ai-governance-readiness",
+          "path": "msp-claude-plugins/compliance-pack/skills/ai-governance-readiness/SKILL.md"
+        },
+        {
           "id": "evidence-mapping",
           "path": "msp-claude-plugins/compliance-pack/skills/evidence-mapping/SKILL.md"
         },
@@ -4922,6 +4926,10 @@
         }
       ],
       "commands": [
+        {
+          "id": "ai-readiness",
+          "path": "msp-claude-plugins/compliance-pack/commands/ai-readiness.md"
+        },
         {
           "id": "drift-report",
           "path": "msp-claude-plugins/compliance-pack/commands/drift-report.md"
@@ -5127,8 +5135,8 @@
     {
       "name": "cloudops-pack",
       "displayName": "Cloud & Network Infrastructure",
-      "version": "0.1.3",
-      "description": "Cloud & Network Infrastructure — cross-vendor network and cloud infrastructure operations: device/network health, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.",
+      "version": "0.2.0",
+      "description": "Cloud & Network Infrastructure: cross-vendor network and cloud infrastructure operations: device/network health, network performance optimization that keeps sites secure, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.",
       "category": "workflow-pack",
       "tags": [
         "workflow-pack",
@@ -5159,6 +5167,10 @@
         {
           "id": "network-health-sweep",
           "path": "msp-claude-plugins/cloudops-pack/skills/network-health-sweep/SKILL.md"
+        },
+        {
+          "id": "network-optimization",
+          "path": "msp-claude-plugins/cloudops-pack/skills/network-optimization/SKILL.md"
         }
       ],
       "commands": [
@@ -5169,6 +5181,10 @@
         {
           "id": "cost-report",
           "path": "msp-claude-plugins/cloudops-pack/commands/cost-report.md"
+        },
+        {
+          "id": "network-optimize",
+          "path": "msp-claude-plugins/cloudops-pack/commands/network-optimize.md"
         },
         {
           "id": "network-sweep",
