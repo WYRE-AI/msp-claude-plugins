@@ -1,20 +1,20 @@
 ---
-name: "Renewals and Capacity Early Warning"
+name: "finance-pack-renewals-capacity-early-warning"
 description: >
-  A read-only 60-90 day look-ahead that merges everything about to expire or
-  fill up into one ranked list per client: PSA contracts, marketplace
-  subscriptions, hardware warranties, SSL certificates, domain registrations
-  where a connected source records them, and on-prem or cloud storage trending
-  toward full. Covers which connected
-  tool supplies each date, how much to trust it, how to forecast disk
-  exhaustion from the readings an RMM actually exposes, and how to turn the
-  result into one draft ticket per client so the MSP can quote in time.
+  Use when the MSP wants one forward-looking list of what will expire or run
+  out soon, per client, early enough to quote and schedule. A read-only 60-90
+  day look-ahead that merges everything about to expire or fill up into one
+  ranked list per client: PSA contracts, marketplace subscriptions, hardware
+  warranties, SSL certificates, domain registrations where a connected source
+  records them, and on-prem or cloud storage trending toward full. Covers
+  which connected tool supplies each date, how much to trust it, how to
+  forecast disk exhaustion from the readings an RMM actually exposes, and how
+  to turn the result into one draft ticket per client so the MSP can quote in
+  time.
 when_to_use: >-
-  When the MSP wants one forward-looking list of what will expire or run out
-  soon, per client, early enough to quote and schedule. Use when: renewals
-  look-ahead, what expires next quarter, 90 day expiry sweep, certificates
-  and domains expiring, disk filling up forecast, capacity early warning,
-  proactive renewal tickets, monthly expiry review.
+  Use when: renewals look-ahead, what expires next quarter, 90 day expiry
+  sweep, certificates and domains expiring, disk filling up forecast, capacity
+  early warning, proactive renewal tickets, monthly expiry review.
 ---
 
 # Renewals and Capacity Early Warning
@@ -69,7 +69,7 @@ one reseller, and on-prem disk-fill forecasting.
 
 | Item | Tools (when connected) | Trust and caveats |
 |---|---|---|
-| PSA contracts | `autotask_list_expiring_contracts` (`daysAhead: 90`, `status: 1`, `pageSize: 500`, `includeExpired: true`), `cw_search_agreements` | Term end date; note auto-renewal if the tool returns it. If Autotask returns 500 rows the list may be incomplete: split the request by `companyID` and warn about any company that still reaches the cap. `includeExpired: true` feeds the "already lapsed" list. HaloPSA and Syncro expose no contract list, so report the contract side as unavailable when they are the only PSA |
+| PSA contracts | `autotask_list_expiring_contracts` (`daysAhead` set to the requested horizon, 90 by default, `status: 1`, `pageSize: 500`, `includeExpired: true`), `cw_search_agreements` | Term end date; note auto-renewal if the tool returns it. If Autotask returns 500 rows the list may be incomplete: split the request by `companyID` and warn about any company that still reaches the cap. `includeExpired: true` feeds the "already lapsed" list. HaloPSA and Syncro expose no contract list, so report the contract side as unavailable when they are the only PSA |
 | Marketplace subscriptions | `pax8-list-subscriptions`, `sherweb_subscriptions_list` | Commitment end or renewal date. Auto-renewal at list price is the risk |
 | Hardware warranty | `auvik_devices_get_warranty`, `ncentral_get_device_lifecycle`, `datto_get_device` (`warrantyExpiry`, epoch ms), `scalepad_lm_warranty_pricing_list` | Apply the reliability tiers in `assets-pack-warranty-tracking`: an empty field is "unknown", never "expired" |
 | Certificates | `gogetssl_orders_list` with `status: "active"` (`valid_till`), `hudu_list_websites` (`ssl_expiration`, `ssl_issuer`), `yeastar_list_certificates` for PBX certificates (admin-tier in Conduit; report as unavailable when not listed) | GoGetSSL knows only what was bought there. Hudu records its last scan, not a live check. A certificate on a site, mail host, or VPN that appears in neither source is invisible to this sweep |
@@ -92,15 +92,16 @@ to the event, not by source:
 |---|---|---|
 | Act now | 0-30 | Quote and schedule this week |
 | Quote soon | 31-60 | Procurement lead time matters (hardware, multi-year renewals) |
-| Watch | 61-90 | Put on the calendar; no action yet |
+| Watch | 61 to the end of the window | Put on the calendar; no action yet. With the default window this is 61-90; with a longer requested window (for example 120 days) every item past day 60 is Watch |
 
 Anything already past its date is outside this skill. List it separately as
 "already lapsed, treat as an incident" and move on.
 
 ### Forecasting a full disk without inventing a trend
 
-A fill date needs at least two readings of used space taken at least seven days
-apart. Fewer than that gives a threshold breach at most.
+A fill date needs at least three readings of used space, with at least seven
+days between the first and the last. Fewer than that gives a threshold breach
+at most.
 
 | What the RMM returns | What to do |
 |---|---|
@@ -113,15 +114,13 @@ Rules for the projection:
 
 - Project only sustained growth. One large copy, or a backup that has not yet
   rotated, is a spike; discard the step change and say so.
-- With three or more readings, give a range: the fill date at the observed
-  average rate, and at the faster of the last two intervals. With exactly two
-  readings there is only one interval, so give one rate and say so. State the
-  readings used.
+- Give a range: the fill date at the observed average rate, and at the faster
+  of the last two intervals. State the readings used.
 - Prioritize servers, file shares, and database volumes. Workstation system
   drives matter only when under 15% free.
 - If a volume was expanded recently, start the trend after the change.
 
-Never print a projected fill date without the two readings behind it.
+Never print a projected fill date without the readings behind it.
 
 ### Why the merge matters
 
@@ -164,7 +163,7 @@ Priority: Normal (High only if an Act now item affects production)
 Body:
 - Certificate: portal.acme.example expires 2026-12-14 (24 days, Act now). Source: GoGetSSL order. Renew or reissue, confirm the validation contact.
 - Warranty: SRV-FS01 ends 2027-01-20 (61 days, Watch, same device as the disk item; manually maintained field, verify). Quote replacement or extension.
-- Disk: SRV-FS01 D: 412 of 500 GB used. Readings 2026-10-22 (361 GB) and 2026-11-19 (412 GB) give 1.82 GB/day (two readings, so one rate and no range), about 48 days to full with 88 GB free (Quote soon). Plan expansion.
+- Disk: SRV-FS01 D: 412 of 500 GB used. Readings 2026-10-22 (361 GB), 2026-11-05 (384 GB) and 2026-11-19 (412 GB) give 1.82 GB/day on average and 2.0 GB/day over the last interval, about 44 to 48 days to full with 88 GB free (Quote soon). Plan expansion.
 Not assessed: domain registration expiry (no source connected), NinjaOne disk volumes.
 Evidence window: 2026-11-20 to 2027-02-18.
 ```
@@ -174,8 +173,10 @@ result or from an earlier snapshot you can cite.
 
 ## Error Handling
 
-- **No PSA, RMM, or certificate source connected:** stop and say there is
-  nothing to look ahead on. Do not fall back to guesses.
+- **No PSA, RMM, certificate, marketplace subscription, or warranty source
+  connected:** stop and say there is nothing to look ahead on. Do not fall back
+  to guesses. If any one of them is connected (for example Pax8 alone), run the
+  sweep on that source and report the others as unavailable.
 - **One source fails or is truncated:** report that source as partial or
   unavailable by name and continue. A calendar with a silent gap is worse than
   none.
