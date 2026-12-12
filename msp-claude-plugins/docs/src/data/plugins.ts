@@ -2848,7 +2848,7 @@ export const plugins: Plugin[] = [
       { name: 'questionnaire-autofiller', description: 'Use this agent when a client needs its cyber-insurance renewal or new-business questionnaire drafted using live tool evidence rather than best-guess answers.' }
     ],
     commands: [
-      { name: '/ai-readiness', description: 'Read-only AI governance readiness review for a client, from live evidence in whatever tools are connected, with draft fixes for a tech to approve' },
+      { name: '/ai-readiness', description: 'Read-only AI governance readiness review for a client, from live evidence in whatever tools are connected, with draft fixes for a tech to approve and an opt-in step to file approved ticket drafts' },
       { name: '/drift-report', description: 'Report control and configuration drift since the last known-good baseline for a client or the whole portfolio' },
       { name: '/evidence-pack', description: 'Build a source-cited compliance evidence package for a client against a named framework' },
       { name: '/questionnaire', description: 'Draft evidence-backed answers to the standard cyber-insurance questionnaire for a client' }
@@ -3115,14 +3115,16 @@ export const plugins: Plugin[] = [
     id: 'ai-services-pack',
     name: 'Ai Services Pack',
     vendor: 'Ai-services-pack',
-    description: 'AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews.',
+    description: 'AI Services: a vendor-neutral pack for delivering AI as a service, including the interactive AIaaS coach and a headless AI prospect brief generation spec (draft deck, 90-day plan, site copy, and fit reason).',
     category: 'workflow-pack',
     maturity: 'alpha',
     features: [
+      'Ai Prospect Brief',
       'Aiaas Coach'
     ],
     skills: [
-      { name: 'aiaas-coach', description: 'Coaches an MSP owner, vCIO, service manager, or sales lead through deploying AI as a service to their customer base.' }
+      { name: 'ai-prospect-brief', description: 'Use when generating a pre-sale AI prospect brief from a sealed ClientRollup: a draft deck, 90-day plan, microsite copy, and a one-line fit reason for the MSP to review, edit, approve, and own.' },
+      { name: 'aiaas-coach', description: 'Use when an MSP owner, vCIO, service manager, or sales lead wants coaching on deploying AI as a service to their customer base.' }
     ],
     agents: [],
     commands: [],
