@@ -80,7 +80,8 @@ patch compliance.
 ### Step 1: Discover what is connected
 
 Call `conduit__search_tools` and use the exact tool names it returns.
-Never call a tool outside this allow-list.
+Never call a tool outside this allow-list, except the read-only inventory
+tools described under "OS inventory only" below.
 
 **Datto RMM:** `datto_list_sites`, `datto_list_devices`,
 `datto_get_device`, `datto_get_site_patches`, `datto_get_device_patches`.
@@ -109,6 +110,14 @@ not a failure.
 
 For the OS signal, follow [EOL/EOS Flagging](../eol-eos-flagging/SKILL.md)
 using the OS fields on the device records above.
+
+**OS inventory only:** for a client whose RMM is not listed above, the
+OS-only assessment this skill promises still needs a device list. Use the
+discovered read-only list and get tools for devices or assets (names such as
+`<rmm>_list_devices` or `<rmm>_get_device`) that return OS name, version and
+build, exactly as EOL/EOS Flagging reads them. Take only OS and device-role
+fields from them. Never call any tool that deploys, runs a job or script,
+isolates, resolves, creates a ticket or otherwise changes state.
 
 ### Step 2: Collect cheaply, then drill down
 
