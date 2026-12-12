@@ -1,21 +1,21 @@
 ---
-name: "Exposure Sweep"
+name: "secops-pack-exposure-sweep"
 description: >
-  Cross-client sweep for one exploited or newly disclosed vulnerability.
-  Finds every client device or install that runs the affected product,
-  classifies each against the advisory's affected and fixed builds, ranks
-  internet-facing and server workloads first, builds an operator-run
-  compromise or version check, drafts per-client PSA tickets for approval,
-  and diffs the next run against the last. Two modes: edge appliances
-  (firewalls, VPN gateways, NAS) and software or runtimes on endpoints and
-  servers.
+  Use when a CVE, CISA KEV entry, or vendor advisory means the MSP must answer
+  "which clients run this?" across the whole book. Cross-client sweep for one
+  exploited or newly disclosed vulnerability. Finds every client device or
+  install that runs the affected product, classifies each against the
+  advisory's affected and fixed builds, ranks internet-facing and server
+  workloads first, builds an operator-run compromise or version check, drafts
+  per-client PSA tickets for approval, and diffs the next run against the
+  last. Two modes: edge appliances (firewalls, VPN gateways, NAS) and software
+  or runtimes on endpoints and servers.
 when_to_use: >-
-  When a CVE, CISA KEV entry, or vendor advisory means the MSP must answer
-  "which clients run this?" across the whole book. Use when: KEV triage,
-  exploited firewall bug, VPN gateway zero-day, Check Point, SonicWall,
-  Fortinet, Synology or QNAP exploited, edge device exposure, which clients
-  run version X, Java CVE sweep, vulnerable runtime inventory, bundled JDK,
-  patch sweep for a named CVE, or re-run the sweep and diff.
+  Use when: KEV triage, exploited firewall bug, VPN gateway zero-day, Check
+  Point, SonicWall, Fortinet, Synology or QNAP exploited, edge device
+  exposure, which clients run version X, Java CVE sweep, vulnerable runtime
+  inventory, bundled JDK, patch sweep for a named CVE, or re-run the sweep and
+  diff.
 ---
 
 # Exposure Sweep
@@ -212,7 +212,7 @@ Fill cells only from reads or operator input.
 
 | Client | Device or host | Product | Version found | Affected? | Exposed / internet-facing | Fixed build available | Compromise check | Ticket |
 |--------|----------------|---------|---------------|-----------|---------------------------|-----------------------|------------------|--------|
-| [Client] | [Name, source tool] | [Product] | [Version, field it came from] | [Status from Step 3] | [Evidence, or cannot be ruled out] | [Build or none yet] | [Not run, operator result, or hit] | [PSA id or draft] |
+| [Client] | [Name, device ID, source tool] | [Product] | [Version, field it came from] | [Status from Step 3] | [Evidence, or cannot be ruled out] | [Build or none yet] | [Not run, operator result, or hit] | [PSA id or draft] |
 
 Below the table list, per client: sources read, pages completed, devices
 or hosts that could not be read, and clients not assessed. Incomplete

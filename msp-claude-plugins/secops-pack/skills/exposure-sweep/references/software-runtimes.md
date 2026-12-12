@@ -103,7 +103,7 @@ status.
 | 4 | `src` is `disk`: the JVM was not running at scan time | Affected, not exposed (idle). Lower priority, but it can be started later. A runtime launched in-process by a service the script could not see looks idle, so confirm any idle row under a rank 1 or 2 application |
 | 5 | `vbmi_cpu` is `no` | Affected, not exposed. A virtual machine can land on a different host or cloud instance type later, so patch on the normal cycle |
 | 6 | `mitigation` is `intrinsic_off` or `avx_cap` | Affected, mitigated. Track separately and still patch |
-| 7 | `vbmi_cpu` is `yes`, `mitigation` is `none` or `unknown` | Affected, exposed (rank by the application's role) |
+| 7 | `vbmi_cpu` is `yes`, `mitigation` is `none`, `unknown`, `configured_intrinsic_off` or `configured_avx_cap` | Affected, exposed (rank by the application's role) |
 | 8 | `vbmi_cpu` is `unknown` (Windows shows the CPU model only, or `/proc/cpuinfo` was unreadable) | Affected, exposed until the operator maps the model to a generation |
 
 Qualifiers:
@@ -186,7 +186,7 @@ be read back. Fields:
 | `path` | Path of the `java` binary, `-` when unknown. Quoted |
 | `ver`, `runtime_ver`, `vendor` | `JAVA_VERSION`, `JAVA_RUNTIME_VERSION`, and `IMPLEMENTOR` from the `release` file, each `unknown` when not readable. Quoted |
 | `restart_pending` | `yes` when the running JVM's binary or its `libjvm.so` has been replaced on disk (Linux, including `jsvc` rows). Then `ver` is the new build on disk, not the one running, or `unknown` when the old JDK folder was removed. `unknown` on Windows |
-| `mitigation` | `intrinsic_off`, `avx_cap`, `none`, or `unknown` for disk rows and for Windows rows whose command line or service options could not be read |
+| `mitigation` | `intrinsic_off`, `avx_cap`, `none`, or `unknown` for disk rows and for Windows rows whose command line or service options could not be read. Windows `svc` rows report `configured_intrinsic_off` or `configured_avx_cap` when the flag is only in the Procrun registry options: the running JVM may not have it until the service restarts, so these rows are not treated as mitigated. Confirm with `jcmd <pid> VM.flags` after a restart |
 | `arch`, `vbmi_cpu` | Machine architecture, and whether the CPU has the four required flags. Not `x86_64` or `AMD64` gives `no`. The Linux script reads the flags; the Windows script reports the CPU model in `cpu` and leaves `vbmi_cpu` at `unknown` on AMD64 |
 
 ### Linux (POSIX sh)
@@ -225,10 +225,12 @@ release() { [ -f "$2/release" ] || return 0; head -c 8192 "$2/release" 2>/dev/nu
 envvar() { tr '\0' '\n' <"$1/environ" 2>/dev/null | grep "^$2="; }
 
 # The last occurrence of a flag wins. -XX:-UseBASE64Intrinsics and UseAVX=0..2 disable the intrinsic.
+# Match whole options only, so -Dnote=-XX:-UseBASE64Intrinsics does not count.
 mitigation() {
-  last=$(printf '%s\n' "$1" | grep -o '[-+]UseBASE64Intrinsics' | tail -n 1)
-  avx=$(printf '%s\n' "$1" | grep -o 'UseAVX=[0-9]*' | tail -n 1 | cut -d= -f2)
-  if [ "$last" = "-UseBASE64Intrinsics" ]; then echo intrinsic_off
+  toks=$(printf '%s\n' "$1" | tr ' \t' '\n\n')
+  last=$(printf '%s\n' "$toks" | grep -E '^-XX:[-+]UseBASE64Intrinsics$' | tail -n 1)
+  avx=$(printf '%s\n' "$toks" | grep -E '^-XX:UseAVX=[0-9]+$' | tail -n 1 | cut -d= -f2)
+  if [ "$last" = "-XX:-UseBASE64Intrinsics" ]; then echo intrinsic_off
   elif [ -n "$avx" ] && [ "$avx" -le 2 ]; then echo avx_cap
   else echo none
   fi
@@ -270,10 +272,13 @@ for p in /proc/[0-9]*; do
 done
 
 # Installed and bundled JVMs on disk, skipping container storage. Extend the roots for your app paths.
-disk=$(find /usr/lib/jvm /usr/share /var/lib /opt /usr/local /srv \
+# find errors (unreadable directories) are counted, not hidden: paths start with "/", errors with "find:".
+found=$(find /usr/lib/jvm /usr/share /var/lib /opt /usr/local /srv \
   \( -path /var/lib/docker -o -path /var/lib/containers -o -path /var/lib/containerd \
      -o -path /var/lib/kubelet \) -prune -o \
-  -type f -path '*/bin/java' -perm -u+x -print 2>/dev/null)
+  -type f -path '*/bin/java' -perm -u+x -print 2>&1)
+disk=$(printf '%s\n' "$found" | grep '^/')
+scan_errors=$(printf '%s\n' "$found" | grep -c '^find:')
 while IFS= read -r j; do
   [ -n "$j" ] || continue
   case "$seen" in *" $j "*) continue ;; esac
@@ -282,7 +287,7 @@ done <<EOF
 $disk
 EOF
 
-printf 'EXPSWEEP-JAVA v1 ts=%s host=%s summary jvms=%s arch=%s vbmi_cpu=%s\n' "$ts" "$host" "$n" "$arch" "$vbmi"
+printf 'EXPSWEEP-JAVA v1 ts=%s host=%s summary jvms=%s scan_errors=%s arch=%s vbmi_cpu=%s\n' "$ts" "$host" "$n" "$scan_errors" "$arch" "$vbmi"
 ```
 
 The script reads three JVM environment variables (`JAVA_TOOL_OPTIONS`,
@@ -322,10 +327,12 @@ $rows = New-Object System.Collections.Generic.List[string]
 # The last occurrence of a flag wins. -XX:-UseBASE64Intrinsics and UseAVX=0..2 disable the intrinsic.
 function Get-Mitigation([string]$options) {
     if ([string]::IsNullOrWhiteSpace($options)) { return 'unknown' }
-    $intrinsic = [regex]::Matches($options, '[-+]UseBASE64Intrinsics') | Select-Object -Last 1
-    $avx = [regex]::Matches($options, 'UseAVX=(\d+)') | Select-Object -Last 1
-    if ($intrinsic -and $intrinsic.Value -eq '-UseBASE64Intrinsics') { return 'intrinsic_off' }
-    if ($avx -and $avx.Groups[1].Value -in '0', '1', '2') { return 'avx_cap' }
+    # Match whole options only, so -Dnote=-XX:-UseBASE64Intrinsics does not count.
+    $tokens = @($options -split '\s+' | ForEach-Object { $_.Trim('"') })
+    $intrinsic = $tokens | Where-Object { $_ -cmatch '^-XX:[-+]UseBASE64Intrinsics$' } | Select-Object -Last 1
+    $avx = $tokens | Where-Object { $_ -cmatch '^-XX:UseAVX=\d+$' } | Select-Object -Last 1
+    if ($intrinsic -eq '-XX:-UseBASE64Intrinsics') { return 'intrinsic_off' }
+    if ($avx -and [int]($avx -replace '^-XX:UseAVX=', '') -le 2) { return 'avx_cap' }
     'none'
 }
 
@@ -379,14 +386,18 @@ foreach ($key in $procrun) {
         $javaHome = $java.JavaHome
         if (-not $javaHome -and $java.Jvm -match '^(.+)\\bin\\(server|client)\\jvm\.dll$') { $javaHome = $Matches[1] }
         $exe = if ($javaHome) { Join-Path $javaHome 'bin\java.exe' } else { '-' }
-        Add-Jvm 'svc' $svc.PSChildName $exe (Get-Mitigation ((@($java.Options) + @($java.Options9)) -join ' '))
+        # Registry options are configuration, not proof the running JVM has them (it may need a restart).
+        $m = Get-Mitigation ((@($java.Options) + @($java.Options9)) -join ' ')
+        if ($m -in 'intrinsic_off', 'avx_cap') { $m = "configured_$m" }
+        Add-Jvm 'svc' $svc.PSChildName $exe $m
     }
 }
 
 # Installed and bundled JVMs on disk. Extend the root list for your app paths.
 $roots = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramData) | Where-Object { $_ }
+$scanErr = @()
 foreach ($root in $roots) {
-    Get-ChildItem -LiteralPath $root -Recurse -Filter java.exe -File | ForEach-Object {
+    Get-ChildItem -LiteralPath $root -Recurse -Filter java.exe -File -ErrorVariable +scanErr | ForEach-Object {
         if ($_.Directory.Name -eq 'bin' -and -not $seen.ContainsKey($_.FullName.ToLowerInvariant())) {
             Add-Jvm 'disk' '-' $_.FullName 'unknown'
         }
@@ -394,7 +405,7 @@ foreach ($root in $roots) {
 }
 
 $rows
-"EXPSWEEP-JAVA v1 ts=$ts host=$hostName summary jvms=$($rows.Count) arch=$arch vbmi_cpu=$vbmi cpu=`"$cpu`""
+"EXPSWEEP-JAVA v1 ts=$ts host=$hostName summary jvms=$($rows.Count) scan_errors=$($scanErr.Count) arch=$arch vbmi_cpu=$vbmi cpu=`"$cpu`""
 ```
 
 Both scripts search the standard install folders and leave out `/home`,
@@ -451,7 +462,8 @@ In every case:
   output is incomplete coverage, not a clean result.
 - A host that never reported is **not assessed**.
 - A summary line with `jvms=0` is a finding only for the directories the
-  script searched.
+  script searched. When `scan_errors` is above 0, some directories could not
+  be read, so the disk scan is incomplete coverage, not a clean result.
 
 ## Tool gaps to log
 
