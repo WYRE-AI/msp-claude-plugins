@@ -46,7 +46,13 @@ const mapping = read('connectors.json');
 const snapshot = read('scripts/connector-tools.snapshot.json');
 const VERBOSE = process.argv.includes('--verbose');
 
-const TOOLISH = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/;
+// snake_case, digit-leading (1password_users_list) and kebab-case (get-current-user).
+const TOOLISH = /^[a-z0-9][a-z0-9]*(?:_[a-z0-9]+)+$|^[a-z0-9][a-z0-9]*(?:-[a-z0-9]+)+$/;
+// Prefix keys keep their separator (autotask_, get-), so a kebab-case skill id
+// like autotask-tickets is never claimed by a snake_case connector, and only a
+// connector whose tools are kebab-case (m365) owns kebab prefixes.
+const lead = (t) => t.match(/^[a-z0-9]+[_-]/)[0];
+const bare = (pre) => pre.slice(0, -1);
 // Leading segments too generic to claim a token for a connector on their own
 // (IT Glue's tools are unprefixed: search_documents, get_password, ...).
 const GENERIC = new Set(['get', 'list', 'search', 'create', 'update', 'delete', 'archive',
@@ -67,9 +73,9 @@ const toolsOf = (slug) => snapshot.connectors?.[slug]?.tools ?? null;
 function prefixInfo(slug) {
   const tools = (toolsOf(slug) ?? []).filter((t) => TOOLISH.test(t));
   const counts = new Map();
-  for (const t of tools) { const s = t.split('_')[0]; counts.set(s, (counts.get(s) ?? 0) + 1); }
-  const own = [...counts].filter(([s, n]) => !GENERIC.has(s) && n * 2 >= tools.length).map(([s]) => s);
-  const generic = [...counts.keys()].filter((s) => GENERIC.has(s));
+  for (const t of tools) { const s = lead(t); counts.set(s, (counts.get(s) ?? 0) + 1); }
+  const own = [...counts].filter(([s, n]) => !GENERIC.has(bare(s)) && n * 2 >= tools.length).map(([s]) => s);
+  const generic = [...counts.keys()].filter((s) => GENERIC.has(bare(s)));
   return { own, generic };
 }
 const prefixCache = new Map();
@@ -157,7 +163,7 @@ for (const p of marketplace.plugins) {
   const bad = new Map();
   for (const f of walk(dir)) {
     for (const { t, line } of tokensIn(f)) {
-      const pre = t.split('_')[0];
+      const pre = lead(t);
       if (!ownedHere.has(pre) || ignore.has(t)) continue;
       checkedTokens++;
       if (owners.get(pre).has(t)) continue;

@@ -1,7 +1,7 @@
 ---
 name: "TimeZest API Patterns"
 description: >
-  TimeZest MCP fundamentals: Bearer token authentication, direct tool
+  Use when you need TimeZest MCP fundamentals: Bearer token authentication, direct tool
   calls, scheduling-request payloads that carry PSA associated_entities
   (ConnectWise / Autotask / Halo ticket IDs), and the polling-only update
   model (no webhooks).

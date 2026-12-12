@@ -110,10 +110,13 @@ function probe(appDir, slug) {
   });
 }
 
-function staticNames(repo, known) {
+function staticNames(repo, known, slug) {
   const src = path.join(SERVERS, repo, 'src');
   if (!fs.existsSync(src)) return [];
+  // Prefixes come from stable inputs (previous inventory plus the connector slug),
+  // so a new connector or a --replace run with no runtime list can still match.
   const prefixes = new Set(known.filter((t) => TOOLISH.test(t)).map((t) => t.split('_')[0] + '_'));
+  if (slug) prefixes.add(slug.split('-')[0].replace(/[^a-z0-9]/g, '') + '_');
   const out = new Set();
   const walk = (d) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
@@ -135,7 +138,9 @@ for (const c of mapping.connectors) {
   if (ONLY && !ONLY.includes(c.slug)) continue;
   const entry = snapshot.connectors[c.slug] ?? (snapshot.connectors[c.slug] = { image: null, sources: [], tools: null });
   let ref = LATEST || !entry.image ? `${c.image}:latest` : entry.image;
-  if (LATEST) {
+  // Resolve a digest for --latest and for any connector without a pinned image,
+  // so a mutable tag is never persisted.
+  if (LATEST || !entry.image) {
     try { ref = `${c.image}@${execFileSync('crane', ['digest', `${c.image}:latest`], { encoding: 'utf8' }).trim()}`; }
     catch { failures.push(`${c.slug}: cannot resolve ${c.image}:latest (private package?)`); continue; }
   }
@@ -148,21 +153,37 @@ for (const c of mapping.connectors) {
   } catch (e) { res = { tools: [], reason: `extract failed: ${String(e.stderr ?? e.message).slice(0, 200)}` }; }
   finally { rmrf(tmp); }
 
-  const keep = REPLACE ? [] : (entry.tools ?? []);
-  const names = new Set([...keep, ...res.tools]);
-  const sources = new Set(REPLACE ? [] : entry.sources);
-  if (res.tools.length) sources.add('runtime');
-  if (SERVERS && c.repo?.startsWith('WYRE-AI/')) {
-    const extra = staticNames(c.repo.split('/')[1], [...names]);
-    if (extra.some((n) => !names.has(n))) sources.add('static');
-    extra.forEach((n) => names.add(n));
+  // Failed or empty discovery: keep the whole previous entry (image, sources,
+  // tools) and report it. Never pair old names with an unverified image or
+  // replace a verified inventory with null.
+  if (!res.tools.length) {
+    console.log(`${c.slug.padEnd(28)}    0 runtime, kept previous entry  (${res.reason})`);
+    failures.push(`${c.slug}: ${res.reason}`);
+    continue;
   }
-  entry.image = ref; entry.sources = [...sources]; entry.tools = names.size ? [...names].sort() : null;
+  // A complete runtime list replaces prior runtime names, so retired tools drop
+  // out. Supplemental static names are tracked separately in staticTools.
+  // Legacy entries that predate staticTools keep their previous names unless
+  // --replace is given; rerun with --servers to rebuild them.
+  const previous = entry.tools ?? [];
+  const legacy = !REPLACE && !entry.staticTools && (entry.sources ?? []).includes('static');
+  const names = new Set([...(legacy ? previous : []), ...res.tools]);
+  const sources = new Set(['runtime']);
+  let staticTools = REPLACE ? [] : (entry.staticTools ?? []);
+  if (SERVERS && c.repo?.startsWith('WYRE-AI/')) {
+    staticTools = staticNames(c.repo.split('/')[1], [...previous, ...res.tools], c.slug).filter((n) => !res.tools.includes(n));
+  }
+  staticTools.forEach((n) => names.add(n));
+  if (staticTools.length || legacy) sources.add('static');
+  entry.image = ref; entry.sources = [...sources]; entry.tools = [...names].sort();
+  if (staticTools.length) entry.staticTools = [...new Set(staticTools)].sort(); else delete entry.staticTools;
   console.log(`${c.slug.padEnd(28)} ${String(res.tools.length).padStart(4)} runtime, ${String(names.size).padStart(4)} total${res.reason ? `  (${res.reason})` : ''}`);
-  if (!res.tools.length) failures.push(`${c.slug}: ${res.reason}`);
 }
 
 snapshot.generatedAt = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(SNAP, JSON.stringify(snapshot, null, 2) + '\n');
-if (failures.length) console.log(`\n${failures.length} connector(s) without a runtime list (kept previous names):\n  ${failures.join('\n  ')}`);
+if (failures.length) {
+  console.log(`\n${failures.length} connector(s) without a runtime list (kept previous entry):\n  ${failures.join('\n  ')}`);
+  process.exitCode = 1;
+}
 console.log('\nNow run: node scripts/check-connector-tools.mjs');

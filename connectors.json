@@ -1550,6 +1550,12 @@
       "source": "./msp-claude-plugins/cloudops-pack",
       "connectors": [
         "conduit"
+      ],
+      "ignoreTools": [
+        {
+          "name": "spanning_tree",
+          "reason": "Network Optimization check id, not a tool; collides with the Spanning connector prefix."
+        }
       ]
     },
     "compliance-pack": {
