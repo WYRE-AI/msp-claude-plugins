@@ -2789,20 +2789,22 @@ export const plugins: Plugin[] = [
     vendor: 'Finance-pack',
     description: 'Finance & Billing — agreement reconciliation, license true-up, and margin analysis across PSA, accounting, and distribution tools.',
     category: 'workflow-pack',
-    maturity: 'beta',
+    maturity: 'production',
     features: [
       'Agreement Reconciliation',
       'Churn Scanner',
       'License True Up',
       'Margin Analysis',
-      'Renewal And Price Increase Prep'
+      'Renewal And Price Increase Prep',
+      'Renewals Capacity Early Warning'
     ],
     skills: [
       { name: 'agreement-reconciliation', description: 'Reconciling PSA contract/agreement entitlements (seats, hours, recurring services) against invoiced reality in an accounting platform, across any combination of PSA (Autotask, HaloPSA, ConnectWise, Syncro) and accounting platform (QuickBooks Online, Xero).' },
       { name: 'churn-scanner', description: 'Cross-vendor client retention risk ranking from ticket volume, customer sentiment, SLA misses, overdue invoices, upcoming agreement renewals, and RMM availability proxies.' },
       { name: 'license-true-up', description: 'Three-way seat reconciliation per client per SKU: seats provisioned in a cloud marketplace (Pax8, Sherweb) vs. seats billed in accounting or PSA billing vs. seats actually deployed in the tenant (microsoft-graph or CIPP).' },
       { name: 'margin-analysis', description: 'Per-client and per-service-line margin computation for an MSP: revenue from PSA billing or accounting invoices, cost of goods from Pax8/Sherweb wholesale pricing, and estimated labor from PSA time entries × a loaded technician rate.' },
-      { name: 'renewal-and-price-increase-prep', description: 'Composes Agreement Reconciliation and Margin Analysis into per-client talking points for an upcoming renewal or a price-increase conversation.' }
+      { name: 'renewal-and-price-increase-prep', description: 'Composes Agreement Reconciliation and Margin Analysis into per-client talking points for an upcoming renewal or a price-increase conversation.' },
+      { name: 'renewals-capacity-early-warning', description: 'A read-only 60-90 day look-ahead that merges everything about to expire or fill up into one ranked list per client: PSA contracts, marketplace subscriptions, hardware warranties, SSL certificates, domain registrations where a connected source records them, and on-prem or cloud storage trending toward full.' }
     ],
     agents: [
       { name: 'billing-drift-detector', description: 'Use this agent when an MSP billing team, controller, or account manager needs to run a portfolio-wide sweep for contract-vs-invoice mismatches — surfacing every client where the PSA agreement and the accounting invoice disagree, ranked by dollar impact.' },
@@ -2848,7 +2850,7 @@ export const plugins: Plugin[] = [
       { name: 'questionnaire-autofiller', description: 'Use this agent when a client needs its cyber-insurance renewal or new-business questionnaire drafted using live tool evidence rather than best-guess answers.' }
     ],
     commands: [
-      { name: '/ai-readiness', description: 'Read-only AI governance readiness review for a client, from live evidence in whatever tools are connected, with draft fixes for a tech to approve and an opt-in step to file approved ticket drafts' },
+      { name: '/ai-readiness', description: 'Read-only AI governance readiness review for a client, from live evidence in whatever tools are connected, with draft fixes for a tech to approve' },
       { name: '/drift-report', description: 'Report control and configuration drift since the last known-good baseline for a client or the whole portfolio' },
       { name: '/evidence-pack', description: 'Build a source-cited compliance evidence package for a client against a named framework' },
       { name: '/questionnaire', description: 'Draft evidence-backed answers to the standard cyber-insurance questionnaire for a client' }
@@ -3115,16 +3117,14 @@ export const plugins: Plugin[] = [
     id: 'ai-services-pack',
     name: 'Ai Services Pack',
     vendor: 'Ai-services-pack',
-    description: 'AI Services: a vendor-neutral pack for delivering AI as a service, including the interactive AIaaS coach and a headless AI prospect brief generation spec (draft deck, 90-day plan, site copy, and fit reason).',
+    description: 'AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews.',
     category: 'workflow-pack',
     maturity: 'alpha',
     features: [
-      'Ai Prospect Brief',
       'Aiaas Coach'
     ],
     skills: [
-      { name: 'ai-prospect-brief', description: 'Use when generating a pre-sale AI prospect brief from a sealed ClientRollup: a draft deck, 90-day plan, microsite copy, and a one-line fit reason for the MSP to review, edit, approve, and own.' },
-      { name: 'aiaas-coach', description: 'Use when an MSP owner, vCIO, service manager, or sales lead wants coaching on deploying AI as a service to their customer base.' }
+      { name: 'aiaas-coach', description: 'Coaches an MSP owner, vCIO, service manager, or sales lead through deploying AI as a service to their customer base.' }
     ],
     agents: [],
     commands: [],

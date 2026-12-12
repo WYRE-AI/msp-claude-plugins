@@ -1085,7 +1085,7 @@
     },
     {
       "name": "ai-services-pack",
-      "description": "AI Services: a vendor-neutral pack for delivering AI as a service, including the interactive AIaaS coach and a headless AI prospect brief generation spec (draft deck, 90-day plan, site copy, and fit reason).",
+      "description": "AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews.",
       "source": {
         "source": "local",
         "path": "./msp-claude-plugins/ai-services-pack"
