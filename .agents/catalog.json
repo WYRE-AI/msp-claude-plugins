@@ -31,7 +31,7 @@
   },
   "totals": {
     "packs": 107,
-    "skills": 490,
+    "skills": 491,
     "commands": 316,
     "agents": 173
   },
@@ -5415,8 +5415,8 @@
     {
       "name": "ai-services-pack",
       "displayName": "AI Services Pack",
-      "version": "0.1.0",
-      "description": "AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews.",
+      "version": "0.2.0",
+      "description": "AI Services: a vendor-neutral pack for delivering AI as a service, including the interactive AIaaS coach and a headless AI prospect brief generation spec (draft deck, 90-day plan, site copy, and fit reason).",
       "category": "workflow-pack",
       "tags": [
         "workflow-pack",
@@ -5429,6 +5429,10 @@
       "license": "Apache-2.0",
       "homepage": "https://github.com/wyre-technology/msp-claude-plugins",
       "skills": [
+        {
+          "id": "ai-prospect-brief",
+          "path": "msp-claude-plugins/ai-services-pack/skills/ai-prospect-brief/SKILL.md"
+        },
         {
           "id": "aiaas-coach",
           "path": "msp-claude-plugins/ai-services-pack/skills/aiaas-coach/SKILL.md"
