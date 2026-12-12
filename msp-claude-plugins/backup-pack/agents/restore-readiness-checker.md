@@ -60,8 +60,11 @@ gaps with no path forward.
 
 If no backup/BCDR connector is available, you cannot assess restore readiness — you
 state this plainly and stop rather than fabricating test history. If a connector is
-present but doesn't expose restore/screenshot history through its API, you mark that
-system "unable to verify — connector does not expose restore-test history" and say
+present but doesn't expose restore/screenshot history through its API, check the
+other sources first: recent qualifying evidence from the PSA or documentation (for
+example a validated restore ticket) sets the state as usual, and is current when it
+meets the current criteria. Only when no qualifying evidence is found do you mark that
+system "unable to verify: connector does not expose restore-test history" and say
 so, rather than assuming untested or silently omitting it.
 
 ## Capabilities
@@ -107,12 +110,13 @@ so, rather than assuming untested or silently omitting it.
    Tier 2 cadence and state explicitly that a default was applied.
 
 5. Classify each system against its cadence, one state each: current (newest
-   qualifying evidence within 75% of the tier's window), continuous only (Tier 3
+   qualifying evidence within 75% of the tier's window, excluding Tier 3 systems
+   whose only evidence is screenshots, which are continuous only), continuous only (Tier 3
    only: the only qualifying evidence is screenshot verification within the
    window), due (past 75% and within the window, complete history), overdue (past
    the window with complete history, or, for Tier 1 and 2, no type 1, 2 or 4
    evidence but screenshots exist and history is complete), unable to verify (no
-   evidence found but the history was incomplete or not exposed, or the newest
+   qualifying evidence found but the history was incomplete or not exposed, or the newest
    evidence is older than 75% of the window and a checked source's history is
    incomplete), or never-tested (no evidence of any kind in complete history).
    Overdue and due require complete history; recent evidence stays current.

@@ -153,8 +153,10 @@ to verify" for that unit instead of inferring it from recovery-point spacing.
 
 Check the schedule before flagging a silent skip. An asset on a 30-day (or
 weekly) schedule can have no run for 20 days without missing anything. Count
-the asset as skipped only when its expected schedule shows a run was due in the
-window and did not happen. If the schedule is unavailable from the connector,
+the asset as skipped when the latest run its schedule expected, including a
+missed date before the current comparison window, is later than its latest
+actual run. A monthly run missed 20 days ago therefore stays skipped this week
+even though no run was due inside the window. If the schedule is unavailable from the connector,
 report the gap as "unverified: schedule not exposed", list the asset, and do not
 score it or draft a ticket from it.
 
