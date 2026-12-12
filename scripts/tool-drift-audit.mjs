@@ -133,7 +133,7 @@ const PLUGIN_MAP = {
   "immybot/immybot": { server: null, vendor: "immybot" },
 };
 // Aggregate/meta plugins: no single vendor server.
-const SKIP = new Set(["shared", "wyre-gateway", "assets-pack", "awareness-pack", "backup-pack",
+const SKIP = new Set(["shared", "wyre-gateway", "ai-services-pack", "assets-pack", "awareness-pack", "backup-pack",
   "cloudops-pack", "compliance-pack", "devops-pack", "finance-pack", "ops-pack",
   "sales-pack", "secops-pack"]);
 
