@@ -2829,15 +2829,17 @@ export const plugins: Plugin[] = [
     id: 'compliance-pack',
     name: 'Compliance Pack',
     vendor: 'Compliance-pack',
-    description: 'Compliance — evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires.',
+    description: 'Compliance: evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires, plus AI governance readiness reviews.',
     category: 'workflow-pack',
     maturity: 'beta',
     features: [
+      'Ai Governance Readiness',
       'Evidence Mapping',
       'Insurance Questionnaires',
       'Standards Drift'
     ],
     skills: [
+      { name: 'ai-governance-readiness', description: 'A read-only, per-client review of how well a client governs its use of AI, built from live evidence in whatever tools are connected: what AI can reach, which AI is in use, how accounts and devices are protected, whether activity is watched, and how decisions and people are handled.' },
       { name: 'evidence-mapping', description: 'Tracing a compliance control (CIS, SOC 2, HIPAA, or a cyber-insurance questionnaire line item) to concrete, retrievable tool evidence: which vendor family can observe what — CIPP for live M365/Entra configuration, Liongard for point-in-time infrastructure state, IT Glue/Hudu for documentation — a representative control-to-tool-call map, and the evidentiary weights that separate Configured from Documented, Contradicted, and Unable to Verify.' },
       { name: 'insurance-questionnaires', description: 'Drafting tool-verified answers to cyber-insurance renewal, new-business, and underwriter security questionnaires: the standard recurring question set (MFA everywhere including privileged accounts, EDR coverage ratio, tested and immutable backups, documented and tested IR plan, security awareness training), which connected tools actually answer each one, and the evidence-backed / documented-only / unable-to-verify labeling discipline that keeps an answer defensible during a claim investigation.' },
       { name: 'standards-drift', description: 'Detecting configuration drift against an established baseline: CIPP standards checks and Best Practice Analyser results, Liongard change detections and inspection timelines, the three conditions that make a diff real drift rather than noise, the signals that separate intentional or authorized change from unauthorized weakening (ticket correlation, reversion pattern, direction of change), and the priority order for ranking several drift findings at once.' }
@@ -2848,6 +2850,7 @@ export const plugins: Plugin[] = [
       { name: 'questionnaire-autofiller', description: 'Use this agent when a client needs its cyber-insurance renewal or new-business questionnaire drafted using live tool evidence rather than best-guess answers.' }
     ],
     commands: [
+      { name: '/ai-readiness', description: 'Read-only AI governance readiness review for a client, from live evidence in whatever tools are connected, with draft fixes for a tech to approve' },
       { name: '/drift-report', description: 'Report control and configuration drift since the last known-good baseline for a client or the whole portfolio' },
       { name: '/evidence-pack', description: 'Build a source-cited compliance evidence package for a client against a named framework' },
       { name: '/questionnaire', description: 'Draft evidence-backed answers to the standard cyber-insurance questionnaire for a client' }
@@ -2965,18 +2968,20 @@ export const plugins: Plugin[] = [
     id: 'cloudops-pack',
     name: 'Cloudops Pack',
     vendor: 'Cloudops-pack',
-    description: 'Cloud & Network Infrastructure — cross-vendor network and cloud infrastructure operations: device/network health, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.',
+    description: 'Cloud & Network Infrastructure: cross-vendor network and cloud infrastructure operations: device/network health, network performance optimization that keeps sites secure, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.',
     category: 'workflow-pack',
     maturity: 'beta',
     features: [
       'Cloud Capacity Planning',
       'Cloud Cost Management',
-      'Network Health Sweep'
+      'Network Health Sweep',
+      'Network Optimization'
     ],
     skills: [
       { name: 'cloud-capacity-planning', description: 'Right-sizing and capacity forecasting for cloud resources on whatever platforms (Azure, DigitalOcean) are connected: the per-platform over-provisioned and under-provisioned signals, growth-trend-based forecasting toward a projected exhaustion window, and the discipline that separates a genuine capacity risk from normal variance — require a trend not a spike, distinguish burst-tolerant from sustained-critical resources, and always state the observation window behind a forecast.' },
       { name: 'cloud-cost-management', description: 'Cloud spend anomaly detection and reclaimable-spend hunting on whatever platforms (Azure, DigitalOcean) are connected: the signals that make a spend increase an anomaly rather than expected cost, the per-platform orphaned/idle resource catalog (unattached storage, idle load balancers, stopped-but-not-deallocated compute, idle managed databases, orphaned network resources), and how to build a monthly cost trend view — or a clearly labeled inventory-and-list-pricing estimate when a platform exposes no billing data.' },
-      { name: 'network-health-sweep', description: 'A normalized device and network health sweep across whatever network-monitoring tools (Auvik, Meraki, Domotz) are connected: each vendor family\'s data model and native status fields mapped into one Down/Degraded/Unknown/Healthy taxonomy, default interface error and utilization thresholds, topology-change detection, and why an offline Domotz collector renders its devices "unknown" rather than "down".' }
+      { name: 'network-health-sweep', description: 'A normalized device and network health sweep across whatever network-monitoring tools (Auvik, Meraki, Domotz) are connected: each vendor family\'s data model and native status fields mapped into one Down/Degraded/Unknown/Healthy taxonomy, default interface error and utilization thresholds, topology-change detection, and why an offline Domotz collector renders its devices "unknown" rather than "down".' },
+      { name: 'network-optimization', description: 'Use when an MSP needs a read-only, per-site network performance review that ranks what to fix by impact and keeps every recommendation at least as secure as the site is today: internet link use and failover, latency, jitter, loss and voice/video prioritization, Wi-Fi channels and roaming, duplex and spanning-tree problems, firmware age, DNS speed, VPN and SD-WAN paths, and capacity trends, read from whatever network and firewall tools are connected.' }
     ],
     agents: [
       { name: 'capacity-forecaster', description: 'Use this agent when an MSP needs to know whether current cloud resource capacity will hold up under growth, or which resources are already over- or under-provisioned.' },
@@ -2986,6 +2991,7 @@ export const plugins: Plugin[] = [
     commands: [
       { name: '/capacity-check', description: 'Capacity forecast for cloud resources, scoped to a resource type or covering everything connected' },
       { name: '/cost-report', description: 'Cloud cost anomaly and reclaimable-spend report for a given window' },
+      { name: '/network-optimize', description: 'Read-only network performance review for one client or site, or every client, ranked by impact, with draft tickets and config suggestions that keep or improve security' },
       { name: '/network-sweep', description: 'Full network health sweep across all connected network-monitoring tools — devices down, degraded links, and topology changes' }
     ],
     apiInfo: {
