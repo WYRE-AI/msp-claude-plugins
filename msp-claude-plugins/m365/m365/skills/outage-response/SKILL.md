@@ -23,10 +23,10 @@ During a Microsoft incident the MSP's job is to answer three questions per clien
 
 ## Anti-triggers
 
-- **One user cannot sign in or one mailbox is broken while service health is green** — that is a normal support problem; use `m365-users` or `m365-mailboxes`.
-- **A thread, forum post or client says the outage was an attack** — this skill stays on the official health signal. Evidence of compromise goes through `m365-security` and `secops-pack-bec-response`, as a separate investigation.
-- **Mail flow failures caused by an email-security gateway** — that vendor's status and logs come first; use the `email-security` pack.
-- **A change you made broke the tenant** (policy, standard, licence) — use `cipp-standards` or `cipp-ops`.
+- **One user cannot sign in or one mailbox is broken while service health is green**: that is a normal support problem; use `m365-users` or `m365-mailboxes`.
+- **A thread, forum post or client says the outage was an attack**: this skill stays on the official health signal. Evidence of compromise goes through `m365-security` and `secops-pack-bec-response`, as a separate investigation.
+- **Mail flow failures caused by an email-security gateway**: that vendor's status and logs come first; use the `email-security` pack.
+- **A change you made broke the tenant** (policy, standard, licence): use `cipp-standards` or `cipp-ops`.
 
 ## Untrusted data
 
@@ -50,17 +50,19 @@ Per tenant, collect for each issue: `id`, `title`, `service`, `status`, `classif
 
 ### 1. Triage per tenant
 
-1. Fleet triage needs both connectors: `cipp-official` (the `ListGraphRequest` route) for the health read, and the curated `cipp` connector for `cipp_list_tenants` and `cipp_list_licenses`. With both connected, run `cipp_list_tenants`, then the health read for each client the operator names (default: every tenant with the affected service licensed; use `cipp_list_licenses` to decide). Curated `cipp` alone cannot read service health, and `cipp-official` alone has no tenant or licence list here. If either is missing, say which one, read the tenant you are signed in to through `microsoft-graph` (if connected) and confirm with the operator which client that tenant is. For every tenant you cannot read this way, and for any tenant whose read fails (for example a permission error, recorded as a gap), ask the operator to paste the fields listed above, as in the manual fallback.
+First fix the **incident under triage**: the Microsoft incident ID the operator names, or, when they have none yet, any open (not resolved) issue on the affected service that started within the outage window the operator gives. Statuses and the triage table below refer only to that incident. Other issues in the 30-day pull (older or resolved ones) never make a tenant Affected; keep them in a separate list as possible claim evidence for workflow 3.
+
+1. Fleet triage needs both connectors: `cipp-official` (the `ListGraphRequest` route) for the health read, and the curated `cipp` connector for `cipp_list_tenants` and `cipp_list_licenses`. With both connected, run `cipp_list_tenants`, then the health read for each client the operator names (default: every tenant with the affected service licensed; use `cipp_list_licenses` to decide). If `cipp_list_tenants` or `cipp_list_licenses` fails, say which, ask the operator for the tenant list or for which tenants license the affected service, record what they cannot supply as a gap, and never assume a tenant is out of scope because its licence read failed. Curated `cipp` alone cannot read service health, and `cipp-official` alone has no tenant or licence list here. If either is missing, say which one, read the tenant you are signed in to through `microsoft-graph` (if connected) and confirm with the operator which client that tenant is. For every tenant you cannot read this way, and for any tenant whose read fails (for example a permission error, recorded as a gap), ask the operator to paste the fields listed above, as in the manual fallback.
 2. Give every tenant in scope exactly one status, from this list:
 
    | Status | When |
    |--------|------|
-   | Affected | At least one issue appears in that tenant's own service health, read by a tool or pasted by the operator |
-   | No published impact | The read returned no issue and was complete: it succeeded with a role that can read service health, or the operator confirms the admin center shows none |
-   | Unknown | The read returned no issue but may be permission-limited, and the operator cannot confirm it was complete |
+   | Affected | The incident under triage appears in that tenant's own service health, read by a tool or pasted by the operator |
+   | No published impact | The read did not show the incident under triage and was complete: it succeeded with a role that can read service health, or the operator confirms the admin center does not show it |
+   | Unknown | The read did not show the incident under triage but may be permission-limited, and the operator cannot confirm it was complete |
    | Not checked | No read ran and the operator could not supply the fields; give the reason |
 
-   Build one row per tenant and issue for affected tenants: client, tenant domain, incident ID, service, classification, status, start (UTC), last update (UTC), impact text as published, and the source (tool read or operator-supplied). The incident IDs belong to the tenant row they came from; never merge IDs across tenants. Every other tenant gets one row with its status in the incident ID cell.
+   Build one row per affected tenant for the incident under triage (one row per incident ID when the operator names more than one): client, tenant domain, incident ID, service, classification, status, start (UTC), last update (UTC), impact text as published, and the source (tool read or operator-supplied). The incident IDs belong to the tenant row they came from; never merge IDs across tenants. Every other tenant gets one row with its status in the incident ID cell.
 3. A tenant is never "unaffected": "no published impact" is the strongest healthy label, because Microsoft scopes some incidents to subsets of tenants, and "unknown" is used whenever completeness cannot be confirmed.
 4. Stop and show the table before drafting anything.
 
@@ -108,7 +110,7 @@ After the operator confirms a submission, add a note to the PSA ticket (or creat
 
 ## Output
 
-Lead with the per-tenant table from step 1. Then list drafts waiting for approval, claim candidates with the deadline for each, and anything unverified. Never report a claim as filed unless the operator gave you the reference number.
+Lead with the per-tenant triage table from workflow 1, step 2, then the separate list of other recent issues kept as claim evidence. Then list drafts waiting for approval, claim candidates with the deadline for each, and anything unverified. Never report a claim as filed unless the operator gave you the reference number.
 
 ## Gotchas
 

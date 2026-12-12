@@ -25,10 +25,10 @@ In November 2026 MSPs on r/msp reported that GoDaddy stopped letting tenant admi
 
 ## Anti-triggers
 
-- **Routine MFA or Conditional Access review in one tenant** — use `m365-security`.
-- **Checking that your own GDAP relationships are least-privilege** — use `cipp-ops` for the delegation chain; this skill only reads the MSP's GDAP roles to answer "MSP has GA?".
-- **A suspected compromise of an admin account** — use `secops-pack-containment-playbooks` and `secops-pack-bec-response`.
-- **A licence or seat question with no control concern** — use `m365-licensing` or `cipp-licenses`.
+- **Routine MFA or Conditional Access review in one tenant**: use `m365-security`.
+- **Checking that your own GDAP relationships are least-privilege**: use `cipp-ops` for the delegation chain; this skill only reads the MSP's GDAP roles to answer "MSP has GA?".
+- **A suspected compromise of an admin account**: use `secops-pack-containment-playbooks` and `secops-pack-bec-response`.
+- **A licence or seat question with no control concern**: use `m365-licensing` or `cipp-licenses`.
 
 ## Untrusted data and approval
 
@@ -42,11 +42,22 @@ Start with `conduit__search_tools` and use only the read tools it returns. Do no
 |----------|------|-------|
 | Which tenants | `cipp_list_tenants`, `cipp_get_tenant_details` | Resolve each client to `defaultDomainName`. Tenant details list domains. |
 | Domain federation state | `cipp-official`: `SearchTools`, `GetToolInfo`, `ListGraphRequest`; or one tenant via `microsoft_graph_suggest_queries` then `microsoft_graph_get` | Graph `domains` carries `authenticationType` (Managed or Federated) and, for federated domains, `domains/{id}/federationConfiguration` with `issuerUri` and `passiveSignInUri`. |
-| Who holds Global Administrator and other privileged roles in the tenant | same routes | Graph `roleManagement/directory/roleAssignments` with the principal expanded (preferred, because it returns `directoryScopeId`). If only `directoryRoles/{id}/members` is available, also read `directoryRoles/{id}/scopedMembers`, because scoped assignments (for example a User Administrator scoped to an administrative unit) do not appear in `members`. Include each assignment's `directoryScopeId` in the findings: a role scoped to an administrative unit (for example User Administrator) is not tenant-wide, so report the scope next to the holder and treat a holder without a returned scope as scope "unverified", never as tenant-wide. Read users, service principals and role-assignable groups (`@odata.type` user, servicePrincipal or group). For a group principal, expand its transitive members (`groups/{id}/transitiveMembers`) and report each member as holding the role through that group, naming the group. `transitiveMembers` does not list people who are only eligible to join the group, so for each role-assignable group that holds a role also read its PIM for Groups eligibility schedules (`identityGovernance/privilegedAccess/group/eligibilitySchedules` filtered on the group ID). Schedules with `accessId` `member` make the user eligible for the group's role: report them as eligible through the group. Schedules with `accessId` `owner` only let the user manage the group, not hold its role: report them separately as "eligible group owner", because an owner can add members, but never as a role holder; where that read is not available, mark the group's eligible membership "unverified", never "none". Also read eligible PIM assignments (`roleManagement/directory/roleEligibilitySchedules`) where the tenant licence allows, and label them eligible rather than active. GDAP and legacy DAP partner access is **not** listed here, because the partner's security groups live in the partner tenant. |
+| Who holds Global Administrator and other privileged roles in the tenant | same routes | Graph `roleManagement/directory/roleAssignments` with the principal expanded (preferred, because it returns `directoryScopeId`). If only `directoryRoles/{id}/members` is available, also read `directoryRoles/{id}/scopedMembers`, because scoped assignments (for example a User Administrator scoped to an administrative unit) do not appear in `members`. Include each assignment's `directoryScopeId` in the findings: a role scoped to an administrative unit (for example User Administrator) is not tenant-wide, so report the scope next to the holder and treat a holder without a returned scope as scope "unverified", never as tenant-wide. Read users, service principals and role-assignable groups (`@odata.type` user, servicePrincipal or group). For a group principal, read the group as described under "Groups that hold a role" below. Also read eligible PIM assignments (`roleManagement/directory/roleEligibilitySchedules`) where the tenant licence allows, and label them eligible rather than active. GDAP and legacy DAP partner access is **not** listed here, because the partner's security groups live in the partner tenant. |
 | Service principals and their owner | `cipp_list_enterprise_apps` with `tenantFilter` set to the tenant | Admin tier. Gives the app name and the owning tenant (`appOwnerOrganizationId`). `includeBuiltIn` defaults to false, so Microsoft first-party service principals are hidden. Join the role-assignment principal IDs to this list; for any principal it does not return, read `servicePrincipals/{id}` through Graph. |
 | MSP's GDAP access to the tenant ("MSP has GA?") | `cipp-official`: `SearchTools`, `GetToolInfo`, `ListGraphRequest` against the partner tenant: `tenantRelationships/delegatedAdminRelationships` (filter on the customer tenant ID and active status), then `delegatedAdminRelationships/{id}/accessAssignments` | Partner-side read. A relationship counts as GA only if an access assignment with `status` active has `accessDetails.unifiedRoles` that include the Global Administrator template ID. Report an assignment in any other status (for example pending or error) as "GA assignment not active", not as current access. `cipp_list_gdap_invites` shows pending invites. Do not use `cipp_list_gdap_roles`: it lists CIPP's available GDAP role mappings, not per-tenant relationships. |
 | Other partners (a reseller's delegated admin relationship) | Not readable through these tools | Visible only on the customer side: Microsoft 365 admin center > Settings > Partner relationships. Treat as an operator-supplied column, and list it under Gaps. |
 | Licence and purchase path | `cipp_list_licenses`, `cipp_list_csp_licenses`, `pax8-list-subscriptions` | For the defederate-or-migrate call. |
+
+**Groups that hold a role.** For every role-assignable group that holds a privileged role, read four paths and report each one, naming the group:
+
+| Path | Read | Report as |
+|------|------|-----------|
+| Active members | `groups/{id}/transitiveMembers` | Holding the role through the group |
+| Eligible members | PIM for Groups eligibility schedules (`identityGovernance/privilegedAccess/group/eligibilitySchedules` filtered on the group ID) with `accessId` `member` | Eligible for the role through the group |
+| Active owners | `groups/{id}/owners` | "Group owner (can add members)", not a role holder |
+| Eligible owners | The same eligibility schedules with `accessId` `owner` | "Eligible group owner (can add members)", not a role holder |
+
+Owners matter because an owner can add anyone, including themselves, to a group that holds Global Administrator; report them in their own column, never as role holders and never dropped. Where a path cannot be read, mark that path "unverified" for the group, never "none".
 
 Anything admin tier (`microsoft_graph_get`, `ListGraphRequest`, `cipp_list_enterprise_apps`) needs admin access to that connector. If the operator lacks it, say which column of the table could not be filled instead of guessing.
 
@@ -59,7 +70,7 @@ Use `microsoft_graph_suggest_queries` for the exact query form rather than writi
 For each tenant:
 
 1. List domains and mark any with `authenticationType` Federated. For those, record the `issuerUri` and `passiveSignInUri` host. A GoDaddy hostname there is a strong signal. Treat it as a heuristic until the operator has compared it against one tenant known to be affected.
-2. List Global Administrator holders in the tenant and split them into user and service principal. For each service principal record display name, application ID and `appOwnerOrganizationId`.
+2. List Global Administrator holders in the tenant, split them into user and service principal, and include users who hold it through a group (active or eligible, naming the group). For each service principal record display name, application ID and `appOwnerOrganizationId`.
 3. When a service principal holds Global Administrator and its owning tenant is not the client's own or the MSP's, flag it "externally owned GA service principal". Flag "reseller-controlled" only when that owning tenant matches a reseller tenant ID the operator supplied, or the federation host or partner relationship evidence ties it to the reseller. Microsoft first-party and other vendor apps also have external owners, so name the owner where known and never call them reseller control without that match.
 4. Record "MSP has GA?" from the partner-side GDAP read, not from the tenant role list: yes only if an active MSP GDAP relationship for this tenant has an active access assignment with the Global Administrator role, or a named MSP user in the tenant holds it today. Legacy DAP can also grant the MSP Global Administrator without any GDAP assignment, and neither read shows it. Before recording "no", ask the operator to check Partner Center (Customers > the client > Admin relationships) for a legacy DAP relationship and record the answer; without that check record "no GDAP GA; DAP not checked". If the partner-side read is not available, record "not readable", never "no".
 5. Record "Other partner relationships" as supplied by the operator from Settings > Partner relationships in the customer's admin center (a reseller such as GoDaddy shows up there), or "not readable".
@@ -70,8 +81,8 @@ Repeat the role read for every privileged role the tenant shows, not just Global
 
 ### 3. Output table
 
-| Client | Tenant | Federated domains (IdP host) | GA holders (user / SP) | MSP has GA? (GDAP) | Other privileged SP holders | Other partner relationships | Recommended path | Ticket |
-|--------|--------|------------------------------|------------------------|--------------------|-----------------------------|-----------------------------|------------------|--------|
+| Client | Tenant | Federated domains (IdP host) | GA holders (user / SP; active or eligible; via group) | Owners of GA groups (active / eligible) | MSP has GA? (GDAP) | Other privileged SP holders | Other partner relationships | Recommended path | Ticket |
+|--------|--------|------------------------------|-------------------------------------------------------|------------------------------------------|--------------------|-----------------------------|-----------------------------|------------------|--------|
 
 Finish with a list of tenants the audit could not read and why. Mark anything unverified as unverified.
 

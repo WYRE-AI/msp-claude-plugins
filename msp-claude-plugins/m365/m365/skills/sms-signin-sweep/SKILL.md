@@ -26,9 +26,9 @@ Sources: the [CCB advisory](https://ccb.belgium.be/advisories/warning-multiple-b
 
 ## Anti-triggers
 
-- **A known or suspected account takeover** — use `secops-pack-bec-response` and `secops-pack-containment-playbooks`. This skill hands findings to them; it does not run the response.
-- **General per-user MFA coverage, risky users, inbox rules, Conditional Access** — use `m365-security` (single tenant) or `cipp-security` (every tenant).
-- **Enforcing an authentication-methods baseline across tenants** — that is `cipp-standards`, after this sweep says what the baseline should be.
+- **A known or suspected account takeover**: use `secops-pack-bec-response` and `secops-pack-containment-playbooks`. This skill hands findings to them; it does not run the response.
+- **General per-user MFA coverage, risky users, inbox rules, Conditional Access**: use `m365-security` (single tenant) or `cipp-security` (every tenant).
+- **Enforcing an authentication-methods baseline across tenants**: that is `cipp-standards`, after this sweep says what the baseline should be.
 
 ## Untrusted data and approval
 
