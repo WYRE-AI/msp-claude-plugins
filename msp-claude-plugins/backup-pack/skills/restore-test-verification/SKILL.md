@@ -118,26 +118,26 @@ report the strongest type found as a separate column. Score it per protected sys
 client so a service manager sees which clients have gone longest without proof
 of recovery.
 
-Each system gets exactly one state, from the age of its newest qualifying
-evidence against the tier window (the same rule for every evidence type):
+Each system gets exactly one state. Check the rules in this order and stop at
+the first one that matches, so no system can fall into two states:
 
-| State | Meaning |
-|---|---|
-| Current | Newest qualifying evidence is no older than 75% of the window (recent evidence stays Current even when a source's history is incomplete). Not used for a Tier 3 system whose only qualifying evidence is type 3 screenshots; that is Continuous only |
-| Continuous only | Tier 3 only: the only qualifying evidence found is type 3 screenshot verification, newest within the window, with no type 1, 2 or 4 evidence. It says the system is covered by automated verification, not by a restore drill |
-| Due | Newest qualifying evidence is older than 75% of the window and no older than the window, and every checked source returned its complete history |
-| Overdue | Every checked source returned its complete history and the newest qualifying evidence is older than the window, or (Tier 1 and 2 only) no type 1, 2 or 4 evidence exists but screenshots do |
-| Unable to verify | No qualifying evidence was found but a checked source could not show its full history (see the table below), or the connector exposes no restore history, or the newest qualifying evidence is older than 75% of the window and a checked source could not show its full history |
-| Never tested | No type 1-4 evidence found, and every source checked returned its complete history |
+| Order | State | Matches when |
+|---|---|---|
+| 1 | Continuous only | Tier 3 only: no type 1, 2 or 4 evidence, and the newest type 3 screenshot verification is within the window. This holds whether or not every source returned its complete history and whatever the screenshot's age inside the window. It says the system is covered by automated verification, not by a restore drill |
+| 2 | Current | Newest qualifying evidence is no older than 75% of the window. Recent evidence stays Current even when a source's history is incomplete |
+| 3 | Due | Newest qualifying evidence is older than 75% of the window and no older than the window, and every checked source returned its complete history |
+| 4 | Overdue | Every checked source returned its complete history, and either the newest qualifying evidence is older than the window or (Tier 1 and 2 only) no type 1, 2 or 4 evidence exists but screenshots do |
+| 5 | Never tested | No type 1-4 evidence found, and every checked source returned its complete history |
+| 6 | Unable to verify | None of the rules above matched: a checked source could not show its full history (see the table below), or the connector exposes no restore history and no other source supplied qualifying evidence |
 
-For Tier 1 and 2, screenshot verification alone does not make a system
-Current. Apply the Overdue fallback for screenshots (when history is complete;
-otherwise Unable to verify) only when no type 1, 2 or
-4 evidence exists at all; a recent type 2 boot verification makes the system
-Current or Due by its own age, with or without screenshots. A Tier 3 screenshot
-older than the window is Overdue like any other evidence (Unable to verify if a
-checked source's history is incomplete). A Tier 3 screenshot within the window,
-with no type 1, 2 or 4 evidence, is Continuous only.
+For Tier 1 and 2, screenshots are not qualifying evidence, so they never make a
+system Current or Due; they only decide between Overdue (complete history) and
+Unable to verify (incomplete history) when no type 1, 2 or 4 evidence exists. A
+recent type 2 boot verification makes the system Current or Due by its own age,
+with or without screenshots. Evidence from the PSA or documentation (a validated
+restore or drill ticket) is qualifying evidence like any other, so a connector
+that exposes no restore history leads to Unable to verify only when those
+sources hold nothing either.
 
 Client roll-up: the client takes the worst state among its Tier 1 systems, then
 Tier 2, then Tier 3, in the order Never tested, Overdue, Unable to verify, Due,
@@ -189,8 +189,8 @@ Do not fabricate test dates or pass/fail status.
    separately.
 3. Classify against the criticality-tiered cadence table: current, continuous
    only (Tier 3 screenshot-only), due, overdue, unable to verify, or never-tested.
-4. Report never-tested Tier 1 systems first, then overdue Tier 1, then the rest in
-   descending criticality/staleness order.
+4. Report Tier 1 systems first, then Tier 2, then Tier 3, each in the order
+   never-tested, overdue, unable to verify, due, continuous only, current.
 
 ### Weekly recency roll-up
 
@@ -219,9 +219,11 @@ Do not fabricate test dates or pass/fail status.
 - **No backup/BCDR connector connected:** stop and say so; do not fabricate restore
   history.
 - **A connector doesn't expose restore/screenshot history via its API:** report job
-  health normally (per `backup-job-health`) and mark restore-test status "unable to
-  verify — connector does not expose restore-test history" rather than assuming
-  untested or omitting the system from the report.
+  health normally (per `backup-job-health`) and look for qualifying evidence in the
+  PSA or documentation; it sets the state by the ordered rules above. Only when
+  none is found, mark restore-test status "unable to verify: connector does not
+  expose restore-test history" rather than assuming untested or omitting the
+  system from the report.
 - **Criticality tier unknown for a given system:** state that the default (Tier 2)
   cadence was applied pending a documented criticality classification, rather than
   guessing a tier silently.

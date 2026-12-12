@@ -109,21 +109,25 @@ so, rather than assuming untested or silently omitting it.
    documentation platform if a classification exists, otherwise apply the default
    Tier 2 cadence and state explicitly that a default was applied.
 
-5. Classify each system against its cadence, one state each: current (newest
-   qualifying evidence within 75% of the tier's window, excluding Tier 3 systems
-   whose only evidence is screenshots, which are continuous only), continuous only (Tier 3
-   only: the only qualifying evidence is screenshot verification within the
-   window), due (past 75% and within the window, complete history), overdue (past
-   the window with complete history, or, for Tier 1 and 2, no type 1, 2 or 4
-   evidence but screenshots exist and history is complete), unable to verify (no
-   qualifying evidence found but the history was incomplete or not exposed, or the newest
-   evidence is older than 75% of the window and a checked source's history is
-   incomplete), or never-tested (no evidence of any kind in complete history).
-   Overdue and due require complete history; recent evidence stays current.
+5. Classify each system against its cadence with the ordered rules in
+   `restore-test-verification`. Check them in this order and stop at the first
+   match, so each system gets exactly one state:
+   1. continuous only: Tier 3, no type 1, 2 or 4 evidence, newest screenshot
+      within the window (whatever its age inside the window and whether or not
+      history is complete);
+   2. current: newest qualifying evidence within 75% of the window, even if a
+      source's history is incomplete;
+   3. due: newest qualifying evidence past 75% and within the window, complete
+      history;
+   4. overdue: complete history, and the newest qualifying evidence is past the
+      window or (Tier 1 and 2) only screenshots exist;
+   5. never-tested: no evidence of any kind, complete history;
+   6. unable to verify: anything else (incomplete or unexposed history with no
+      rule above matched).
 
-6. Rank findings: never-tested Tier 1 first, then unable-to-verify Tier 1, then
-   overdue Tier 1, then never-tested/overdue Tier 2 and 3, then due-soon systems,
-   then continuous-only and current systems as a summary count.
+6. Rank findings by tier (Tier 1, then 2, then 3) and within a tier in the order
+   never-tested, overdue, unable to verify, due; give continuous-only and current
+   systems as a summary count.
 
 7. Roll the per-system states up per client using the worst Tier 1 state first,
    and check the PSA for an existing open drill ticket before drafting one.
