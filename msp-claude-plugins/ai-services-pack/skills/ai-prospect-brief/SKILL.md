@@ -60,9 +60,11 @@ Read these when generating or when a person asks what the skill produces:
   `{{msp}}`, and `{{msp_contact}}`; `contract_version: 2`.
 - `claims-policy.md`: Allowed claim patterns, forbidden claims, hedging, and
   numbered safety rules C1 to Cn for Marketing's style checker.
-- `voice.md`: Warm, plain-spoken, no fear. Headline case for slide titles,
-  sentence case for body. Oxford comma, no em dashes, CMOS 17 numbers, no
-  exclamation points. Angela's per-MSP style defaults override this file.
+- `voice.md`: Warm, plain-spoken, no fear. Speak at the audience's level for
+  non-technical SMB owners, and explain needed jargon in everyday words the
+  first time it appears. Headline case for slide titles, sentence case for
+  body. Oxford comma, no em dashes, CMOS 17 numbers, no exclamation points.
+  Angela's per-MSP style defaults override this file.
 - `prospect-fit.md`: Machine-readable fit rubric (`rubric_version: 2`),
   eligibility floor, small-number suppression, and reason templates.
 

@@ -20,8 +20,7 @@ in exported decks, so these rules apply to them too.
 ## Tone
 
 - Warm and direct. Sound like a trusted advisor, not a pitch deck.
-- Plain words over jargon. When a technical term is needed, pair it with a
-  short plain gloss.
+- Speak at the audience's level. Write for non-technical SMB owners in plain language. Avoid unexplained jargon: if a technical term is needed, explain it in a few everyday words the first time it appears.
 - Confident without pressure. No urgency, scarcity, or shame.
 - Optimistic about a careful pilot, not about dramatic transformation.
 
