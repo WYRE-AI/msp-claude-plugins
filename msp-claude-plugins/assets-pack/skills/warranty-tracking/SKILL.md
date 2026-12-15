@@ -47,6 +47,8 @@ to catch before it becomes a support problem.
   `scalepad-lifecycle-manager` for anything scoped to that tool.
 - **Looking up one asset's record** — use `itglue-configurations` or
   `hudu-assets`; this skill sweeps warranty state across a fleet.
+- **Field-level docs vs live inventory, or a proposed doc change set** —
+  use `environment-doc-sync` / `/assets-pack:doc-sync`.
 
 ## Discovering available tools first
 
