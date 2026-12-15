@@ -10,58 +10,68 @@ For each domain (endpoints, network, identity, backup, contacts/sites):
 | ... | | | |
 
 Partial means truncated pages, missing admin-tier audit tools, or
-permission errors. Say which.
+permission errors. Say which. Do not classify New or Gone for a domain
+while either required inventory for that classification is Partial or
+Not assessed.
 
 ## Drift report (per client)
 
 ```
 Environment Doc Sync: [Client]
 Run: [timestamp]  Staleness threshold: [N] days  Doc system: [IT Glue|Hudu|PSA CI]
-Sources checked: [list]  Unavailable: [list]
+Proposal ID: [proposalId]  Sources checked: [list]  Unavailable: [list]
 
-NEW (observed, undocumented): [count]
+NEW (observed, undocumented; doc inventory complete): [count]
 - [identity]  Observed: [fields] via [tool] at [time]  Evidence: Observed
 
-CHANGED: [count]
+CHANGED (both sides complete with positive evidence): [count]
 - [identity]  field [name]
   Documented: [value] ([doc tool], updated [time])
   Observed: [value] ([live tool] at [time])
   Evidence: Observed + Documented
 
-GONE (documented, not seen): [count]
+GONE (documented, not seen; live inventory complete): [count]
 - [identity]  Documented: [summary] ([doc tool], updated [time])
   Confidence: [low|medium] - [why not seen is not proof of absence]
-  Evidence: Documented; live side Not assessed or not matched
+  Live inventory complete: yes
+  Evidence: Documented; live side searched and complete
 
 STALE (record older than threshold, no field conflict): [count]
 - [identity]  last updated [time]  ([doc tool])
 
 NOT ASSESSED
-- [domain or field]: [reason]
+- [domain or field]: [reason, including truncated or incomplete inventory]
 ```
+
+Never list an item under Gone when the live inventory for that domain is
+truncated or unavailable. Never list an item under New when the doc
+inventory for that domain is truncated or unavailable. Those stay under
+NOT ASSESSED.
 
 ## Proposed change set
 
 Group by client, then by action. Each item needs an ID for approval.
+IDs use `CS-<clientSlug>-<proposalId>-<n>`. A new proposalId invalidates
+prior approvals.
 
 ```
-CHANGE SET: [Client]  (pending approval; nothing applied)
+CHANGE SET: [Client]  proposalId: [proposalId]  (pending approval; nothing applied)
 
 CREATE
-- CS-[n]: create [record type] [suggested name]
+- CS-[clientSlug]-[proposalId]-[n]: create [record type] [suggested name]
   Fields: [non-secret field = value, ...]
   Evidence: [tool, timestamp]  Platform: [Hudu|IT Glue|manual]
 
 UPDATE FIELD
-- CS-[n]: update [record id/name] field [name]
+- CS-[clientSlug]-[proposalId]-[n]: update [record id/name] field [name]
   From (documented): [value]
   To (observed): [value]
   Evidence: [tool, timestamp]  Platform: [...]
   Apply via: [exact tool name, or "manual - no write tool exposed"]
 
 ARCHIVE CANDIDATE
-- CS-[n]: archive [record id/name]
-  Reason: Gone with [confidence] confidence; [note]
+- CS-[clientSlug]-[proposalId]-[n]: archive [record id/name]
+  Reason: Gone with [confidence] confidence; live inventory complete
   Apply via: [archive tool, or "manual - no archive tool / would require delete"]
 ```
 
@@ -85,8 +95,8 @@ sessions.
 DRAFT TICKET: [Client]
 Title: Doc sync: [short topic]
 Body:
-  Change set items: CS-[n], ...
-  Why human needed: [ambiguous match | archive review | no write tool]
+  Change set items: CS-[clientSlug]-[proposalId]-[n], ...
+  Why human needed: [ambiguous match | archive review | no write tool | IT Glue publish]
   Evidence (non-secret): ...
   Suggested next step: ...
 ```
@@ -94,13 +104,19 @@ Body:
 ## Apply report (after approval)
 
 ```
-APPLY: [Platform]  approved items: CS-[...]
+APPLY: [Platform]  approved items: CS-[clientSlug]-[proposalId]-[...]
 Approval: MSP chat message in this session naming these CS-IDs and this platform
-- CS-[n]: [tool] -> success | failure ([error with secrets redacted]) | skipped (not approved)
+Proposal ID verified (still the last presented set): [proposalId]
+- CS-[...]: [tool] -> success | failure ([error with secrets redacted]) | skipped (not approved)
+  Visibility: staged (not live until human publish) | live | n/a
 Secrets written: none
 Platforms touched this step: [one]
 Client IDs verified before each write: [ids]
+Pending human follow-up: [IT Glue publish in UI for docs still staged, if any]
 ```
+
+For IT Glue section creates/updates, always mark Visibility as staged and
+list publish under Pending human follow-up. Do not call `publish_document`.
 
 Quote tool or API error text only after redacting credentials, tokens, and
 other secrets. A failure message never carries a password or key into the

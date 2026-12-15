@@ -46,8 +46,8 @@ do not invent a tool.
 |---|---|---|
 | Read orgs / configs / docs / flexible assets | `search_organizations`, `get_organization`, `search_configurations`, `get_configuration`, `search_documents`, `get_document`, `list_document_folders`, `list_document_sections`, `list_flexible_asset_types`, `search_flexible_assets`, `itglue_health_check` | Configurations and flexible assets are the main doc records for assets |
 | Password metadata only | `search_passwords` | Admin tier. Metadata only. Never call `get_password` |
-| Approved document writes | `create_document`, `create_document_section`, `update_document_section`, `unarchive_document` | After MSP chat approval naming CS-IDs and platform IT Glue. Scope every write to the resolved organization ID |
-| Publish (visibility) | `publish_document` | Needs its own explicit approval line that names the CS-ID and says to publish; a generic apply approval does not cover it |
+| Approved document writes | `create_document`, `create_document_section`, `update_document_section`, `unarchive_document` | After MSP chat approval naming CS-IDs and platform IT Glue. Scope every write to the resolved organization ID. Section edits are staged until a human publishes |
+| Publish (visibility) | `publish_document` | **Out of scope for this skill.** Document-wide publish can expose other pending edits. Leave publish to a human who verifies the full pending revision. Report section writes as staged, not live |
 | Approved archive (documents) | `archive_document` | Soft hide. Prefer over any delete |
 | **Gap: configuration create / update / archive** | None exposed in the classified Conduit surface (20 tools) | Propose configuration field creates/updates/archives in the change set and draft a ticket; do not invent `create_configuration`, `update_configuration`, or `archive_configuration` |
 | **Gap: flexible asset create / update** | None exposed | Same: propose only |

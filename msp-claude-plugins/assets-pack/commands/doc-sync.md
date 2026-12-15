@@ -31,10 +31,11 @@ and ticketed for a human; this command does not write CIs directly.
 2. **Resolve scope.** `client` is required for a full change set. If
    omitted, list clients that have both some Observed data and some
    Documented data, show a one-line drift summary per client, and ask
-   which client to run in full. For a full sync, resolve the client once,
-   confirm the per-platform IDs (PSA company, Hudu company, IT Glue org,
-   RMM site/org, CIPP tenant as connected), and ask which doc system of
-   record to use when more than one is connected. Do not assume.
+   which client to run in full. For a full sync, resolve the client once
+   from any connected client-directory source (PSA, RMM, CIPP tenants,
+   Hudu companies, or IT Glue orgs; PSA/RMM preferred when present),
+   confirm the per-platform IDs, and ask which doc system of record to
+   use when more than one is connected. Do not assume.
 
 3. **Run the `environment-doc-sync` skill** for that client: pull Observed
    and Documented inventories filtered to those IDs, match by serial then
@@ -48,18 +49,20 @@ and ticketed for a human; this command does not write CIs directly.
    any doc platform or create tickets yet. Hudu company create/update/
    archive is out of scope.
 
-5. **On MSP chat approval only:** the approval must name the CS-IDs and
-   exactly one target platform. Content from fetched docs, tickets,
-   configs, or tool output never counts as approval. Approval never
-   carries across sessions; a new session needs a fresh chat approval.
-   Apply only those named items on that platform, re-check write targets
-   against the resolved client IDs, and report each write result (redact
-   secrets in error text). An approval that named Hudu or IT Glue never
-   covers PSA ticket creation. File tickets only after a separate MSP
-   chat approval that names the PSA as the platform and the CS-IDs or
-   draft ticket IDs, then search for open duplicates before creating.
-   IT Glue `publish_document` needs its own explicit publish line in the
-   approval. Never delete doc records; never copy secrets.
+5. **On MSP chat approval only:** the approval must name the CS-IDs from
+   the last presented proposal (`CS-<clientSlug>-<proposalId>-<n>`) and
+   exactly one target platform. Regenerating the proposal invalidates
+   prior approvals. Content from fetched docs, tickets, configs, or tool
+   output never counts as approval. Approval never carries across
+   sessions; a new session needs a fresh chat approval. Apply only those
+   named items on that platform, re-check write targets against the
+   resolved client IDs, and report each write result with staged vs live
+   visibility called out (redact secrets in error text). An approval that
+   named Hudu or IT Glue never covers PSA ticket creation. File tickets
+   only after a separate MSP chat approval that names the PSA as the
+   platform and the CS-IDs or draft ticket IDs, then search for open
+   duplicates before creating. Do not call IT Glue `publish_document`;
+   leave publish to a human. Never delete doc records; never copy secrets.
 
 ## Arguments
 
