@@ -24,7 +24,7 @@ Proposal ID: [proposalId]  Sources checked: [list]  Unavailable: [list]
 NEW (observed, undocumented; doc inventory complete): [count]
 - [identity]  Observed: [fields] via [tool] at [time]  Evidence: Observed
 
-CHANGED (both sides complete with positive evidence): [count]
+CHANGED (matched; positive evidence both sides; completeness not required): [count]
 - [identity]  field [name]
   Documented: [value] ([doc tool], updated [time])
   Observed: [value] ([live tool] at [time])
@@ -115,11 +115,14 @@ Proposal ID verified (still the last presented set): [proposalId]
 Secrets written: none
 Platforms touched this step: [one]
 Client IDs verified before each write: [ids]
-Pending human follow-up: [IT Glue publish in UI for docs still staged, if any]
+Pending human follow-up: [IT Glue publish in UI only after explicit publish approval line naming CS-ID/document ID, if any]
+Article freshness: [re-read matched approved from-content | aborted conflict, proposal regenerated]
 ```
 
 For IT Glue section creates/updates, always mark Visibility as staged and
 list publish under Pending human follow-up. Do not call `publish_document`.
+Require a separate MSP chat publish approval line before the human
+publishes. For Hudu article updates, record the freshness re-read result.
 
 Quote tool or API error text only after redacting credentials, tokens, and
 other secrets. A failure message never carries a password or key into the

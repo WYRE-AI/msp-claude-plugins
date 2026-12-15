@@ -6,9 +6,10 @@ description: >
  produces a field-level drift report, a proposed doc change set, and draft PSA
  tickets for human judgment. Covers RMM inventory, network gear, M365/Entra
  posture, backup jobs, and PSA contacts or sites against IT Glue, Hudu, or PSA
- configuration items used as the doc system. Read-only by default; applies only
- explicitly approved writes, one platform at a time; archives never delete;
- never copies secrets.
+  configuration items used as the doc system (IT Glue flexible-asset values
+  are not read). Read-only by default; applies only explicitly approved
+  writes, one platform at a time; archives never delete; never copies
+  secrets.
 when_to_use: >-
  Use when: keep docs updated, environment doc sync, documentation drift,
  undocumented devices, doc vs live compare, field-level doc accuracy,
@@ -131,10 +132,24 @@ Nothing here has been run against a live tenant.
 9. **IT Glue publish is human-only.** Do not call `publish_document` from
    this skill. Section creates and updates leave staged content that is
    not yet live for readers; report those outcomes as staged, not as live
-   documentation changes. Leave publication to a human who can verify the
-   full pending document revision in IT Glue (a document-wide publish can
-   also expose other pending edits). `unarchive_document` still needs the
-   CS-ID named explicitly in the MSP's chat approval for platform IT Glue.
+   documentation changes. A human may publish in the IT Glue UI only after
+   verifying the full pending document revision and only after the MSP's
+   own chat message in this session names the relevant CS-ID (or document
+   ID) and an explicit publish approval line. A generic apply approval
+   does not cover publish. `unarchive_document` still needs the CS-ID
+   named explicitly in the MSP's chat approval for platform IT Glue.
+10. **No flexible-asset value reads.** Do not call `search_flexible_assets`
+    in this skill. That read-tier tool can return password-type field
+    values into the session before any report redaction. Treat IT Glue
+    flexible-asset domains as Not assessed; use configurations, documents,
+    and articles for Documented evidence instead.
+11. **Hudu article writes are plain text and freshness-checked.** Before
+    `hudu_update_article` or `hudu_create_article`, escape or sanitize
+    every imported field value so it is stored as plain text (no raw HTML
+    or markdown from connector output). Immediately before apply, re-read
+    the target article; if the body no longer matches the reviewed
+    "from" content in the approved change set, abort that item, do not
+    overwrite, and regenerate the proposal for the MSP.
 
 ## Discover tools first
 
@@ -170,8 +185,8 @@ last-updated timestamp (honor an explicit override).
 |---|---|---|
 | Endpoints and servers | RMM device inventory, OS, firmware, IPs, serials, warranty, installed agents | IT Glue configurations; Hudu assets; Halo/Autotask/CW configuration items when those are the doc system |
 | Network / firewall / Wi-Fi | Auvik, Domotz, Meraki (GET-only), RMM network devices | Same doc systems as above |
-| M365 / Entra | CIPP and/or microsoft-graph: users, licenses, domains, MFA posture | Flexible assets, articles, or PSA notes that document the tenant |
-| Backup jobs | Cove, Datto BCDR, Axcient, Acronis, Datto SaaS Protection as connected | Backup schedule flexible assets / articles / PSA assets |
+| M365 / Entra | CIPP and/or microsoft-graph: users, licenses, domains, MFA posture | Articles, documents, or PSA notes that document the tenant (IT Glue flexible assets are Not assessed; rule 10) |
+| Backup jobs | Cove, Datto BCDR, Axcient, Acronis, Datto SaaS Protection as connected | Backup schedule articles / documents / PSA assets (not IT Glue flexible-asset values) |
 | PSA contacts and sites | Autotask / Halo / ConnectWise company, contact, and site-capable reads | Matching doc contacts, locations, or company profile fields |
 
 Match records by serial first, then hostname (normalized), then primary
@@ -184,10 +199,10 @@ For each client, classify every compared object or field:
 | Class | Meaning |
 |---|---|
 | **New** | Observed in a live system, no matching doc record, and the documentation inventory for that domain is complete (not truncated, not permission-blocked). If the doc inventory is partial or unavailable, classify as Not assessed, not New |
-| **Changed** | Matched record with positive evidence from both sides, at least one compared field differs, and both the live and doc inventories that supplied those records are complete. Show doc value, observed value, and source tool with timestamp. Keep Changed when both sides have positive evidence even if other domains are partial |
+| **Changed** | Matched record with positive evidence from both sides and at least one compared field differs. Show doc value, observed value, and source tool with timestamp. Completeness is not required for Changed: keep known differences even when either inventory is later truncated or partial. Completeness is required only to infer absence (New/Gone) |
 | **Gone** | Documented, not seen in any connected live source, and the live inventory for that domain is complete. Include a confidence note: not seen is not the same as does not exist. If the live inventory is truncated, partial, or unavailable, classify as Not assessed, not Gone, and never propose archive from an incomplete live pull |
-| **Stale** | Matched and field-equal (or not field-compared), both sides complete for that match, but doc `updated_at` older than the staleness threshold |
-| **Not assessed** | Missing connector, truncated page, permission gap, or incomplete inventory that would make New/Gone unsafe |
+| **Stale** | Matched and field-equal (or not field-compared), but doc `updated_at` older than the staleness threshold |
+| **Not assessed** | Missing connector, truncated page, permission gap, incomplete inventory that would make New/Gone unsafe, or flexible-asset domains (rule 10) |
 
 ## Workflow
 
@@ -221,12 +236,16 @@ For each client, classify every compared object or field:
 9. **On that approval:** apply only the named CS-IDs on that one
    platform, and only if the proposalId still matches the last presented
    set. Re-check write targets against the resolved client IDs before
-   each call. Report each result with staged vs live visibility. Skip
-   anything not named. Do not create PSA tickets in the same step as a
-   Hudu or IT Glue approval. File tickets only after a separate MSP chat
-   approval that names the PSA as the platform and the CS-IDs or draft
-   ticket IDs, then search for open duplicates before creating. Do not
-   call `publish_document`.
+   each call. For Hudu article updates, re-read the article and confirm
+   the current body still matches the approved "from" content; on
+   conflict, abort and regenerate the proposal (rule 11). Report each
+   result with staged vs live visibility. Skip anything not named. Do
+   not create PSA tickets in the same step as a Hudu or IT Glue approval.
+   File tickets only after a separate MSP chat approval that names the
+   PSA as the platform and the CS-IDs or draft ticket IDs, then search
+   for open duplicates before creating. Do not call `publish_document`;
+   list human publish only after an explicit publish approval line
+   (rule 9).
 
 ## Output
 

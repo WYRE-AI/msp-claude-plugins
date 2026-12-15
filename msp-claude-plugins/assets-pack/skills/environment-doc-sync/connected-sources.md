@@ -44,13 +44,14 @@ do not invent a tool.
 
 | Role | Tools | Notes |
 |---|---|---|
-| Read orgs / configs / docs / flexible assets | `search_organizations`, `get_organization`, `search_configurations`, `get_configuration`, `search_documents`, `get_document`, `list_document_folders`, `list_document_sections`, `list_flexible_asset_types`, `search_flexible_assets`, `itglue_health_check` | Configurations and flexible assets are the main doc records for assets |
+| Read orgs / configs / docs | `search_organizations`, `get_organization`, `search_configurations`, `get_configuration`, `search_documents`, `get_document`, `list_document_folders`, `list_document_sections`, `itglue_health_check` | Configurations and documents are the Documented sources for this skill |
 | Password metadata only | `search_passwords` | Admin tier. Metadata only. Never call `get_password` |
+| **Do not call** | `search_flexible_assets`, `list_flexible_asset_types` | Read-tier flexible-asset search can return password-type field values into the session. Flexible-asset domains are Not assessed here |
 | Approved document writes | `create_document`, `create_document_section`, `update_document_section`, `unarchive_document` | After MSP chat approval naming CS-IDs and platform IT Glue. Scope every write to the resolved organization ID. Section edits are staged until a human publishes |
-| Publish (visibility) | `publish_document` | **Out of scope for this skill.** Document-wide publish can expose other pending edits. Leave publish to a human who verifies the full pending revision. Report section writes as staged, not live |
+| Publish (visibility) | `publish_document` | **Out of scope for this skill.** Do not call it. A human may publish in the IT Glue UI only after verifying the full pending revision and only after an MSP chat message with an explicit publish approval line naming the CS-ID or document ID |
 | Approved archive (documents) | `archive_document` | Soft hide. Prefer over any delete |
 | **Gap: configuration create / update / archive** | None exposed in the classified Conduit surface (20 tools) | Propose configuration field creates/updates/archives in the change set and draft a ticket; do not invent `create_configuration`, `update_configuration`, or `archive_configuration` |
-| **Gap: flexible asset create / update** | None exposed | Same: propose only |
+| **Gap: flexible asset create / update** | None exposed; reads also out of scope for this skill | Propose only via ticket if the MSP tracks FA outside this sync |
 | **Gap: contacts** | No contact tools | Contact data is not directly readable; treat PSA contacts as Observed and IT Glue contact completeness as Not assessed unless returned inside another record |
 | **Gap: locations** | No location tools | Use organization fields only |
 
@@ -62,7 +63,7 @@ Never call `delete_document` or `delete_document_section`.
 |---|---|---|
 | Read | `hudu_list_companies`, `hudu_get_company`, `hudu_list_assets`, `hudu_get_asset`, `hudu_list_asset_layouts`, `hudu_get_asset_layout`, `hudu_list_articles`, `hudu_get_article`, `hudu_list_websites`, `hudu_get_website`, `hudu_list_folders`, `hudu_list_relations`, `hudu_list_activity_logs` | Primary asset and article reads. Filter assets, articles, and websites to the resolved Hudu company ID |
 | Password metadata | `hudu_list_asset_passwords` | Admin tier. Never call `hudu_get_asset_password` |
-| Approved writes | `hudu_create_asset`, `hudu_update_asset`, `hudu_create_article`, `hudu_update_article`, `hudu_create_website`, `hudu_update_website` | After MSP chat approval naming CS-IDs and platform Hudu. One platform at a time. Always set or verify the target company ID matches the resolved client |
+| Approved writes | `hudu_create_asset`, `hudu_update_asset`, `hudu_create_article`, `hudu_update_article`, `hudu_create_website`, `hudu_update_website` | After MSP chat approval naming CS-IDs and platform Hudu. One platform at a time. Always set or verify the target company ID matches the resolved client. For article create/update: escape imported values as plain text, and before update re-read the article and abort if the body no longer matches the approved "from" content |
 | Approved archive | `hudu_archive_asset`, `hudu_archive_article` | Prefer archive. Never call `hudu_delete_asset`, `hudu_delete_article`, `hudu_delete_website`, `hudu_delete_company`, or `hudu_delete_asset_password` |
 | **Out of scope: company-level writes** | Do not call `hudu_create_company`, `hudu_update_company`, or `hudu_archive_company` | Company create/update/archive can hide or reshape a whole client's documentation set. Leave company-level work to a human outside this skill |
 

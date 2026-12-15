@@ -66,7 +66,11 @@ and ticketed for a human; this command does not write CIs directly.
    only after a separate MSP chat approval that names the PSA as the
    platform and the CS-IDs or draft ticket IDs, then search for open
    duplicates before creating. Do not call IT Glue `publish_document`;
-   leave publish to a human. Never delete doc records; never copy secrets.
+   a human may publish only after an explicit publish approval line in
+   chat. Escape imported values as plain text on Hudu article writes, and
+   re-read articles before update to confirm the approved "from" content
+   is still current. Never call `search_flexible_assets`. Never delete
+   doc records; never copy secrets.
 
 ## Arguments
 
