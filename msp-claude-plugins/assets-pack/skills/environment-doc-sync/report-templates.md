@@ -65,9 +65,11 @@ ARCHIVE CANDIDATE
   Apply via: [archive tool, or "manual - no archive tool / would require delete"]
 ```
 
-Never include password values, PSKs, or config dumps. For password
-metadata gaps, say e.g. "password record missing for linked asset" or
-"username present, URL missing."
+Never include password values, PSKs, config dumps, or credentials found in
+free-text notes or article bodies. Redact those as
+`[redacted: <kind> present]`. For password metadata gaps, say e.g.
+"password record missing for linked asset" or "username present, URL
+missing."
 
 ## Draft PSA tickets
 
@@ -90,7 +92,13 @@ Body:
 
 ```
 APPLY: [Platform]  approved items: CS-[...]
-- CS-[n]: [tool] -> success | failure ([error]) | skipped (not approved)
+Approval: MSP chat message in this session naming these CS-IDs and this platform
+- CS-[n]: [tool] -> success | failure ([error with secrets redacted]) | skipped (not approved)
 Secrets written: none
 Platforms touched this step: [one]
+Client IDs verified before each write: [ids]
 ```
+
+Quote tool or API error text only after redacting credentials, tokens, and
+other secrets. A failure message never carries a password or key into the
+report.

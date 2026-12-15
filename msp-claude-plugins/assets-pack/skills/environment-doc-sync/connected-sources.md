@@ -25,8 +25,8 @@ do not invent a tool.
 
 | Connector | Read tools | Notes |
 |---|---|---|
-| CIPP | `cipp_list_tenants`, `cipp_get_tenant_details`, `cipp_list_users`, `cipp_list_licenses`, `cipp_list_csp_licenses`, `cipp_list_mfa_users`, `cipp_list_domain_health`, `cipp_list_conditional_access_policies` | Multi-tenant. Prefer for fleet MSP work |
-| microsoft-graph | `microsoft_graph_suggest_queries`, then `microsoft_graph_get`; `microsoft_graph_list_properties` for schema | Single-tenant RAG loop. Never invent Graph URLs. Do not call `request_access` unless the user asks |
+| CIPP | `cipp_list_tenants`, `cipp_get_tenant_details`, `cipp_list_users`, `cipp_list_licenses`, `cipp_list_csp_licenses`, `cipp_list_mfa_users`, `cipp_list_domain_health`, `cipp_list_conditional_access_policies` | Multi-tenant. Bind every call to the resolved tenant ID for this client; never mix tenants in one change set |
+| microsoft-graph | `microsoft_graph_suggest_queries`, then `microsoft_graph_get`; `microsoft_graph_list_properties` for schema | Single-tenant RAG loop. Never invent Graph URLs. Do not call `request_access` unless the user asks. Confirm the signed-in tenant matches the resolved client before using results |
 
 ## Backup (observed)
 
@@ -36,7 +36,7 @@ do not invent a tool.
 | Datto BCDR | `datto_bcdr_list_devices`, `datto_bcdr_get_device`, `datto_bcdr_list_assets`, `datto_bcdr_list_backups`, `datto_bcdr_list_activity` | Appliance and backup history |
 | Datto SaaS Protection | `datto_saas_list_domains`, `datto_saas_list_seats`, `datto_saas_list_applications`, `datto_saas_get_backup_stats` | SaaS seat and domain coverage |
 | Axcient | `axcient_list_clients`, `axcient_list_devices`, `axcient_list_devices_by_client`, `axcient_get_device`, `axcient_get_job_history` | Client-scoped devices and job history |
-| Acronis | `acronis_search`, `acronis_fetch_tenant`, `acronis_fetch_tenants_batch` | Tenant-oriented; map carefully to the MSP client |
+| Acronis | `acronis_search`, `acronis_fetch_tenant`, `acronis_fetch_tenants_batch` | Tenant-oriented; map to the resolved client tenant ID and drop any result whose tenant does not match |
 
 ## Documentation systems
 
@@ -46,7 +46,8 @@ do not invent a tool.
 |---|---|---|
 | Read orgs / configs / docs / flexible assets | `search_organizations`, `get_organization`, `search_configurations`, `get_configuration`, `search_documents`, `get_document`, `list_document_folders`, `list_document_sections`, `list_flexible_asset_types`, `search_flexible_assets`, `itglue_health_check` | Configurations and flexible assets are the main doc records for assets |
 | Password metadata only | `search_passwords` | Admin tier. Metadata only. Never call `get_password` |
-| Approved document writes | `create_document`, `create_document_section`, `update_document_section`, `publish_document`, `unarchive_document` | After explicit approval |
+| Approved document writes | `create_document`, `create_document_section`, `update_document_section`, `unarchive_document` | After MSP chat approval naming CS-IDs and platform IT Glue. Scope every write to the resolved organization ID |
+| Publish (visibility) | `publish_document` | Needs its own explicit approval line that names the CS-ID and says to publish; a generic apply approval does not cover it |
 | Approved archive (documents) | `archive_document` | Soft hide. Prefer over any delete |
 | **Gap: configuration create / update / archive** | None exposed in the classified Conduit surface (20 tools) | Propose configuration field creates/updates/archives in the change set and draft a ticket; do not invent `create_configuration`, `update_configuration`, or `archive_configuration` |
 | **Gap: flexible asset create / update** | None exposed | Same: propose only |
@@ -59,10 +60,11 @@ Never call `delete_document` or `delete_document_section`.
 
 | Role | Tools | Notes |
 |---|---|---|
-| Read | `hudu_list_companies`, `hudu_get_company`, `hudu_list_assets`, `hudu_get_asset`, `hudu_list_asset_layouts`, `hudu_get_asset_layout`, `hudu_list_articles`, `hudu_get_article`, `hudu_list_websites`, `hudu_get_website`, `hudu_list_folders`, `hudu_list_relations`, `hudu_list_activity_logs` | Primary asset and article reads |
+| Read | `hudu_list_companies`, `hudu_get_company`, `hudu_list_assets`, `hudu_get_asset`, `hudu_list_asset_layouts`, `hudu_get_asset_layout`, `hudu_list_articles`, `hudu_get_article`, `hudu_list_websites`, `hudu_get_website`, `hudu_list_folders`, `hudu_list_relations`, `hudu_list_activity_logs` | Primary asset and article reads. Filter assets, articles, and websites to the resolved Hudu company ID |
 | Password metadata | `hudu_list_asset_passwords` | Admin tier. Never call `hudu_get_asset_password` |
-| Approved writes | `hudu_create_asset`, `hudu_update_asset`, `hudu_create_article`, `hudu_update_article`, `hudu_create_company`, `hudu_update_company`, `hudu_create_website`, `hudu_update_website` | After approval, one platform at a time |
-| Approved archive | `hudu_archive_asset`, `hudu_archive_article`, `hudu_archive_company` | Prefer archive. Never call `hudu_delete_asset`, `hudu_delete_article`, `hudu_delete_website`, `hudu_delete_company`, or `hudu_delete_asset_password` |
+| Approved writes | `hudu_create_asset`, `hudu_update_asset`, `hudu_create_article`, `hudu_update_article`, `hudu_create_website`, `hudu_update_website` | After MSP chat approval naming CS-IDs and platform Hudu. One platform at a time. Always set or verify the target company ID matches the resolved client |
+| Approved archive | `hudu_archive_asset`, `hudu_archive_article` | Prefer archive. Never call `hudu_delete_asset`, `hudu_delete_article`, `hudu_delete_website`, `hudu_delete_company`, or `hudu_delete_asset_password` |
+| **Out of scope: company-level writes** | Do not call `hudu_create_company`, `hudu_update_company`, or `hudu_archive_company` | Company create/update/archive can hide or reshape a whole client's documentation set. Leave company-level work to a human outside this skill |
 
 Do not call `hudu_update_asset_layout` from this skill (schema blast radius).
 
@@ -70,9 +72,9 @@ Do not call `hudu_update_asset_layout` from this skill (schema blast radius).
 
 | Connector | Read (docs / contacts / sites) | Write path for CI updates | Notes |
 |---|---|---|---|
-| Autotask | `autotask_search_companies`, `autotask_search_contacts`, `autotask_search_configuration_items`, `autotask_get_company_site_configuration` | **Gap:** no configuration-item create/update tool in the classified surface | Propose CI field updates; draft tickets. Ticket create after approval: `autotask_create_ticket` (duplicate search first) |
-| ConnectWise Manage | `cw_search_companies`, `cw_get_company`, `cw_search_contacts`, `cw_get_contact`, `cw_search_configurations`, `cw_get_configuration` | **Gap:** no configuration create/update tool | Propose only. Tickets: `cw_create_ticket` after approval |
-| HaloPSA | `halopsa_clients_list`, `halopsa_clients_get`, `halopsa_clients_search`, `halopsa_assets_list`, `halopsa_assets_get`, `halopsa_assets_search`, `halopsa_assets_list_types` | **Gap:** no asset create/update tool; write surface is tickets/clients only | Propose asset field updates; draft tickets via `halopsa_tickets_create` after approval. **Gap:** no dedicated sites list/get tool in the classified read set; site placement on assets is Not assessed unless the asset payload includes it |
+| Autotask | `autotask_search_companies`, `autotask_search_contacts`, `autotask_search_configuration_items`, `autotask_get_company_site_configuration` | **Gap:** no configuration-item create/update tool | Propose CI field updates only; file a draft PSA ticket for a human to apply. Never invent a CI write. Ticket create after MSP chat approval: `autotask_create_ticket` (duplicate search first). Filter every search by the resolved company ID |
+| ConnectWise Manage | `cw_search_companies`, `cw_get_company`, `cw_search_contacts`, `cw_get_contact`, `cw_search_configurations`, `cw_get_configuration` | **Gap:** no configuration create/update tool | Propose CI updates only; ticket for a human. Tickets: `cw_create_ticket` after MSP chat approval. Filter by the resolved company ID |
+| HaloPSA | `halopsa_clients_list`, `halopsa_clients_get`, `halopsa_clients_search`, `halopsa_assets_list`, `halopsa_assets_get`, `halopsa_assets_search`, `halopsa_assets_list_types` | **Gap:** no asset create/update tool; write surface is tickets/clients only | Propose asset field updates only; ticket via `halopsa_tickets_create` after MSP chat approval. Filter assets by the resolved client ID. **Gap:** no dedicated sites list/get tool in the classified read set; site placement on assets is Not assessed unless the asset payload includes it |
 
 ## Optional enrichment (never required)
 
@@ -89,4 +91,4 @@ Do not call `hudu_update_asset_layout` from this skill (schema blast radius).
 | HaloPSA | `halopsa_tickets_create` | `halopsa_tickets_list` / search |
 | Syncro / others | Only if discovery returns a create-ticket tool | Same duplicate rule |
 
-Never put secrets in ticket bodies. Reference change-set item IDs and non-secret evidence only.
+Never put secrets in ticket bodies or error quotes. Reference change-set item IDs and non-secret evidence only. Redact credentials found in free text or API errors before quoting.
