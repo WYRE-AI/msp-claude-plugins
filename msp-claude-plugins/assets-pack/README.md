@@ -71,9 +71,9 @@ primary source of truth for "what devices exist" on the Observed side.
   (RMM, network, M365/Entra, backup, PSA contacts/sites) against the doc
   system (IT Glue, Hudu, or PSA CIs), producing a New/Changed/Gone/Stale
   drift report, a proposed create/update/archive change set, and draft
-  tickets. Read-only until the MSP approves specific items; archive never
-  delete; secrets never copied. Nothing here has been run against a live
-  tenant
+  tickets. Read-only until the MSP's own chat message names the change-set
+  IDs and exactly one platform; archive never delete; secrets never
+  copied. Nothing here has been run against a live tenant
 
 **Agents**
 - `warranty-status-auditor`  - portfolio-wide (or single-client) warranty

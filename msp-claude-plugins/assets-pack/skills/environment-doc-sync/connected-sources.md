@@ -84,6 +84,10 @@ Do not call `hudu_update_asset_layout` from this skill (schema blast radius).
 
 ## Ticket creation (approval only)
 
+PSA ticket creates need their own MSP chat approval that names the PSA as
+the platform and the CS-IDs or draft ticket IDs. An approval that named
+Hudu or IT Glue never covers ticket creation. One platform per approval.
+
 | PSA | Create tool | Before create |
 |---|---|---|
 | Autotask | `autotask_create_ticket` | Search open duplicates with `autotask_search_tickets` |

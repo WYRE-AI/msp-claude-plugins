@@ -75,8 +75,11 @@ missing."
 
 Only for items that need a human (ambiguous identity match, archive
 candidate, or apply-via-manual gap). Default output is draft text. Create
-a ticket only after the MSP approves that draft and an open-duplicate
-search returns none.
+a ticket only after the MSP's own chat message in this session names the
+PSA as the platform and the CS-IDs or draft ticket IDs to file, and an
+open-duplicate search returns none. An approval that named Hudu or IT
+Glue never covers ticket creation. Approval does not carry across
+sessions.
 
 ```
 DRAFT TICKET: [Client]
