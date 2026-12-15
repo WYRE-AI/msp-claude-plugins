@@ -34,13 +34,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Run OpenCodeReview
-        uses: alibaba/open-code-review@375f64cd6f67a48a135da83cfcf59c52669a09cb  # v1.13.3
+        uses: alibaba/open-code-review@182898cf522da3d04157b422752d028417974e19  # v1.12.12 (v1.13.3 install path is broken: /usr/local/bin/ocr not found)
         with:
-          ocr_version: '1.13.3'
-          llm_url: ${{ secrets.OCR_LLM_URL }}
-          llm_auth_token: ${{ secrets.OCR_LLM_AUTH_TOKEN }}
-          llm_model: ${{ secrets.OCR_LLM_MODEL }}
-          llm_use_anthropic: ${{ secrets.OCR_LLM_USE_ANTHROPIC }}
+          llm_url: https://wyre-foundry-ocr.cognitiveservices.azure.com/openai/v1/chat/completions
+          llm_auth_token: ${{ secrets.AZURE_OPENAI_OCR_API_KEY }}
+          llm_model: gpt-5-mini
+          llm_use_anthropic: 'false'
+          llm_auth_header: authorization
+          llm_extra_body: '{"reasoning_effort": "low"}'
           github_token: ${{ secrets.GITHUB_TOKEN }}
           sticky_summary: 'true'
           incremental: 'true'
