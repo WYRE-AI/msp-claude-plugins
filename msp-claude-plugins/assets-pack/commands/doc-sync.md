@@ -67,10 +67,12 @@ and ticketed for a human; this command does not write CIs directly.
    platform and the CS-IDs or draft ticket IDs, then search for open
    duplicates before creating. Do not call IT Glue `publish_document`;
    a human may publish only after an explicit publish approval line in
-   chat. Escape imported values as plain text on Hudu article writes, and
-   re-read articles before update to confirm the approved "from" content
-   is still current. Never call `search_flexible_assets`. Never delete
-   doc records; never copy secrets.
+   chat. On every Hudu write (articles, assets, websites, asset fields,
+   any free-text field), HTML-escape `<`, `>`, and `&`, and neutralize
+   markdown links and images. Re-read articles before update to confirm
+   the approved "from" content is still current. Never call
+   `search_flexible_assets`. Never delete doc records; never copy
+   secrets.
 
 ## Arguments
 

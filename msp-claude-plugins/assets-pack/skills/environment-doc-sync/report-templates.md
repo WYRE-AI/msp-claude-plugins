@@ -116,13 +116,17 @@ Secrets written: none
 Platforms touched this step: [one]
 Client IDs verified before each write: [ids]
 Pending human follow-up: [IT Glue publish in UI only after explicit publish approval line naming CS-ID/document ID, if any]
-Article freshness: [re-read matched approved from-content | aborted conflict, proposal regenerated]
+Hudu plain-text escape applied: [yes: HTML-escaped < > & and markdown links/images neutralized on all written free-text fields]
+Article freshness: [re-read matched approved from-content | aborted conflict, proposal regenerated | n/a]
 ```
 
 For IT Glue section creates/updates, always mark Visibility as staged and
 list publish under Pending human follow-up. Do not call `publish_document`.
 Require a separate MSP chat publish approval line before the human
-publishes. For Hudu article updates, record the freshness re-read result.
+publishes. For every Hudu write, confirm imported free-text was
+HTML-escaped (`<`, `>`, `&`) and markdown links/images were neutralized
+(rule 11). For Hudu article updates, also record the freshness re-read
+result.
 
 Quote tool or API error text only after redacting credentials, tokens, and
 other secrets. A failure message never carries a password or key into the

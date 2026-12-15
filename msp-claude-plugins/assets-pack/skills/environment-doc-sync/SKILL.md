@@ -143,13 +143,19 @@ Nothing here has been run against a live tenant.
     values into the session before any report redaction. Treat IT Glue
     flexible-asset domains as Not assessed; use configurations, documents,
     and articles for Documented evidence instead.
-11. **Hudu article writes are plain text and freshness-checked.** Before
-    `hudu_update_article` or `hudu_create_article`, escape or sanitize
-    every imported field value so it is stored as plain text (no raw HTML
-    or markdown from connector output). Immediately before apply, re-read
-    the target article; if the body no longer matches the reviewed
-    "from" content in the approved change set, abort that item, do not
-    overwrite, and regenerate the proposal for the MSP.
+11. **Hudu writes are plain text and article freshness-checked.** Before
+    any Hudu create or update (`hudu_create_article`,
+    `hudu_update_article`, `hudu_create_asset`, `hudu_update_asset`,
+    `hudu_create_website`, `hudu_update_website`, including asset custom
+    fields and any other free-text field), HTML-escape every imported
+    value so `<`, `>`, and `&` become `&lt;`, `&gt;`, and `&amp;`, and
+    neutralize markdown link and image syntax (for example turn
+    `[label](url)` and `![alt](url)` into plain text without a clickable
+    or embeddable target) so content pulled from other systems cannot
+    inject markup or links. Immediately before an article update,
+    re-read the target article; if the body no longer matches the
+    reviewed "from" content in the approved change set, abort that item,
+    do not overwrite, and regenerate the proposal for the MSP.
 
 ## Discover tools first
 
@@ -236,10 +242,12 @@ For each client, classify every compared object or field:
 9. **On that approval:** apply only the named CS-IDs on that one
    platform, and only if the proposalId still matches the last presented
    set. Re-check write targets against the resolved client IDs before
-   each call. For Hudu article updates, re-read the article and confirm
-   the current body still matches the approved "from" content; on
-   conflict, abort and regenerate the proposal (rule 11). Report each
-   result with staged vs live visibility. Skip anything not named. Do
+   each call. On every Hudu write, HTML-escape `<`, `>`, and `&` and
+   neutralize markdown links and images in imported free-text (rule 11).
+   For Hudu article updates, re-read the article and confirm the current
+   body still matches the approved "from" content; on conflict, abort
+   and regenerate the proposal (rule 11). Report each result with staged
+   vs live visibility. Skip anything not named. Do
    not create PSA tickets in the same step as a Hudu or IT Glue approval.
    File tickets only after a separate MSP chat approval that names the
    PSA as the platform and the CS-IDs or draft ticket IDs, then search
