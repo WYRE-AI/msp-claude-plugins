@@ -62,9 +62,15 @@ Nothing here has been run against a live tenant.
    example Hudu, IT Glue, or the PSA). Change-set IDs must be unique to
    that proposal and client, using the form
    `CS-<clientSlug>-<proposalId>-<n>` (for example
-   `CS-acme-20261215a-3`). Regenerating or re-presenting a change set
-   requires a new `proposalId` and invalidates every prior approval for
-   the old IDs; never apply an approval against a regenerated proposal.
+   `CS-acme-cipp12-20261215a-3`). Derive `clientSlug` from the resolved
+   client's display name: lowercase, strip punctuation, collapse spaces
+   and hyphens to a single hyphen, then append a short stable platform ID
+   from the directory used to resolve the client (for example
+   `-cipp12`, `-hudu34`, `-itg56`, or a PSA/RMM company ID suffix). That
+   suffix keeps two clients whose names normalize the same way from
+   sharing a slug. Regenerating or re-presenting a change set requires a
+   new `proposalId` and invalidates every prior approval for the old IDs;
+   never apply an approval against a regenerated proposal.
    Apply only those named IDs on that one platform, then stop and report.
    Finish and report one platform before asking for another. An approval
    that named Hudu or IT Glue never covers PSA ticket creation; ticket
@@ -78,12 +84,18 @@ Nothing here has been run against a live tenant.
 3. **Bind every read and write to the resolved client.** Resolve the client
    once (name lookup, then confirm the mapping). Record the platform IDs
    for that client (for example PSA company ID, Hudu company ID, IT Glue
-   organization ID, RMM site or org ID, CIPP tenant ID). Filter every
-   subsequent query and every write target by those IDs. Never write data
-   fetched for one client into another client's records. If a returned
-   record's client/company/org/tenant ID does not match the resolved set,
-   abort that item, leave it Not assessed or as a draft ticket, and do not
-   copy its fields into another client's change set.
+   organization ID, RMM site or org ID, CIPP tenant ID). When mapping that
+   resolved entry onto another connected platform, require exactly one
+   match. If that platform returns zero matches or several matches, stop
+   and ask the MSP before any inventory pull or write (for example one
+   CIPP tenant name that matches two Hudu companies). Match CIPP tenants
+   by exact tenant name or exact primary domain only, never by substring.
+   Filter every subsequent query and every write target by the confirmed
+   IDs. Never write data fetched for one client into another client's
+   records. If a returned record's client/company/org/tenant ID does not
+   match the resolved set, abort that item, leave it Not assessed or as a
+   draft ticket, and do not copy its fields into another client's change
+   set.
 4. **Archive, never delete.** Prefer archive tools. Never call delete tools
    on documentation records (`hudu_delete_*`, `delete_document`,
    `delete_document_section`, or any permanent delete). If the only exposed
@@ -136,9 +148,12 @@ Nothing here has been run against a live tenant.
    before pulling inventory: PSA company/client list, RMM org/site list,
    CIPP tenant list, Hudu company list, or IT Glue organization search.
    PSA or RMM is preferred when present, but identity-only or docs-only
-   stacks are valid. If the name matches more than one client, stop and
-   ask. Confirm and record the per-platform IDs for that client (rule 3)
-   before any inventory pull.
+   stacks are valid. If the name matches more than one client in that
+   directory, stop and ask. Then map onto every other connected platform
+   and require exactly one match on each; on zero or several matches, stop
+   and ask (rule 3). For CIPP, match only on exact tenant name or exact
+   primary domain. Build the unique `clientSlug` (rule 2), confirm and
+   record the per-platform IDs, and only then pull inventory.
 4. Ask the MSP which system is the documentation system of record when
    more than one of IT Glue, Hudu, or PSA configuration items / assets
    holds records for this client. Do not assume or default to the richest

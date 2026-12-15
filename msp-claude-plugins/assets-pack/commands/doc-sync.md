@@ -33,9 +33,13 @@ and ticketed for a human; this command does not write CIs directly.
    Documented data, show a one-line drift summary per client, and ask
    which client to run in full. For a full sync, resolve the client once
    from any connected client-directory source (PSA, RMM, CIPP tenants,
-   Hudu companies, or IT Glue orgs; PSA/RMM preferred when present),
-   confirm the per-platform IDs, and ask which doc system of record to
-   use when more than one is connected. Do not assume.
+   Hudu companies, or IT Glue orgs; PSA/RMM preferred when present). Map
+   onto every other connected platform and require exactly one match on
+   each; stop and ask on zero or several. Match CIPP by exact tenant name
+   or exact primary domain only. Build a unique `clientSlug` (normalized
+   name plus a stable platform ID suffix), confirm the per-platform IDs,
+   and ask which doc system of record to use when more than one is
+   connected. Do not assume.
 
 3. **Run the `environment-doc-sync` skill** for that client: pull Observed
    and Documented inventories filtered to those IDs, match by serial then

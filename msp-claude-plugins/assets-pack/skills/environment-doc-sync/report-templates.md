@@ -51,8 +51,11 @@ NOT ASSESSED.
 ## Proposed change set
 
 Group by client, then by action. Each item needs an ID for approval.
-IDs use `CS-<clientSlug>-<proposalId>-<n>`. A new proposalId invalidates
-prior approvals.
+IDs use `CS-<clientSlug>-<proposalId>-<n>`. `clientSlug` is the normalized
+client display name (lowercase, no punctuation, spaces/hyphens collapsed)
+plus a stable platform ID suffix from the resolving directory so two
+clients that normalize the same stay distinct. A new proposalId
+invalidates prior approvals.
 
 ```
 CHANGE SET: [Client]  proposalId: [proposalId]  (pending approval; nothing applied)

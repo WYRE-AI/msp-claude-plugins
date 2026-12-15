@@ -25,7 +25,7 @@ do not invent a tool.
 
 | Connector | Read tools | Notes |
 |---|---|---|
-| CIPP | `cipp_list_tenants`, `cipp_get_tenant_details`, `cipp_list_users`, `cipp_list_licenses`, `cipp_list_csp_licenses`, `cipp_list_mfa_users`, `cipp_list_domain_health`, `cipp_list_conditional_access_policies` | Multi-tenant. Bind every call to the resolved tenant ID for this client; never mix tenants in one change set |
+| CIPP | `cipp_list_tenants`, `cipp_get_tenant_details`, `cipp_list_users`, `cipp_list_licenses`, `cipp_list_csp_licenses`, `cipp_list_mfa_users`, `cipp_list_domain_health`, `cipp_list_conditional_access_policies` | Multi-tenant. Resolve by exact tenant name or exact primary domain only, never substring. Bind every call to the resolved tenant ID; when mapping that tenant to Hudu/IT Glue/PSA/RMM, require exactly one match or stop and ask |
 | microsoft-graph | `microsoft_graph_suggest_queries`, then `microsoft_graph_get`; `microsoft_graph_list_properties` for schema | Single-tenant RAG loop. Never invent Graph URLs. Do not call `request_access` unless the user asks. Confirm the signed-in tenant matches the resolved client before using results |
 
 ## Backup (observed)
