@@ -27,10 +27,11 @@ Until this is published, path-depend the PR branch from a workspace or `file:` s
 
 In this repo, the same package is a workspace-style folder at `packages/mcp-clef-guardrails`. After publish, switch to the npm name above.
 
-Credentials (never commit keys; store in Infisical Internal):
+Credentials (never commit keys; store in Infisical Internal). Pass them explicitly when `process.env` is unavailable (for example Cloudflare Workers):
 
-- `CLOUDFLARE_ACCOUNT_ID`
-- `CLOUDFLARE_API_TOKEN` (Workers AI Read), or `CLOUDFLARE_AUTH_TOKEN`
+- `accountId` / `CLOUDFLARE_ACCOUNT_ID`
+- `apiToken` / `CLOUDFLARE_API_TOKEN` (Workers AI Read), or `CLOUDFLARE_AUTH_TOKEN`
+- optional `fetch` override if the runtime has no global `fetch`
 
 ## Import example
 

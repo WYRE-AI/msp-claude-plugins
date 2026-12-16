@@ -37,7 +37,9 @@ export function choice(
   criteria: ChoiceQuestion["criteria"],
 ): ChoiceQuestion {
   if (Array.isArray(criteria)) {
-    throw new TypeError("Choice criteria must be a map of labels to descriptions, not a list.");
+    throw new TypeError(
+      `Choice criteria must be a map of labels to descriptions, not a list (received array).`,
+    );
   }
   return { type: "choice", instructions, criteria };
 }

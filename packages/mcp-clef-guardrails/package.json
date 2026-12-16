@@ -40,7 +40,6 @@
     "url": "https://github.com/WYRE-AI/msp-claude-plugins/issues"
   },
   "homepage": "https://github.com/WYRE-AI/msp-claude-plugins/tree/main/packages/mcp-clef-guardrails",
-  "dependencies": {},
   "devDependencies": {
     "@types/node": "^20.11.0",
     "typescript": "^5.3.3",

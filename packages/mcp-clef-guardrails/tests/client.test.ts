@@ -60,6 +60,16 @@ describe("answersFromSystemOne", () => {
     expect(() =>
       answersFromSystemOne({ ...base, blast_radius: { score: Number.NEGATIVE_INFINITY } }),
     ).toThrow(/finite number/);
+    expect(() =>
+      answersFromSystemOne({
+        ...base,
+        action_class: {
+          choice: "read",
+          confidence: 0.9,
+          probabilities: { read: 1.5 },
+        },
+      }),
+    ).toThrow(/\[0, 1\]/);
   });
 });
 

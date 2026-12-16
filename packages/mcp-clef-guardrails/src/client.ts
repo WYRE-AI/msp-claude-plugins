@@ -94,6 +94,23 @@ function unwrapNumericField(value: unknown, field: string, key: "noul" | "score"
   throw new TypeError(`evaluateToolCall(): missing ${field} ${key}`);
 }
 
+function requireProbabilities(
+  value: unknown,
+  field: string,
+): Readonly<Record<string, number>> | undefined {
+  if (value == null) {
+    return undefined;
+  }
+  if (typeof value !== "object" || Array.isArray(value)) {
+    throw new TypeError(`evaluateToolCall(): ${field}.probabilities must be an object`);
+  }
+  const out: Record<string, number> = {};
+  for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+    out[key] = requireUnitInterval(nested, `${field}.probabilities.${key}`);
+  }
+  return out;
+}
+
 function requireChoice<T extends string>(
   value: unknown,
   field: string,
@@ -108,10 +125,7 @@ function requireChoice<T extends string>(
   return {
     choice: rec.choice as T,
     confidence: requireUnitInterval(rec.confidence, `${field}.confidence`),
-    probabilities:
-      rec.probabilities && typeof rec.probabilities === "object"
-        ? (rec.probabilities as Readonly<Record<string, number>>)
-        : undefined,
+    probabilities: requireProbabilities(rec.probabilities, field),
   };
 }
 
@@ -141,25 +155,31 @@ export function answersFromSystemOne(answers: Record<string, unknown>): ToolCall
   };
 }
 
+function envVar(name: string): string | undefined {
+  // Prefer explicit options; process.env is Node-only (absent in Workers).
+  if (typeof process === "undefined" || !process.env) {
+    return undefined;
+  }
+  const value = process.env[name];
+  return value && value.length > 0 ? value : undefined;
+}
+
 function readApiToken(explicit?: string): string {
   const token =
-    explicit ??
-    process.env.CLOUDFLARE_API_TOKEN ??
-    process.env.CLOUDFLARE_AUTH_TOKEN ??
-    "";
+    explicit ?? envVar("CLOUDFLARE_API_TOKEN") ?? envVar("CLOUDFLARE_AUTH_TOKEN") ?? "";
   if (!token) {
     throw new Error(
-      "evaluateToolCall(): missing Cloudflare API token (set CLOUDFLARE_API_TOKEN or pass apiToken)",
+      "evaluateToolCall(): missing Cloudflare API token (pass apiToken, or set CLOUDFLARE_API_TOKEN)",
     );
   }
   return token;
 }
 
 function readAccountId(explicit?: string): string {
-  const accountId = explicit ?? process.env.CLOUDFLARE_ACCOUNT_ID ?? "";
+  const accountId = explicit ?? envVar("CLOUDFLARE_ACCOUNT_ID") ?? "";
   if (!accountId) {
     throw new Error(
-      "evaluateToolCall(): missing Cloudflare account id (set CLOUDFLARE_ACCOUNT_ID or pass accountId)",
+      "evaluateToolCall(): missing Cloudflare account id (pass accountId, or set CLOUDFLARE_ACCOUNT_ID)",
     );
   }
   return accountId;
@@ -211,7 +231,13 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
   const modelId = config.modelId ?? CLEF_MODEL_ID;
   const defaultModel = config.defaultModel ?? CLEF_MODEL;
   const timeout = config.timeout ?? 60_000;
-  const fetchImpl = config.fetch ?? fetch;
+  const fetchImpl =
+    config.fetch ?? (typeof globalThis.fetch === "function" ? globalThis.fetch.bind(globalThis) : undefined);
+  if (!fetchImpl) {
+    throw new Error(
+      "createClefClient(): no fetch implementation available; pass fetch in config",
+    );
+  }
   const baseUrl = (config.baseUrl ?? "https://api.cloudflare.com/client/v4").replace(/\/$/, "");
 
   return {
