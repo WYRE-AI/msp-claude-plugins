@@ -328,6 +328,8 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
         const work = (async () => {
           const response = await fetchImpl(url, {
             method: "POST",
+            // Fail closed on redirects so a 307/308 to http: cannot resend guard state.
+            redirect: "error",
             headers: {
               Authorization: `Bearer ${apiToken}`,
               "Content-Type": "application/json",
