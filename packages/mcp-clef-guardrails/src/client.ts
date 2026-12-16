@@ -372,6 +372,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
           if (isAbortLike(err)) {
             throw new Error(
               `ClefClient.systemOne(): Workers AI request timed out after ${timeoutMs}ms`,
+              { cause: err },
             );
           }
           throw err;
