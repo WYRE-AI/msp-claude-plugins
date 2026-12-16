@@ -283,7 +283,13 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
             ...(controller ? { signal: controller.signal } : {}),
           });
         } catch (err) {
-          if (err instanceof Error && err.name === "AbortError") {
+          // Abort surfaces as AbortError, DOMException, or non-Error throwables
+          // depending on runtime/polyfill; match name case-insensitively.
+          const name =
+            err && typeof err === "object" && "name" in err
+              ? String((err as { name: unknown }).name)
+              : "";
+          if (/abort/i.test(name)) {
             throw new Error(
               `ClefClient.systemOne(): Workers AI request timed out after ${timeout}ms`,
             );
