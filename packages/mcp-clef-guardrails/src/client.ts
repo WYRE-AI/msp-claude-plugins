@@ -271,8 +271,10 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
       const model = request.model ?? defaultModel;
       const url = `${baseUrl}/accounts/${encodeURIComponent(accountId)}/ai/run/${modelId}`;
       const timeoutMs = timeout > 0 ? timeout : 0;
-      const hasAbort = timeoutMs > 0 && typeof AbortController !== "undefined";
-      const controller = hasAbort ? new AbortController() : undefined;
+      // Optional: some polyfills omit AbortController; skip timeout cancel then.
+      const AbortCtl = globalThis.AbortController;
+      const hasAbort = timeoutMs > 0 && typeof AbortCtl === "function";
+      const controller = hasAbort ? new AbortCtl() : undefined;
       const timer: ReturnType<typeof setTimeout> | undefined =
         controller && timeoutMs > 0
           ? setTimeout(() => controller.abort(), timeoutMs)
