@@ -169,7 +169,7 @@ function readApiToken(explicit?: string): string {
     explicit ?? envVar("CLOUDFLARE_API_TOKEN") ?? envVar("CLOUDFLARE_AUTH_TOKEN") ?? "";
   if (!token) {
     throw new Error(
-      "evaluateToolCall(): missing Cloudflare API token (pass apiToken, or set CLOUDFLARE_API_TOKEN)",
+      "createClefClient(): missing Cloudflare API token (pass apiToken in config, pass options.apiToken to evaluateToolCall, or set CLOUDFLARE_API_TOKEN)",
     );
   }
   return token;
@@ -179,13 +179,17 @@ function readAccountId(explicit?: string): string {
   const accountId = explicit ?? envVar("CLOUDFLARE_ACCOUNT_ID") ?? "";
   if (!accountId) {
     throw new Error(
-      "evaluateToolCall(): missing Cloudflare account id (pass accountId, or set CLOUDFLARE_ACCOUNT_ID)",
+      "createClefClient(): missing Cloudflare account id (pass accountId in config, pass options.accountId to evaluateToolCall, or set CLOUDFLARE_ACCOUNT_ID)",
     );
   }
   return accountId;
 }
 
-/** Collapse Cloudflare error payloads into a short, safe message for callers. */
+/**
+ * Collapse Cloudflare error payloads into a short, safe message for callers.
+ * Provider text may include user/provider content; we redact common secret
+ * patterns, normalize whitespace, and truncate.
+ */
 function safeApiErrorDetail(errors: unknown, fallback: string): string {
   const list = Array.isArray(errors) ? errors : [];
   const message =
@@ -197,7 +201,11 @@ function safeApiErrorDetail(errors: unknown, fallback: string): string {
       )
       .filter(Boolean)
       .join("; ") || fallback;
-  return message.replace(/\s+/g, " ").slice(0, 200);
+  const sanitized = message.replace(
+    /\b(?:token|api[_-]?key|password|secret|authorization|bearer)[:=]\S+/gi,
+    "[REDACTED]",
+  );
+  return sanitized.replace(/\s+/g, " ").slice(0, 200);
 }
 
 function unwrapWorkersAiBody(body: unknown): SystemOneResponse {
@@ -210,9 +218,12 @@ function unwrapWorkersAiBody(body: unknown): SystemOneResponse {
       ? (root.result as Record<string, unknown>)
       : root;
 
-  if (root.success === false) {
+  const rootFailed = root.success === false;
+  const payloadFailed = payload.success === false;
+  if (rootFailed || payloadFailed) {
+    const errors = rootFailed ? root.errors : payload.errors;
     throw new Error(
-      `evaluateToolCall(): ${safeApiErrorDetail(root.errors, "Workers AI request failed")}`,
+      `evaluateToolCall(): ${safeApiErrorDetail(errors, "Workers AI request failed")}`,
     );
   }
 
@@ -243,7 +254,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
   const fetchImpl = config.fetch ?? globalFetch;
   if (!fetchImpl) {
     throw new Error(
-      "createClefClient(): no fetch implementation available; pass fetch in config or polyfill global fetch",
+      "createClefClient(): no fetch implementation available; pass fetch in config or polyfill global fetch (Node >=18 / undici / node-fetch)",
     );
   }
   const baseUrl = (config.baseUrl ?? "https://api.cloudflare.com/client/v4").replace(/\/$/, "");
@@ -256,19 +267,29 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
       const controller = hasAbort ? new AbortController() : undefined;
       const timer = setTimeout(() => controller?.abort(), timeout);
       try {
-        const response = await fetchImpl(url, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${apiToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model,
-            state: request.state,
-            questions: request.questions,
-          }),
-          ...(controller ? { signal: controller.signal } : {}),
-        });
+        let response: Response;
+        try {
+          response = await fetchImpl(url, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              model,
+              state: request.state,
+              questions: request.questions,
+            }),
+            ...(controller ? { signal: controller.signal } : {}),
+          });
+        } catch (err) {
+          if (err instanceof Error && err.name === "AbortError") {
+            throw new Error(
+              `evaluateToolCall(): Workers AI request timed out after ${timeout}ms`,
+            );
+          }
+          throw err;
+        }
 
         const text = await response.text();
         let parsed: unknown;
@@ -300,6 +321,11 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
 /**
  * Ask Clef the fleet TOOL_CALL_QUESTIONS and compose the hard-gated decision in code.
  * Library only — callers (Conduit, *-mcp) own wiring and enforcement.
+ *
+ * When `options.client` is omitted, builds a Workers AI REST client via
+ * `createClefClient`. Pass `accountId`/`apiToken` (or `clientConfig`) explicitly
+ * on Workers and other non-Node hosts where `process.env` is unavailable; Node
+ * can rely on `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`.
  *
  * Throws `TypeError` when System One answers are missing or out of range (field name in
  * the message). Throws `Error` for missing credentials, network/HTTP failures, or

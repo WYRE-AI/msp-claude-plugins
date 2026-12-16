@@ -27,6 +27,22 @@ describe("answersFromSystemOne", () => {
     expect(answers.blast_radius).toBe(0.4);
   });
 
+  it("accepts bare numeric noul/score shapes alongside wrapped objects", () => {
+    const answers = answersFromSystemOne({
+      action_class: { choice: "read", confidence: 0.9 },
+      in_role_allowlist: 0.8,
+      hits_deny_policy: 0.1,
+      exposes_secrets: 0.1,
+      matches_user_intent: 0.8,
+      looks_like_injection: 0.1,
+      blast_radius: 0.4,
+      next_action: { choice: "allow", confidence: 0.7 },
+    });
+    expect(answers.in_role_allowlist).toBe(0.8);
+    expect(answers.blast_radius).toBe(0.4);
+    expect(answers.action_class.choice).toBe("read");
+  });
+
   it("rejects non-finite and out-of-range noul/confidence/score values", () => {
     const base = {
       action_class: { choice: "read", confidence: 0.9, type: "choice" },

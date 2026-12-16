@@ -73,4 +73,54 @@ describe("createClefClient", () => {
       }),
     ).rejects.toThrow(/403.*insufficient permissions/);
   });
+
+  it("redacts secret-like fragments in API error detail", async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          success: true,
+          result: {
+            success: false,
+            errors: [{ message: "auth failed token=supersecret api_key:abc123" }],
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    const client = createClefClient({
+      accountId: "acct_test",
+      apiToken: "token_test",
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+
+    await expect(
+      client.systemOne({
+        state: {},
+        questions: TOOL_CALL_QUESTIONS,
+      }),
+    ).rejects.toThrow(/\[REDACTED\].*\[REDACTED\]/);
+  });
+
+  it("maps AbortError to a timeout message", async () => {
+    const fetchMock = vi.fn(async () => {
+      const err = new Error("The operation was aborted");
+      err.name = "AbortError";
+      throw err;
+    });
+
+    const client = createClefClient({
+      accountId: "acct_test",
+      apiToken: "token_test",
+      timeout: 12_000,
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+
+    await expect(
+      client.systemOne({
+        state: {},
+        questions: TOOL_CALL_QUESTIONS,
+      }),
+    ).rejects.toThrow(/timed out after 12000ms/);
+  });
 });
