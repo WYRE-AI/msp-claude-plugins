@@ -91,7 +91,9 @@ function unwrapNumericField(value: unknown, field: string, key: "noul" | "score"
   if (value && typeof value === "object") {
     return (value as Record<string, unknown>)[key];
   }
-  throw new TypeError(`evaluateToolCall(): missing ${field} ${key}`);
+  throw new TypeError(
+    `evaluateToolCall(): ${field} is missing a numeric ${key} value (got ${typeof value})`,
+  );
 }
 
 function requireProbabilities(
@@ -169,7 +171,7 @@ function readApiToken(explicit?: string): string {
     explicit ?? envVar("CLOUDFLARE_API_TOKEN") ?? envVar("CLOUDFLARE_AUTH_TOKEN") ?? "";
   if (!token) {
     throw new Error(
-      "createClefClient(): missing Cloudflare API token (pass apiToken in config, pass options.apiToken to evaluateToolCall, or set CLOUDFLARE_API_TOKEN)",
+      "createClefClient(): missing Cloudflare API token — on Workers pass apiToken (or options.apiToken / clientConfig to evaluateToolCall); on Node set CLOUDFLARE_API_TOKEN",
     );
   }
   return token;
@@ -179,7 +181,7 @@ function readAccountId(explicit?: string): string {
   const accountId = explicit ?? envVar("CLOUDFLARE_ACCOUNT_ID") ?? "";
   if (!accountId) {
     throw new Error(
-      "createClefClient(): missing Cloudflare account id (pass accountId in config, pass options.accountId to evaluateToolCall, or set CLOUDFLARE_ACCOUNT_ID)",
+      "createClefClient(): missing Cloudflare account id — on Workers pass accountId (or options.accountId / clientConfig to evaluateToolCall); on Node set CLOUDFLARE_ACCOUNT_ID",
     );
   }
   return accountId;
@@ -263,9 +265,13 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
     async systemOne(request) {
       const model = request.model ?? defaultModel;
       const url = `${baseUrl}/accounts/${encodeURIComponent(accountId)}/ai/run/${modelId}`;
-      const hasAbort = typeof AbortController !== "undefined";
+      const timeoutMs = timeout > 0 ? timeout : 0;
+      const hasAbort = timeoutMs > 0 && typeof AbortController !== "undefined";
       const controller = hasAbort ? new AbortController() : undefined;
-      const timer = setTimeout(() => controller?.abort(), timeout);
+      const timer: ReturnType<typeof setTimeout> | undefined =
+        controller && timeoutMs > 0
+          ? setTimeout(() => controller.abort(), timeoutMs)
+          : undefined;
       try {
         let response: Response;
         try {
@@ -291,7 +297,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
               : "";
           if (/abort/i.test(name)) {
             throw new Error(
-              `ClefClient.systemOne(): Workers AI request timed out after ${timeout}ms`,
+              `ClefClient.systemOne(): Workers AI request timed out after ${timeoutMs}ms`,
             );
           }
           throw err;
@@ -318,7 +324,9 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
 
         return unwrapWorkersAiBody(parsed);
       } finally {
-        clearTimeout(timer);
+        if (timer !== undefined) {
+          clearTimeout(timer);
+        }
       }
     },
   };
