@@ -5,35 +5,48 @@
 
 export type NoulQuestion = {
   type: "noul";
-  instructions: string | null;
+  instructions: string;
   criteria?: { true?: string; false?: string };
 };
 
 export type ChoiceQuestion = {
   type: "choice";
-  instructions: string | null;
+  instructions: string;
   criteria: Readonly<Record<string, string | null>>;
 };
 
 export type ScoreQuestion = {
   type: "score";
-  instructions: string | null;
+  instructions: string;
   criteria: readonly (string | null)[];
 };
 
 export type Question = NoulQuestion | ChoiceQuestion | ScoreQuestion;
 
+function requireInstructions(instructions: string, builder: string): string {
+  if (typeof instructions !== "string" || instructions.trim().length === 0) {
+    throw new TypeError(
+      `${builder}(): instructions must be a non-empty string (Clef rejects null/empty)`,
+    );
+  }
+  return instructions;
+}
+
 /** Create a yes/no (noul) question. */
 export function noul(
-  instructions: string | null = null,
+  instructions: string,
   criteria?: NoulQuestion["criteria"],
 ): NoulQuestion {
-  return { type: "noul", instructions, criteria };
+  return {
+    type: "noul",
+    instructions: requireInstructions(instructions, "noul"),
+    criteria,
+  };
 }
 
 /** Create a named-option choice question. */
 export function choice(
-  instructions: string | null,
+  instructions: string,
   criteria: ChoiceQuestion["criteria"],
 ): ChoiceQuestion {
   if (Array.isArray(criteria)) {
@@ -51,12 +64,16 @@ export function choice(
       );
     }
   }
-  return { type: "choice", instructions, criteria };
+  return {
+    type: "choice",
+    instructions: requireInstructions(instructions, "choice"),
+    criteria,
+  };
 }
 
 /** Create an ordered-rubric score question (levels indexed from 0). */
 export function score(
-  instructions: string | null,
+  instructions: string,
   criteria: ScoreQuestion["criteria"],
 ): ScoreQuestion {
   if (!Array.isArray(criteria)) {
@@ -64,7 +81,11 @@ export function score(
       "Score criteria must be a list of descriptions indexed by score from zero, not a map.",
     );
   }
-  return { type: "score", instructions, criteria };
+  return {
+    type: "score",
+    instructions: requireInstructions(instructions, "score"),
+    criteria,
+  };
 }
 
 /** Workers AI model path for Clef. */

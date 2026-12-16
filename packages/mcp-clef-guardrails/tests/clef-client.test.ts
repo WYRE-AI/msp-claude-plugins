@@ -123,4 +123,88 @@ describe("createClefClient", () => {
       }),
     ).rejects.toThrow(/timed out after 12000ms/);
   });
+
+  it("aborts an outstanding fetch via the timeout signal", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+        return new Promise<Response>((_resolve, reject) => {
+          const signal = init?.signal;
+          if (!signal) {
+            reject(new Error("expected AbortSignal"));
+            return;
+          }
+          const onAbort = () => {
+            const err = new Error("The operation was aborted");
+            err.name = "AbortError";
+            reject(err);
+          };
+          if (signal.aborted) {
+            onAbort();
+            return;
+          }
+          signal.addEventListener("abort", onAbort, { once: true });
+        });
+      });
+
+      const client = createClefClient({
+        accountId: "acct_test",
+        apiToken: "token_test",
+        timeout: 25,
+        fetch: fetchMock as unknown as typeof fetch,
+      });
+
+      const pending = client.systemOne({
+        state: {},
+        questions: TOOL_CALL_QUESTIONS,
+      });
+      const expectation = expect(pending).rejects.toThrow(/timed out after 25ms/);
+      await vi.advanceTimersByTimeAsync(25);
+      await expectation;
+      expect(fetchMock).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("rejects non-HTTPS non-loopback baseUrl before sending credentials", () => {
+    expect(() =>
+      createClefClient({
+        accountId: "acct_test",
+        apiToken: "token_test",
+        baseUrl: "http://evil.example/v4",
+        fetch: vi.fn() as unknown as typeof fetch,
+      }),
+    ).toThrow(/must use https/);
+  });
+
+  it("falls back to the requested model when the provider omits model", async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          success: true,
+          result: {
+            answers: {
+              action_class: { choice: "read", confidence: 0.9 },
+            },
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    const client = createClefClient({
+      accountId: "acct_test",
+      apiToken: "token_test",
+      defaultModel: "clef-flash",
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+
+    const response = await client.systemOne({
+      state: {},
+      questions: TOOL_CALL_QUESTIONS,
+      model: "clef-flash",
+    });
+    expect(response.model).toBe("clef-flash");
+  });
 });

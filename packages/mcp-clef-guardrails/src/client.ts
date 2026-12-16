@@ -215,7 +215,45 @@ function safeApiErrorDetail(errors: unknown, fallback: string): string {
   return sanitized.replace(/\s+/g, " ").slice(0, 200);
 }
 
-function unwrapWorkersAiBody(body: unknown): SystemOneResponse {
+function isAbortLike(err: unknown): boolean {
+  const name =
+    err && typeof err === "object" && "name" in err
+      ? String((err as { name: unknown }).name)
+      : "";
+  const code =
+    err && typeof err === "object" && "code" in err
+      ? String((err as { code: unknown }).code)
+      : "";
+  return /abort/i.test(name) || code === "ABORT_ERR";
+}
+
+function assertHttpsBaseUrl(baseUrl: string): void {
+  let parsed: URL;
+  try {
+    parsed = new URL(baseUrl);
+  } catch {
+    throw new Error(`createClefClient(): invalid baseUrl (${baseUrl})`);
+  }
+  if (parsed.protocol === "https:") {
+    return;
+  }
+  const loopback =
+    parsed.protocol === "http:" &&
+    (parsed.hostname === "localhost" ||
+      parsed.hostname === "127.0.0.1" ||
+      parsed.hostname === "[::1]" ||
+      parsed.hostname === "::1");
+  if (!loopback) {
+    throw new Error(
+      "createClefClient(): baseUrl must use https: (http: allowed only for localhost/loopback tests)",
+    );
+  }
+}
+
+function unwrapWorkersAiBody(
+  body: unknown,
+  requestedModel: string,
+): SystemOneResponse {
   if (!body || typeof body !== "object") {
     throw new TypeError("ClefClient.systemOne(): Workers AI response was not an object");
   }
@@ -238,10 +276,11 @@ function unwrapWorkersAiBody(body: unknown): SystemOneResponse {
     throw new TypeError("ClefClient.systemOne(): Workers AI response missing answers");
   }
 
+  // Prefer provider-reported model; fall back to the request selector (not a hard-coded default).
   const model =
     typeof payload.model === "string" && payload.model.length > 0
       ? payload.model
-      : CLEF_MODEL;
+      : requestedModel;
 
   return {
     model,
@@ -265,6 +304,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
     );
   }
   const baseUrl = (config.baseUrl ?? "https://api.cloudflare.com/client/v4").replace(/\/$/, "");
+  assertHttpsBaseUrl(baseUrl);
 
   return {
     async systemOne(request) {
@@ -281,6 +321,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
           : undefined;
       try {
         let response: Response;
+        let text: string;
         try {
           response = await fetchImpl(url, {
             method: "POST",
@@ -295,18 +336,10 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
             }),
             ...(controller ? { signal: controller.signal } : {}),
           });
+          // Body reads can also reject on abort after headers arrive.
+          text = await response.text();
         } catch (err) {
-          // Abort surfaces as AbortError, DOMException, or non-Error throwables
-          // depending on runtime/polyfill; match name case-insensitively.
-          const name =
-            err && typeof err === "object" && "name" in err
-              ? String((err as { name: unknown }).name)
-              : "";
-          const code =
-            err && typeof err === "object" && "code" in err
-              ? String((err as { code: unknown }).code)
-              : "";
-          if (/abort/i.test(name) || code === "ABORT_ERR") {
+          if (isAbortLike(err)) {
             throw new Error(
               `ClefClient.systemOne(): Workers AI request timed out after ${timeoutMs}ms`,
             );
@@ -314,7 +347,6 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
           throw err;
         }
 
-        const text = await response.text();
         let parsed: unknown;
         try {
           parsed = text ? JSON.parse(text) : {};
@@ -333,7 +365,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
           );
         }
 
-        return unwrapWorkersAiBody(parsed);
+        return unwrapWorkersAiBody(parsed, model);
       } finally {
         if (timer !== undefined) {
           clearTimeout(timer);
