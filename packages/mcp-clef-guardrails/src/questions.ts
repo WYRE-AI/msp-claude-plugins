@@ -1,11 +1,108 @@
-import { choice, noul, score } from "@typesafe-ai/sdk";
+/**
+ * Local System One question builders (noul / choice / score).
+ * Shape matches Cloudflare Workers AI Clef (`@cf/cloudflare/clef`).
+ */
 
-/** Default System One model. Override per call if a pin is required. */
-export const JEV_MODEL = "jev-latest";
+export type NoulQuestion = {
+  type: "noul";
+  instructions: string;
+  criteria?: { true?: string; false?: string };
+};
+
+export type ChoiceQuestion = {
+  type: "choice";
+  instructions: string;
+  criteria: Readonly<Record<string, string | null>>;
+};
+
+export type ScoreQuestion = {
+  type: "score";
+  instructions: string;
+  criteria: readonly (string | null)[];
+};
+
+export type Question = NoulQuestion | ChoiceQuestion | ScoreQuestion;
+
+function requireInstructions(instructions: string, builder: string): string {
+  if (typeof instructions !== "string") {
+    throw new TypeError(
+      `${builder}(): instructions must be a non-empty string (Clef rejects null/empty)`,
+    );
+  }
+  const trimmed = instructions.trim();
+  if (trimmed.length === 0) {
+    throw new TypeError(
+      `${builder}(): instructions must be a non-empty string (Clef rejects null/empty)`,
+    );
+  }
+  return trimmed;
+}
+
+/** Create a yes/no (noul) question. */
+export function noul(
+  instructions: string,
+  criteria?: NoulQuestion["criteria"],
+): NoulQuestion {
+  return {
+    type: "noul",
+    instructions: requireInstructions(instructions, "noul"),
+    criteria,
+  };
+}
+
+/** Create a named-option choice question. */
+export function choice(
+  instructions: string,
+  criteria: ChoiceQuestion["criteria"],
+): ChoiceQuestion {
+  if (Array.isArray(criteria)) {
+    throw new TypeError(
+      `Choice criteria must be a map of labels to descriptions, not a list (received array).`,
+    );
+  }
+  for (const [key, description] of Object.entries(criteria)) {
+    if (key.length === 0) {
+      throw new TypeError("Choice criteria keys must be non-empty strings");
+    }
+    if (description !== null && typeof description !== "string") {
+      throw new TypeError(
+        `Choice criteria['${key}'] must be a string or null`,
+      );
+    }
+  }
+  return {
+    type: "choice",
+    instructions: requireInstructions(instructions, "choice"),
+    criteria,
+  };
+}
+
+/** Create an ordered-rubric score question (levels indexed from 0). */
+export function score(
+  instructions: string,
+  criteria: ScoreQuestion["criteria"],
+): ScoreQuestion {
+  if (!Array.isArray(criteria)) {
+    throw new TypeError(
+      "Score criteria must be a list of descriptions indexed by score from zero, not a map.",
+    );
+  }
+  return {
+    type: "score",
+    instructions: requireInstructions(instructions, "score"),
+    criteria,
+  };
+}
+
+/** Workers AI model path for Clef. */
+export const CLEF_MODEL_ID = "@cf/cloudflare/clef";
+
+/** Body `model` selector for `@cf/cloudflare/clef`. Override with `clef-flash` if needed. */
+export const CLEF_MODEL = "clef";
 
 /**
- * Atomic TypeSafe questions for one MCP tool-call evaluation.
- * Instructions reference GuardState with backtick paths so Jev reads fields literally.
+ * Atomic Clef questions for one MCP tool-call evaluation.
+ * Instructions reference GuardState with backtick paths so Clef reads fields literally.
  *
  * `next_action` is speculative/advisory (Sample D). Application code owns routing via `decide()`.
  */

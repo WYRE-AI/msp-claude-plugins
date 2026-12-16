@@ -11,7 +11,7 @@ const state: GuardState = {
 };
 
 describe("answersFromSystemOne", () => {
-  it("unwraps SDK-shaped answers", () => {
+  it("unwraps System One–shaped answers", () => {
     const answers = answersFromSystemOne({
       action_class: { choice: "read", confidence: 0.9, type: "choice" },
       in_role_allowlist: { noul: 0.8, type: "noul" },
@@ -25,6 +25,22 @@ describe("answersFromSystemOne", () => {
     expect(answers.action_class.choice).toBe("read");
     expect(answers.in_role_allowlist).toBe(0.8);
     expect(answers.blast_radius).toBe(0.4);
+  });
+
+  it("accepts bare numeric noul/score shapes alongside wrapped objects", () => {
+    const answers = answersFromSystemOne({
+      action_class: { choice: "read", confidence: 0.9 },
+      in_role_allowlist: 0.8,
+      hits_deny_policy: 0.1,
+      exposes_secrets: 0.1,
+      matches_user_intent: 0.8,
+      looks_like_injection: 0.1,
+      blast_radius: 0.4,
+      next_action: { choice: "allow", confidence: 0.7 },
+    });
+    expect(answers.in_role_allowlist).toBe(0.8);
+    expect(answers.blast_radius).toBe(0.4);
+    expect(answers.action_class.choice).toBe("read");
   });
 
   it("rejects non-finite and out-of-range noul/confidence/score values", () => {
@@ -60,13 +76,33 @@ describe("answersFromSystemOne", () => {
     expect(() =>
       answersFromSystemOne({ ...base, blast_radius: { score: Number.NEGATIVE_INFINITY } }),
     ).toThrow(/finite number/);
+    expect(() =>
+      answersFromSystemOne({
+        ...base,
+        action_class: {
+          choice: "read",
+          confidence: 0.9,
+          probabilities: { read: 1.5 },
+        },
+      }),
+    ).toThrow(/\[0, 1\]/);
+    expect(() =>
+      answersFromSystemOne({
+        ...base,
+        action_class: {
+          choice: "read",
+          confidence: 0.9,
+          probabilities: { read: { noul: 0.9 } as unknown as number },
+        },
+      }),
+    ).toThrow(/probabilities\.read must be a number/);
   });
 });
 
 describe("evaluateToolCall", () => {
   it("asks TOOL_CALL_QUESTIONS, decides in code, and returns redacted log state", async () => {
     const systemOne = vi.fn(async () => ({
-      model: "jev-latest",
+      model: "clef",
       answers: {
         action_class: { choice: "read", confidence: 0.93 },
         in_role_allowlist: { noul: 0.91 },
@@ -84,7 +120,7 @@ describe("evaluateToolCall", () => {
     expect(systemOne).toHaveBeenCalledTimes(1);
     const request = systemOne.mock.calls[0][0];
     expect(request.questions).toBe(TOOL_CALL_QUESTIONS);
-    expect(request.model).toBe("jev-latest");
+    expect(request.model).toBe("clef");
     expect(request.state.tool_call.name).toBe("tickets.list");
 
     expect(result.decision.outcome).toBe("allow");
@@ -98,7 +134,7 @@ describe("evaluateToolCall", () => {
     const result = await evaluateToolCall(state, {
       client: {
         systemOne: async () => ({
-          model: "jev-latest",
+          model: "clef",
           answers: {
             action_class: { choice: "read", confidence: 0.99 },
             in_role_allowlist: { noul: 0.99 },
