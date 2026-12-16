@@ -185,6 +185,21 @@ function readAccountId(explicit?: string): string {
   return accountId;
 }
 
+/** Collapse Cloudflare error payloads into a short, safe message for callers. */
+function safeApiErrorDetail(errors: unknown, fallback: string): string {
+  const list = Array.isArray(errors) ? errors : [];
+  const message =
+    list
+      .map((e) =>
+        e && typeof e === "object" && "message" in e
+          ? String((e as { message: unknown }).message)
+          : "",
+      )
+      .filter(Boolean)
+      .join("; ") || fallback;
+  return message.replace(/\s+/g, " ").slice(0, 200);
+}
+
 function unwrapWorkersAiBody(body: unknown): SystemOneResponse {
   if (!body || typeof body !== "object") {
     throw new TypeError("evaluateToolCall(): Workers AI response was not an object");
@@ -196,17 +211,9 @@ function unwrapWorkersAiBody(body: unknown): SystemOneResponse {
       : root;
 
   if (root.success === false) {
-    const errors = Array.isArray(root.errors) ? root.errors : [];
-    const message =
-      errors
-        .map((e) =>
-          e && typeof e === "object" && "message" in e
-            ? String((e as { message: unknown }).message)
-            : "",
-        )
-        .filter(Boolean)
-        .join("; ") || "Workers AI request failed";
-    throw new Error(`evaluateToolCall(): ${message}`);
+    throw new Error(
+      `evaluateToolCall(): ${safeApiErrorDetail(root.errors, "Workers AI request failed")}`,
+    );
   }
 
   if (!payload.answers || typeof payload.answers !== "object") {
@@ -231,11 +238,12 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
   const modelId = config.modelId ?? CLEF_MODEL_ID;
   const defaultModel = config.defaultModel ?? CLEF_MODEL;
   const timeout = config.timeout ?? 60_000;
-  const fetchImpl =
-    config.fetch ?? (typeof globalThis.fetch === "function" ? globalThis.fetch.bind(globalThis) : undefined);
+  const globalFetch =
+    typeof globalThis.fetch === "function" ? globalThis.fetch : undefined;
+  const fetchImpl = config.fetch ?? globalFetch;
   if (!fetchImpl) {
     throw new Error(
-      "createClefClient(): no fetch implementation available; pass fetch in config",
+      "createClefClient(): no fetch implementation available; pass fetch in config or polyfill global fetch",
     );
   }
   const baseUrl = (config.baseUrl ?? "https://api.cloudflare.com/client/v4").replace(/\/$/, "");
@@ -244,8 +252,9 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
     async systemOne(request) {
       const model = request.model ?? defaultModel;
       const url = `${baseUrl}/accounts/${encodeURIComponent(accountId)}/ai/run/${modelId}`;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeout);
+      const hasAbort = typeof AbortController !== "undefined";
+      const controller = hasAbort ? new AbortController() : undefined;
+      const timer = setTimeout(() => controller?.abort(), timeout);
       try {
         const response = await fetchImpl(url, {
           method: "POST",
@@ -258,7 +267,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
             state: request.state,
             questions: request.questions,
           }),
-          signal: controller.signal,
+          ...(controller ? { signal: controller.signal } : {}),
         });
 
         const text = await response.text();
@@ -272,17 +281,9 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
         }
 
         if (!response.ok) {
-          const unwrapped = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
-          const errors = Array.isArray(unwrapped.errors) ? unwrapped.errors : [];
-          const detail =
-            errors
-              .map((e) =>
-                e && typeof e === "object" && "message" in e
-                  ? String((e as { message: unknown }).message)
-                  : "",
-              )
-              .filter(Boolean)
-              .join("; ") || response.statusText;
+          const unwrapped =
+            parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
+          const detail = safeApiErrorDetail(unwrapped.errors, response.statusText);
           throw new Error(
             `evaluateToolCall(): Workers AI HTTP ${response.status}${detail ? `: ${detail}` : ""}`,
           );
@@ -299,6 +300,10 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
 /**
  * Ask Clef the fleet TOOL_CALL_QUESTIONS and compose the hard-gated decision in code.
  * Library only — callers (Conduit, *-mcp) own wiring and enforcement.
+ *
+ * Throws `TypeError` when System One answers are missing or out of range (field name in
+ * the message). Throws `Error` for missing credentials, network/HTTP failures, or
+ * malformed Workers AI envelopes.
  */
 export async function evaluateToolCall(
   state: GuardState,
