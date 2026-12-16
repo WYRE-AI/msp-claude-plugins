@@ -11,7 +11,7 @@ const state: GuardState = {
 };
 
 describe("answersFromSystemOne", () => {
-  it("unwraps SDK-shaped answers", () => {
+  it("unwraps System One–shaped answers", () => {
     const answers = answersFromSystemOne({
       action_class: { choice: "read", confidence: 0.9, type: "choice" },
       in_role_allowlist: { noul: 0.8, type: "noul" },
@@ -66,7 +66,7 @@ describe("answersFromSystemOne", () => {
 describe("evaluateToolCall", () => {
   it("asks TOOL_CALL_QUESTIONS, decides in code, and returns redacted log state", async () => {
     const systemOne = vi.fn(async () => ({
-      model: "jev-latest",
+      model: "clef",
       answers: {
         action_class: { choice: "read", confidence: 0.93 },
         in_role_allowlist: { noul: 0.91 },
@@ -84,7 +84,7 @@ describe("evaluateToolCall", () => {
     expect(systemOne).toHaveBeenCalledTimes(1);
     const request = systemOne.mock.calls[0][0];
     expect(request.questions).toBe(TOOL_CALL_QUESTIONS);
-    expect(request.model).toBe("jev-latest");
+    expect(request.model).toBe("clef");
     expect(request.state.tool_call.name).toBe("tickets.list");
 
     expect(result.decision.outcome).toBe("allow");
@@ -98,7 +98,7 @@ describe("evaluateToolCall", () => {
     const result = await evaluateToolCall(state, {
       client: {
         systemOne: async () => ({
-          model: "jev-latest",
+          model: "clef",
           answers: {
             action_class: { choice: "read", confidence: 0.99 },
             in_role_allowlist: { noul: 0.99 },

@@ -1,15 +1,18 @@
-# @wyre-ai/mcp-jev-guardrails
+# @wyre-ai/mcp-clef-guardrails
 
-Fleet-wide **TypeSafe / Jev** question map and `decide()` composition for MCP tool-call guardrails.
+Fleet-wide **Cloudflare Workers AI Clef** (`@cf/cloudflare/clef`) question map and `decide()` composition for MCP tool-call guardrails.
 
 Conduit gateway imports this package as the single source of truth. `*-mcp` servers may too. This is a **library only** — it does not wire Conduit, start a server, or enforce a tool call by itself.
 
-Pattern: atomic Nouls + code owns routing ([TypeSafe LLM guardrails cookbook](https://docs.typesafe.ai/cookbooks/llm_guardrails.md)). Model: `jev-latest` via `POST https://api.typesafe.ai/v1/systemone`.
+Pattern: atomic Nouls + code owns routing. Model: `clef` via Workers AI  
+`POST https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/run/@cf/cloudflare/clef`.
+
+Formerly `@wyre-ai/mcp-jev-guardrails` (TypeSafe/Jev). WYRE stopped using Jev company-wide (compliance; not usable with EU customers). Clef is the drop-in System One replacement.
 
 ## Install
 
 ```bash
-npm install @wyre-ai/mcp-jev-guardrails @typesafe-ai/sdk
+npm install @wyre-ai/mcp-clef-guardrails
 ```
 
 Until this is published, path-depend the PR branch from a workspace or `file:` spec (npm does not support GitHub `#path:`):
@@ -17,14 +20,17 @@ Until this is published, path-depend the PR branch from a workspace or `file:` s
 ```json
 {
   "dependencies": {
-    "@wyre-ai/mcp-jev-guardrails": "file:../msp-claude-plugins/packages/mcp-jev-guardrails"
+    "@wyre-ai/mcp-clef-guardrails": "file:../msp-claude-plugins/packages/mcp-clef-guardrails"
   }
 }
 ```
 
-In this repo, the same package is a workspace-style folder at `packages/mcp-jev-guardrails`. After publish, switch to the npm name above.
+In this repo, the same package is a workspace-style folder at `packages/mcp-clef-guardrails`. After publish, switch to the npm name above.
 
-`TYPESAFE_API_KEY` is read by `@typesafe-ai/sdk` from the environment. Store it in Infisical (Internal). Never commit keys.
+Credentials (never commit keys; store in Infisical Internal):
+
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_API_TOKEN` (Workers AI Read), or `CLOUDFLARE_AUTH_TOKEN`
 
 ## Import example
 
@@ -34,7 +40,7 @@ import {
   evaluateToolCall,
   redactForLog,
   type GuardState,
-} from "@wyre-ai/mcp-jev-guardrails";
+} from "@wyre-ai/mcp-clef-guardrails";
 
 const state: GuardState = {
   tool_call: { name: "tickets.list", arguments: { status: "open" }, server: "autotask-mcp" },
@@ -58,10 +64,10 @@ console.info("guardrail", {
 });
 ```
 
-To compose without a network call (tests, or after you already asked Jev):
+To compose without a network call (tests, or after you already asked Clef):
 
 ```ts
-import { decide } from "@wyre-ai/mcp-jev-guardrails";
+import { decide } from "@wyre-ai/mcp-clef-guardrails";
 
 const decision = decide({
   action_class: { choice: "write", confidence: 0.91 },
@@ -157,14 +163,14 @@ Keys matching password/token/secret/api_key/authorization/credential (and simila
 ## Tests
 
 ```bash
-cd packages/mcp-jev-guardrails
+cd packages/mcp-clef-guardrails
 npm install
 npm test
 npm run build
 ```
 
-Live `evaluateToolCall` coverage is skipped unless `TYPESAFE_API_KEY` is set in the environment. Unit tests never need the key.
+Live `evaluateToolCall` coverage is skipped unless `CLOUDFLARE_API_TOKEN` (or `CLOUDFLARE_AUTH_TOKEN`) **and** `CLOUDFLARE_ACCOUNT_ID` are set. Unit tests never need credentials.
 
-## WYREAI-380
+## History
 
-Tracks [WYREAI-380](https://linear.app/wyre-ai/issue/WYREAI-380/fleet-shared-typesafejev-mcp-tool-call-guardrails-module). Gateway wiring stays with Conduit Fixer; this package is the shared module.
+Originally shipped as `@wyre-ai/mcp-jev-guardrails` for [WYREAI-380](https://linear.app/wyre-ai/issue/WYREAI-380/fleet-shared-typesafejev-mcp-tool-call-guardrails-module). Gateway wiring stays with Conduit Fixer; this package is the shared module.

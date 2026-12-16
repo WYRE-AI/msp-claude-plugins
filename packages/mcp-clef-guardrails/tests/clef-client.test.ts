@@ -1,0 +1,76 @@
+import { describe, expect, it, vi } from "vitest";
+import { createClefClient } from "../src/client.js";
+import { TOOL_CALL_QUESTIONS } from "../src/questions.js";
+
+describe("createClefClient", () => {
+  it("POSTs System One body to Workers AI and unwraps result", async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          success: true,
+          result: {
+            model: "clef",
+            answers: {
+              action_class: { choice: "read", confidence: 0.9, type: "choice" },
+            },
+            usage: { input_tokens: 10, output_tokens: 0 },
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    const client = createClefClient({
+      accountId: "acct_test",
+      apiToken: "token_test",
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+
+    const response = await client.systemOne({
+      state: { tool_call: { name: "tickets.list" } },
+      questions: TOOL_CALL_QUESTIONS,
+      model: "clef",
+    });
+
+    expect(response.model).toBe("clef");
+    expect((response.answers.action_class as { choice: string }).choice).toBe("read");
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(
+      "https://api.cloudflare.com/client/v4/accounts/acct_test/ai/run/@cf/cloudflare/clef",
+    );
+    expect(init?.method).toBe("POST");
+    const headers = init?.headers as Record<string, string>;
+    expect(headers.Authorization).toBe("Bearer token_test");
+    const body = JSON.parse(String(init?.body));
+    expect(body.model).toBe("clef");
+    expect(body.questions).toEqual(TOOL_CALL_QUESTIONS);
+    expect(body.state.tool_call.name).toBe("tickets.list");
+  });
+
+  it("surfaces Workers AI error messages", async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          success: false,
+          errors: [{ message: "insufficient permissions" }],
+        }),
+        { status: 403, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    const client = createClefClient({
+      accountId: "acct_test",
+      apiToken: "token_test",
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+
+    await expect(
+      client.systemOne({
+        state: {},
+        questions: TOOL_CALL_QUESTIONS,
+      }),
+    ).rejects.toThrow(/403.*insufficient permissions/);
+  });
+});

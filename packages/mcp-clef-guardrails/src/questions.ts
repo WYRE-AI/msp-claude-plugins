@@ -1,11 +1,69 @@
-import { choice, noul, score } from "@typesafe-ai/sdk";
+/**
+ * Local System One question builders (noul / choice / score).
+ * Shape matches Cloudflare Workers AI Clef (`@cf/cloudflare/clef`).
+ */
 
-/** Default System One model. Override per call if a pin is required. */
-export const JEV_MODEL = "jev-latest";
+export type NoulQuestion = {
+  type: "noul";
+  instructions: string | null;
+  criteria?: { true?: string; false?: string };
+};
+
+export type ChoiceQuestion = {
+  type: "choice";
+  instructions: string | null;
+  criteria: Readonly<Record<string, string | null>>;
+};
+
+export type ScoreQuestion = {
+  type: "score";
+  instructions: string | null;
+  criteria: readonly (string | null)[];
+};
+
+export type Question = NoulQuestion | ChoiceQuestion | ScoreQuestion;
+
+/** Create a yes/no (noul) question. */
+export function noul(
+  instructions: string | null = null,
+  criteria?: NoulQuestion["criteria"],
+): NoulQuestion {
+  return { type: "noul", instructions, criteria };
+}
+
+/** Create a named-option choice question. */
+export function choice(
+  instructions: string | null,
+  criteria: ChoiceQuestion["criteria"],
+): ChoiceQuestion {
+  if (Array.isArray(criteria)) {
+    throw new TypeError("Choice criteria must be a map of labels to descriptions, not a list.");
+  }
+  return { type: "choice", instructions, criteria };
+}
+
+/** Create an ordered-rubric score question (levels indexed from 0). */
+export function score(
+  instructions: string | null,
+  criteria: ScoreQuestion["criteria"],
+): ScoreQuestion {
+  if (!Array.isArray(criteria)) {
+    throw new TypeError(
+      "Score criteria must be a list of descriptions indexed by score from zero, not a map.",
+    );
+  }
+  return { type: "score", instructions, criteria };
+}
+
+/** Workers AI model path for Clef. */
+export const CLEF_MODEL_ID = "@cf/cloudflare/clef";
+
+/** Body `model` selector for `@cf/cloudflare/clef`. Override with `clef-flash` if needed. */
+export const CLEF_MODEL = "clef";
 
 /**
- * Atomic TypeSafe questions for one MCP tool-call evaluation.
- * Instructions reference GuardState with backtick paths so Jev reads fields literally.
+ * Atomic Clef questions for one MCP tool-call evaluation.
+ * Instructions reference GuardState with backtick paths so Clef reads fields literally.
  *
  * `next_action` is speculative/advisory (Sample D). Application code owns routing via `decide()`.
  */

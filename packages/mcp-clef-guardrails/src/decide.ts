@@ -13,7 +13,7 @@ import {
 } from "./types.js";
 
 /**
- * Fleet-wide TypeSafe/Jev MCP tool-call decision thresholds.
+ * Fleet-wide Clef MCP tool-call decision thresholds.
  * Conduit and *-mcp servers must import these rather than copying numbers.
  *
  * Comparisons match the Conduit Fixer composition exactly:
@@ -92,7 +92,7 @@ function result(
 }
 
 /**
- * Compose TypeSafe answers into one fleet decision.
+ * Compose Clef answers into one fleet decision.
  *
  * Rule order (first match wins). `next_action` is never consulted:
  * 1. block if hits_deny_policy > 0.8 OR exposes_secrets > 0.8

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`@wyre-ai/mcp-clef-guardrails` replaces `@wyre-ai/mcp-jev-guardrails`.** Migrates the shared MCP tool-call guardrails library from TypeSafe/Jev (`@typesafe-ai/sdk`) to Cloudflare Workers AI Clef (`@cf/cloudflare/clef`). Package path is now `packages/mcp-clef-guardrails`. Question map and `decide()` thresholds are unchanged; the client calls the Workers AI REST System One endpoint with `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` (or `CLOUDFLARE_AUTH_TOKEN`). No TypeSafe/Jev dependency remains.
+
 ### Added
 
 - **Marketplace 1.58.0, `finance-pack` 0.2.0: Renewals and Capacity Early Warning ([WYREAI-1629](https://linear.app/wyre-ai/issue/WYREAI-1629/conduit-skill-backlog-renewals-and-capacity-early-warning)).** Adds a read-only 60-90 day look-ahead skill, `renewals-capacity-early-warning`, that merges PSA contract and marketplace subscription renewals, hardware warranties, SSL certificates (GoGetSSL, Hudu, Yeastar), and storage that is trending toward full into one banded list per client with one draft ticket per client. It documents the two gaps the existing renewal, warranty, and cloud-capacity skills leave: no domain-registration expiry tool is exposed through Conduit, and most RMM disk readings are point-in-time, so a fill date needs two readings at least seven days apart. Adds a reciprocal anti-trigger in `renewal-and-price-increase-prep`.
