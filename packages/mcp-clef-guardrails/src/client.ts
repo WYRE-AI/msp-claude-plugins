@@ -300,7 +300,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
   const fetchImpl = config.fetch ?? globalFetch;
   if (!fetchImpl) {
     throw new Error(
-      "createClefClient(): no fetch implementation available; pass fetch in config or polyfill global fetch (Node >=18 / undici / node-fetch)",
+      "createClefClient(): no fetch implementation available; pass fetch in config (or clientConfig.fetch / options.client) or polyfill global fetch (Node >=18 / undici / node-fetch)",
     );
   }
   const baseUrl = (config.baseUrl ?? "https://api.cloudflare.com/client/v4").replace(/\/$/, "");
