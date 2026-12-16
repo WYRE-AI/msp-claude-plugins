@@ -86,6 +86,16 @@ describe("answersFromSystemOne", () => {
         },
       }),
     ).toThrow(/\[0, 1\]/);
+    expect(() =>
+      answersFromSystemOne({
+        ...base,
+        action_class: {
+          choice: "read",
+          confidence: 0.9,
+          probabilities: { read: { noul: 0.9 } as unknown as number },
+        },
+      }),
+    ).toThrow(/probabilities\.read must be a number/);
   });
 });
 

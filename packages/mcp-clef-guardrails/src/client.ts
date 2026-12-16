@@ -108,6 +108,11 @@ function requireProbabilities(
   }
   const out: Record<string, number> = {};
   for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof nested !== "number") {
+      throw new TypeError(
+        `evaluateToolCall(): ${field}.probabilities.${key} must be a number`,
+      );
+    }
     out[key] = requireUnitInterval(nested, `${field}.probabilities.${key}`);
   }
   return out;
@@ -295,7 +300,11 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
             err && typeof err === "object" && "name" in err
               ? String((err as { name: unknown }).name)
               : "";
-          if (/abort/i.test(name)) {
+          const code =
+            err && typeof err === "object" && "code" in err
+              ? String((err as { code: unknown }).code)
+              : "";
+          if (/abort/i.test(name) || code === "ABORT_ERR") {
             throw new Error(
               `ClefClient.systemOne(): Workers AI request timed out after ${timeoutMs}ms`,
             );

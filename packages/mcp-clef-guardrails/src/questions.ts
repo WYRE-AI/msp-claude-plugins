@@ -41,6 +41,16 @@ export function choice(
       `Choice criteria must be a map of labels to descriptions, not a list (received array).`,
     );
   }
+  for (const [key, description] of Object.entries(criteria)) {
+    if (key.length === 0) {
+      throw new TypeError("Choice criteria keys must be non-empty strings");
+    }
+    if (description !== null && typeof description !== "string") {
+      throw new TypeError(
+        `Choice criteria['${key}'] must be a string or null`,
+      );
+    }
+  }
   return { type: "choice", instructions, criteria };
 }
 
