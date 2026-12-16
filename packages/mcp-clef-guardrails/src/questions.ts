@@ -24,12 +24,18 @@ export type ScoreQuestion = {
 export type Question = NoulQuestion | ChoiceQuestion | ScoreQuestion;
 
 function requireInstructions(instructions: string, builder: string): string {
-  if (typeof instructions !== "string" || instructions.trim().length === 0) {
+  if (typeof instructions !== "string") {
     throw new TypeError(
       `${builder}(): instructions must be a non-empty string (Clef rejects null/empty)`,
     );
   }
-  return instructions;
+  const trimmed = instructions.trim();
+  if (trimmed.length === 0) {
+    throw new TypeError(
+      `${builder}(): instructions must be a non-empty string (Clef rejects null/empty)`,
+    );
+  }
+  return trimmed;
 }
 
 /** Create a yes/no (noul) question. */
