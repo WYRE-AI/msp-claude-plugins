@@ -210,7 +210,7 @@ function safeApiErrorDetail(errors: unknown, fallback: string): string {
 
 function unwrapWorkersAiBody(body: unknown): SystemOneResponse {
   if (!body || typeof body !== "object") {
-    throw new TypeError("evaluateToolCall(): Workers AI response was not an object");
+    throw new TypeError("ClefClient.systemOne(): Workers AI response was not an object");
   }
   const root = body as Record<string, unknown>;
   const payload =
@@ -223,12 +223,12 @@ function unwrapWorkersAiBody(body: unknown): SystemOneResponse {
   if (rootFailed || payloadFailed) {
     const errors = rootFailed ? root.errors : payload.errors;
     throw new Error(
-      `evaluateToolCall(): ${safeApiErrorDetail(errors, "Workers AI request failed")}`,
+      `ClefClient.systemOne(): ${safeApiErrorDetail(errors, "Workers AI request failed")}`,
     );
   }
 
   if (!payload.answers || typeof payload.answers !== "object") {
-    throw new TypeError("evaluateToolCall(): Workers AI response missing answers");
+    throw new TypeError("ClefClient.systemOne(): Workers AI response missing answers");
   }
 
   const model =
@@ -285,7 +285,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
         } catch (err) {
           if (err instanceof Error && err.name === "AbortError") {
             throw new Error(
-              `evaluateToolCall(): Workers AI request timed out after ${timeout}ms`,
+              `ClefClient.systemOne(): Workers AI request timed out after ${timeout}ms`,
             );
           }
           throw err;
@@ -297,7 +297,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
           parsed = text ? JSON.parse(text) : {};
         } catch {
           throw new Error(
-            `evaluateToolCall(): Workers AI returned non-JSON (${response.status})`,
+            `ClefClient.systemOne(): Workers AI returned non-JSON (${response.status})`,
           );
         }
 
@@ -306,7 +306,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
             parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
           const detail = safeApiErrorDetail(unwrapped.errors, response.statusText);
           throw new Error(
-            `evaluateToolCall(): Workers AI HTTP ${response.status}${detail ? `: ${detail}` : ""}`,
+            `ClefClient.systemOne(): Workers AI HTTP ${response.status}${detail ? `: ${detail}` : ""}`,
           );
         }
 
