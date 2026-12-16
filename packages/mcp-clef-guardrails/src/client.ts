@@ -311,19 +311,22 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
       const model = request.model ?? defaultModel;
       const url = `${baseUrl}/accounts/${encodeURIComponent(accountId)}/ai/run/${modelId}`;
       const timeoutMs = timeout > 0 ? timeout : 0;
-      // Optional: some polyfills omit AbortController; skip timeout cancel then.
+      // Prefer AbortController when available; otherwise Promise.race still rejects
+      // after timeoutMs (underlying fetch may continue in the background).
       const AbortCtl = globalThis.AbortController;
       const hasAbort = timeoutMs > 0 && typeof AbortCtl === "function";
       const controller = hasAbort ? new AbortCtl() : undefined;
+      let rejectSoftTimeout: (() => void) | undefined;
       const timer: ReturnType<typeof setTimeout> | undefined =
-        controller && timeoutMs > 0
-          ? setTimeout(() => controller.abort(), timeoutMs)
+        timeoutMs > 0
+          ? setTimeout(() => {
+              controller?.abort();
+              rejectSoftTimeout?.();
+            }, timeoutMs)
           : undefined;
       try {
-        let response: Response;
-        let text: string;
-        try {
-          response = await fetchImpl(url, {
+        const work = (async () => {
+          const response = await fetchImpl(url, {
             method: "POST",
             headers: {
               Authorization: `Bearer ${apiToken}`,
@@ -337,8 +340,33 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
             ...(controller ? { signal: controller.signal } : {}),
           });
           // Body reads can also reject on abort after headers arrive.
-          text = await response.text();
+          const text = await response.text();
+          return { response, text };
+        })();
+
+        let response: Response;
+        let text: string;
+        try {
+          const result =
+            timeoutMs > 0 && !controller
+              ? await Promise.race([
+                  work,
+                  new Promise<never>((_, reject) => {
+                    rejectSoftTimeout = () =>
+                      reject(
+                        new Error(
+                          `ClefClient.systemOne(): Workers AI request timed out after ${timeoutMs}ms`,
+                        ),
+                      );
+                  }),
+                ])
+              : await work;
+          response = result.response;
+          text = result.text;
         } catch (err) {
+          if (err instanceof Error && /timed out after \d+ms/.test(err.message)) {
+            throw err;
+          }
           if (isAbortLike(err)) {
             throw new Error(
               `ClefClient.systemOne(): Workers AI request timed out after ${timeoutMs}ms`,
