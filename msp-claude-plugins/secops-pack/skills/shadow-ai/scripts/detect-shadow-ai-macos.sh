@@ -437,8 +437,8 @@ regular_file() {
 }
 file_size() {
     regular_file "$1" || return 1
-    # Read at most one byte past the 1 MiB cap, so the size check never reads a large file in full.
-    head -c 1048577 < "$1" 2>/dev/null | wc -c
+    # Use filesystem metadata size; no content bytes are read.
+    stat -f %z "$1" 2>/dev/null
 }
 read_plutil() {
     # Recheck immediately before each content read, including per-addon reads.
