@@ -86,6 +86,16 @@ const info = (slug) => {
 const prefixes = (slug) => info(slug).own;
 const directPrefixes = (slug) => (info(slug).own.length ? info(slug).own : info(slug).generic);
 
+function connectorForTool(tool) {
+  const prefix = lead(tool)?.slice(0, -1);
+  if (!prefix) return null;
+  for (const [slug, entry] of connectors) {
+    const tools = entry.tools ?? [];
+    if (tools.some((t) => t === tool || t.startsWith(`${prefix}_`))) return slug;
+  }
+  return null;
+}
+
 function walk(dir, acc = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
@@ -176,8 +186,13 @@ for (const p of marketplace.plugins) {
   const bad = new Map();
   for (const f of walk(dir)) {
     for (const { t, line, server, text } of tokensIn(f)) {
-      // A qualified mcp__server__tool reference is bound to the server it names.
-      const bound = server && connectors.has(server) ? toolsOf(server) : null;
+      // A qualified mcp__server__tool reference is bound to the server it names,
+      // except for the unified gateway, where the vendor namespace is part of the
+      // tool name and must resolve to the connected vendor inventory.
+      const serverConnector = server ? connectors.get(server) : null;
+      const bound = serverConnector
+        ? (serverConnector.kind === 'gateway' ? (connectorForTool(t) ? toolsOf(connectorForTool(t)) : toolsOf(server)) : toolsOf(server))
+        : null;
       if (bound) {
         checkedTokens++;
         if (!bound.includes(t) && !ignored(t, f)) {

@@ -154,8 +154,9 @@ for (const c of mapping.connectors) {
   // Authorize the exact reference that will be extracted and run: it must be a
   // digest of the approved catalog image, so a snapshot pin naming another
   // image (or a mutable tag) is refused before anything executes.
-  const escaped = c.image.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
-  if (!new RegExp(`^${escaped}@sha256:[0-9a-f]{64}$`).test(ref)) { failures.push(`${c.slug}: refusing to execute ${ref}: not a digest of ${c.image}`); continue; }
+  const [refImage, refDigest] = ref.split('@');
+  const digestPattern = /^sha256:[0-9a-f]{64}$/;
+  if (refImage !== c.image || !digestPattern.test(refDigest)) { failures.push(`${c.slug}: refusing to execute ${ref}: not a digest of ${c.image}`); continue; }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `cnt-${c.slug}-`));
   let res = { tools: [], reason: 'not probed' };
   try {
@@ -176,21 +177,18 @@ for (const c of mapping.connectors) {
     continue;
   }
   // A complete runtime list replaces prior runtime names, so retired tools drop
-  // out. Supplemental static names are tracked separately in staticTools.
-  // Legacy entries that predate staticTools keep their previous names unless
+  // out. Supplemental static names are tracked separately and retained unless
   // --replace is given; rerun with --servers to rebuild them.
-  const previous = entry.tools ?? [];
-  const legacy = !REPLACE && !entry.staticTools && (entry.sources ?? []).includes('static');
-  const names = new Set([...(legacy ? previous : []), ...res.tools]);
-  const sources = new Set(['runtime']);
-  let staticTools = REPLACE ? [] : (entry.staticTools ?? []);
+  const runtimeTools = new Set(res.tools);
+  const staticToolNames = new Set(REPLACE ? [] : (entry.staticTools ?? []));
   if (SERVERS && c.repo?.startsWith('WYRE-AI/')) {
-    staticTools = staticNames(c.repo.split('/')[1], [...previous, ...res.tools], c.slug).filter((n) => !res.tools.includes(n));
+    staticToolNames = new Set(staticNames(c.repo.split('/')[1], [...runtimeTools], c.slug).filter((n) => !runtimeTools.has(n)));
   }
-  staticTools.forEach((n) => names.add(n));
-  if (staticTools.length || legacy) sources.add('static');
+  const names = new Set([...runtimeTools, ...staticToolNames]);
+  const sources = new Set(['runtime']);
+  if (staticToolNames.size) sources.add('static');
   entry.image = ref; entry.sources = [...sources]; entry.tools = [...names].sort();
-  if (staticTools.length) entry.staticTools = [...new Set(staticTools)].sort(); else delete entry.staticTools;
+  if (staticToolNames.size) entry.staticTools = [...new Set(staticToolNames)].sort(); else delete entry.staticTools;
   console.log(`${c.slug.padEnd(28)} ${String(res.tools.length).padStart(4)} runtime, ${String(names.size).padStart(4)} total${res.reason ? `  (${res.reason})` : ''}`);
 }
 
