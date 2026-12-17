@@ -50,8 +50,9 @@ each points at a different kind of fix.
 | User (contact) | Training gap, a profile problem, or a user who is simply the only one who reports | Fix the profile, train, or confirm it is not a pattern |
 | Issue type (normalized subject, plus category and sub-category) | Systemic: a bad patch, a flaky service, a missing standard | Change the standard, the patch ring or the service, then document it |
 
-Then look for the intersection. "VPN" tickets across 14 different users and 14
-different devices is an issue-type pattern. The same three tickets on one
+Then look for the intersection. Cluster issue-type matches across devices before
+applying the device key. "VPN" tickets across 14 different users and 14
+different devices are an issue-type pattern. The same three tickets on one
 device is a device pattern. Report the key that explains the most tickets
 first.
 
@@ -88,6 +89,10 @@ issue-type signal, so it is never used to split or merge issue-type clusters.
 
 If a PSA's category field is mostly blank or "Other", say that the grouping
 fell back to subject text and the clusters are weaker for it.
+When the fallback groups tickets across devices, the issue-type cluster can
+meet the three-ticket threshold even if no single device has three tickets;
+for example, two devices with two blank-category VPN tickets each form one
+issue-type cluster of four tickets.
 
 ### Not a pattern
 
@@ -129,10 +134,11 @@ what share of tickets had a linked device.
 3. Drop excluded request types and alert-generated tickets into a "volume
    only" count.
 4. Group three ways, apply the pattern thresholds, and compute cadence. When
-   the same tickets qualify in more than one view (same user, same device and
-   same issue), keep one primary pattern for them, preferring the issue-type
-   view, then device, then user, and list the other keys as supporting
-   evidence. Never draft more than one ticket for the same set of tickets.
+   the same ticket set qualifies under more than one view, assign it to one
+   primary pattern before drafting, preferring the issue-type view, then device,
+   then user, and keep the other keys as supporting evidence. Draft only one
+   ticket for that assigned set. For ticket sets qualifying under a single view,
+   use that view's key as the primary pattern.
 5. For each pattern, work out the likely root cause from the ticket notes and
    resolutions already in the history. Compare what technicians did each time:
    the same workaround repeated four times is the clearest sign of a missing
