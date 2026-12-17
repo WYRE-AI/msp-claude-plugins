@@ -113,8 +113,8 @@ so, rather than assuming untested or silently omitting it.
    `restore-test-verification`. Check them in this order and stop at the first
    match, so each system gets exactly one state:
    1. continuous only: Tier 3, no type 1, 2 or 4 evidence, newest screenshot
-      within the window (whatever its age inside the window and whether or not
-      history is complete);
+      within the window. Classify it as Continuous only regardless of history
+      completeness, and stop before assigning any later state;
    2. current: newest qualifying evidence within 75% of the window, even if a
       source's history is incomplete;
    3. due: newest qualifying evidence past 75% and within the window, complete
