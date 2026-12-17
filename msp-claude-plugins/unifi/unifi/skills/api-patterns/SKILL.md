@@ -1,10 +1,10 @@
 ---
-name: "UniFi API Patterns"
+name: "unifi-api-patterns"
 description: >
-  UniFi Cloud Site Manager MCP fundamentals through Conduit: X-UniFi-Api-Key
-  auth against api.ui.com, sites/hosts/devices hierarchy, pageSize/nextToken
-  paging, admin gating for device PII and SD-WAN tools, and ISP metrics query
-  shapes.
+  Use when connecting or calling UniFi Cloud Site Manager through Conduit.
+  Covers X-UniFi-Api-Key auth against api.ui.com, sites/hosts/devices
+  hierarchy, pageSize/nextToken paging, admin gating for device PII and
+  SD-WAN tools, and ISP metrics query shapes.
 when_to_use: >-
   When connecting UniFi, calling unifi_* tools, paging sites or devices, or
   diagnosing UniFi auth or admin-tier failures. Use when: unifi api, unifi mcp,
@@ -38,6 +38,29 @@ metrics, and SD-WAN.
 List tools accept `pageSize` and `nextToken` (see each tool schema). Continue
 while a next token is returned before concluding a site or device is absent.
 
+**Example — first page of sites:**
+
+```json
+{
+  "tool": "unifi_list_sites",
+  "arguments": {
+    "pageSize": 50
+  }
+}
+```
+
+**Example — next page (use the `nextToken` from the previous response):**
+
+```json
+{
+  "tool": "unifi_list_sites",
+  "arguments": {
+    "pageSize": 50,
+    "nextToken": "eyJleGFtcGxlIjoibmV4dCJ9"
+  }
+}
+```
+
 ## Tool surface and tiers
 
 | Tier (typical) | Tools |
@@ -53,6 +76,17 @@ access is required for device-level sweeps.
 Device rows commonly include status, model, firmware / `firmwareStatus`,
 adoption/uptime info, MAC, and IP. Use the fields actually returned; do not
 invent controller-only properties from memory of the local UniFi UI.
+
+## Error recovery
+
+| Symptom | Usual cause | Resolution |
+|---|---|---|
+| 401 / auth failed | Invalid or revoked API key | Conduit admin updates the UniFi connection; do not paste the key into chat |
+| `unifi_list_devices` (or SD-WAN detail) missing | No Admin-tier UniFi grant | Ask a Conduit org admin; continue with site aggregates and ISP metrics only, and mark devices unassessed |
+| Inventory page / metrics call fails (timeout, 5xx, partial error) | Transient API or permission on a subset of sites | Retry once; keep failed hosts/sites **unassessed** — do not mark them healthy or absent |
+| Empty page with success and no `nextToken` | Truly empty scope | Report "none observed" for that page, not portfolio-healthy |
+
+Incomplete requests stay unassessed until a successful read covers them.
 
 ## Related Skills
 

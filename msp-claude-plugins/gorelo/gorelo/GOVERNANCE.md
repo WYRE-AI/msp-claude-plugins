@@ -21,5 +21,5 @@ hold: archive, never delete.
 - Read tools: allow for SLA and queue reviews
 - Write tools (`gorelo_create_*`, `gorelo_update_*`): human approval before each
   mutating call
-- Destructive tools: refuse; tell the operator to use the Gorelo console if a
-  delete is truly required
+- Destructive tools: refuse. Do not suggest a permanent delete, even when the
+  operator says it is required. Prefer archive or an approved status change.

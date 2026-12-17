@@ -1,9 +1,10 @@
 ---
-name: "Gorelo Ticket SLA Review"
+name: "gorelo-ticket-sla-review"
 description: >
-  Find SLA first-response gaps and stale open tickets per Gorelo client using
-  gorelo_list_clients, gorelo_list_ticket_statuses, gorelo_list_tickets, and
-  gorelo_get_ticket. Ranks breaches and aging queues; never deletes tickets.
+  Use when finding SLA first-response gaps and stale open tickets per
+  Gorelo client. Covers gorelo_list_clients, gorelo_list_ticket_statuses,
+  gorelo_list_tickets, and gorelo_get_ticket. Ranks breaches and aging
+  queues; never deletes tickets.
 when_to_use: >-
   When someone asks which Gorelo tickets breached SLA, which clients have stale
   open tickets, or wants a morning SLA / aging queue review. Use when: gorelo
@@ -32,7 +33,8 @@ Defaults (state them in the report; adjust when the user gives contract times):
 
 | Class | Rule | Priority |
 |---|---|---|
-| **First-response SLA risk** | Open ticket, `Sla.FirstResponse.ElapsedBusinessMinutes` is null, and age since `CreatedOn` exceeds the first-response target | 1 |
+| **First-response SLA risk** | Open ticket, `Sla.FirstResponse.ElapsedBusinessMinutes` is null, and business-time age since `CreatedOn` exceeds the first-response target (see below — never use calendar age against a business-minute target) | 1 |
+| **Needs SLA verification** | Open ticket, `ElapsedBusinessMinutes` is null, and no reliable business-time source is available | 2 |
 | **Slow first response** | `ElapsedBusinessMinutes` present and greater than the first-response target | 1 |
 | **Stale open** | Open ticket, `UpdatedOn` older than the stale threshold | 2 |
 | **Waiting on them** | `IsWaitingOnThem` true — note separately; do not treat as tech breach without context | 3 |
@@ -41,6 +43,13 @@ Defaults (state them in the report; adjust when the user gives contract times):
 Default first-response target: 240 business minutes (4 hours) when the contract
 is unknown. Default stale threshold: 3 days since `UpdatedOn`. Closed statuses
 are excluded after you resolve them via `gorelo_list_ticket_statuses`.
+
+When `ElapsedBusinessMinutes` is null, do **not** compare calendar age since
+`CreatedOn` to the business-minute target (nights and weekends inflate
+calendar age and create false breaches). Prefer business minutes from the
+ticket payload if another SLA field supplies them, or from the tenant's
+business calendar when the operator provides one. If neither is available,
+classify the ticket as **Needs SLA verification**, not as a breach.
 
 ## Workflow
 
@@ -65,7 +74,8 @@ are excluded after you resolve them via `gorelo_list_ticket_statuses`.
    targets used, check time (UTC).
 2. **Per-client table**: breaches, slow first responses, stale opens.
 3. **Work list**: ticket `DisplayNumber` / `Number`, title, client, priority,
-   class, age, `ElapsedBusinessMinutes` or "no first response yet".
+   class, age, `ElapsedBusinessMinutes`, or "needs SLA verification" when
+   business time is unavailable (never label those as breaches).
 4. **Suggested operator actions**: reassign, add a public reply, or update
    status — only after the human approves any write.
 

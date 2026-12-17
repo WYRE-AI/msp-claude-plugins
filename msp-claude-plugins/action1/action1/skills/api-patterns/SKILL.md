@@ -1,10 +1,11 @@
 ---
-name: "Action1 API Patterns"
+name: "action1-api-patterns"
 description: >
-  Action1 MCP fundamentals through Conduit: OAuth client-credentials regions,
-  the X-Action1-* headers, organization scoping, the five read-only tools
-  (organizations, endpoints, missing updates, policies), reboot_required and
-  missing-update fields on endpoints, pagination limits, and common errors.
+  Use when connecting or calling Action1 through Conduit. Covers OAuth
+  client-credentials regions, the X-Action1-* headers, organization scoping,
+  the five read-only tools (organizations, endpoints, missing updates,
+  policies), reboot_required and missing-update fields on endpoints,
+  pagination limits, and common errors.
 when_to_use: >-
   When calling any Action1 tool, connecting Action1 in Conduit, choosing a
   region or organization, or diagnosing a failed Action1 call. Use when:

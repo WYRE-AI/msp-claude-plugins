@@ -1,8 +1,8 @@
 ---
-name: "Action1 Patch Compliance"
+name: "action1-patch-compliance"
 description: >
-  Review missing or failed patches per Action1 organization (client) and find
-  reboot-pending endpoints, using action1_list_organizations,
+  Use when reviewing missing or failed patches per Action1 organization
+  (client) or finding reboot-pending endpoints. Covers action1_list_organizations,
   action1_list_missing_updates, action1_list_endpoints, and
   action1_get_endpoint. Produces a ranked work list; does not deploy patches.
 when_to_use: >-
@@ -50,11 +50,17 @@ Default stale threshold: 7 days. State the threshold you used.
    Page conceptually by raising limit only when the result count equals the
    limit (the tool has no cursor).
 3. **Endpoint inventory.** Call `action1_list_endpoints` for the same org.
-   Collect hostnames, status, and ids.
-4. **Reboot and per-device debt.** For endpoints that look risky (or a sample
-   when the fleet is large), call `action1_get_endpoint` and read
-   `reboot_required`, `missing_critical_updates`, and
-   `missing_other_updates`.
+   Collect hostnames, status, ids, and any compliance fields already present
+   on each inventory row (`reboot_required`, `missing_critical_updates`,
+   `missing_other_updates`, `last_seen` / `status`). Prefer those row fields
+   for fleet counts whenever they are populated — do not require a detail
+   call to count what the list already returns.
+4. **Reboot and per-device debt.** Call `action1_get_endpoint` for every
+   endpoint whose inventory row is missing those compliance fields, or when
+   you need titles beyond the counters. On a large fleet, if you cannot
+   detail every incomplete row, say so: label reboot-pending and missing
+   counts as **observed lower bounds**, state how many endpoints were listed
+   vs detailed, and never call unchecked endpoints healthy.
 5. **Optional context.** `action1_list_policies` shows which automations exist;
    use it to separate "no policy covering this" from "policy present but
    devices still missing patches".
@@ -63,10 +69,13 @@ Default stale threshold: 7 days. State the threshold you used.
 
 ## Output
 
-1. **Summary**: orgs checked, total missing-update rows, reboot-pending count,
-   stale-agent count, time of check.
+1. **Summary**: orgs checked, endpoints listed, endpoints detailed (or
+   "compliance fields from inventory rows"), total missing-update rows,
+   reboot-pending count (mark lower-bound if sampled), stale-agent count,
+   coverage note, time of check.
 2. **Per-client table**: organization, critical missing (count or top titles),
-   other missing, reboot-pending endpoints, stale agents.
+   other missing, reboot-pending endpoints, stale agents, and whether counts
+   are complete or lower bounds.
 3. **Work list**: priority-ordered endpoints with hostname, org, class, and
    the concrete missing update titles when available from
    `action1_list_missing_updates`.

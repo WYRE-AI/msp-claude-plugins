@@ -1,10 +1,11 @@
 ---
-name: "Gorelo API Patterns"
+name: "gorelo-api-patterns"
 description: >
-  Gorelo PSA MCP fundamentals through Conduit: X-Gorelo-Api-Key and us/au
-  region, cursor pagination (pageSize 1–200), array filters such as statusIds
-  and clientIds, the ticket Sla payload shape, response truncation, retries on
-  429, and the rule never to recommend destructive delete tools.
+  Use when connecting or calling Gorelo PSA through Conduit. Covers
+  X-Gorelo-Api-Key and us/au region, cursor pagination (pageSize 1–200),
+  array filters such as statusIds and clientIds, the ticket Sla payload
+  shape, response truncation, retries on 429, and the rule never to
+  recommend destructive delete tools.
 when_to_use: >-
   When calling any Gorelo tool, connecting Gorelo in Conduit, paging ticket or
   client lists, or diagnosing Gorelo 401/403/429 errors. Use when: gorelo api,
@@ -71,9 +72,8 @@ public scale: None=0, Urgent=1, High=2, Normal=3, Low=4.
 ## Destructive policy
 
 Never call or recommend `gorelo_delete_*` tools (tickets, clients, contacts,
-time entries, documents, contracts, and similar). For remediation, use status
-updates the human approves, or direct them to the Gorelo console. Archive;
-never permanently delete.
+time entries, documents, contracts, and similar). Use status updates the human
+approves. Archive; never permanently delete.
 
 ## Errors
 

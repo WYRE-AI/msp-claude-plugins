@@ -4,8 +4,9 @@ Unofficial. Community-built plugin for MSP360 through Conduit.
 
 ## Writes
 
-`msp360_start_plan` and `msp360_stop_plan` affect live backup runs. Call them
-only after the human explicitly approves the computer HID and plan id.
+`msp360_start_plan` and `msp360_stop_plan` are Conduit **write** tier and affect
+live backup runs. Call them only when the caller has a write-tier MSP360 grant
+**and** the human explicitly approves the computer HID and plan id.
 
 ## Deletes
 
