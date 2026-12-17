@@ -60,15 +60,15 @@ condition to hold in at least 3 readings across at least 7 days before it scores
 | Battery | Design-capacity health under 60% on laptops, or UPS reporting replace-battery | Low to Medium | Failure is predictable but low-impact; batch it with the next visit |
 
 Combine into three tiers: **likely within 2-4 weeks** (any High signal confirmed,
-or two Medium signals together), **watch** (one Medium signal, any unconfirmed High signal
-whether seen once or in two or more readings that do not yet meet the
-3-readings-over-7-days bar, or a confirmed Low signal such as battery wear with
-nothing else), and **healthy**. A device with only a confirmed Low signal is reported
-under watch with the note "batch with the next visit", never dropped. When more than one tier applies to a device, the highest applicable tier wins:
-for example a confirmed High SMART signal plus an unconfirmed High event-log signal
-is "likely within 2-4 weeks", not watch, so the device enters the proactive
-ticket draft. Report the evidence behind every device in
-the first tier; a risk with no evidence is a guess.
+or two Medium signals together), **watch** (one Medium signal, a High signal
+seen only once or not yet confirmed by 3 readings across 7 days, or a confirmed
+Low signal such as battery wear with nothing else), and **healthy**. A device
+with only a confirmed Low signal is reported under watch with the note "batch
+with the next visit", never dropped. When more than one tier applies to a device,
+the highest applicable tier wins; for example, a confirmed High SMART signal plus
+an unconfirmed High event-log signal is "likely within 2-4 weeks", not watch, so
+the device enters the proactive ticket draft. Report the evidence behind every
+device in the first tier; a risk with no evidence is a guess.
 
 ### Data availability varies by RMM
 
