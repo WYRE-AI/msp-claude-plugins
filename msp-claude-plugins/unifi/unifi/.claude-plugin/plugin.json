@@ -1,0 +1,11 @@
+{
+  "name": "unifi",
+  "version": "1.0.0",
+  "description": "Claude plugins for Ubiquiti UniFi Cloud Site Manager through Conduit - multi-site health, offline devices, firmware drift, and WAN/ISP metrics",
+  "author": {
+    "name": "WYRE Technology"
+  },
+  "homepage": "https://github.com/WYRE-AI/msp-claude-plugins",
+  "repository": "https://github.com/WYRE-AI/msp-claude-plugins",
+  "license": "Apache-2.0"
+}
