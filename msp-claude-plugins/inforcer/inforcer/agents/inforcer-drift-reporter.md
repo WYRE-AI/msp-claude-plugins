@@ -1,7 +1,6 @@
 ---
 name: inforcer-drift-reporter
 description: Use this agent when an MSP security lead, vCISO, or service manager needs to sweep the managed Microsoft 365 portfolio for baseline drift and posture using Inforcer — pulling alignment scores, per-policy drift detail, and secure scores across tenants and summarizing them into a prioritized picture. Trigger for portfolio drift sweeps, monthly posture reviews, QBR prep, and single-tenant drift deep-dives. Examples - "Report drift across all tenants in Inforcer", "Which clients have drifted from their baseline?", "Summarize Acme's alignment and where it's drifted", "Build a posture roll-up for the QBR", "Which tenants are both drifted and low secure score?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

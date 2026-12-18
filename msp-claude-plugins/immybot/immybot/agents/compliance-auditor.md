@@ -8,7 +8,6 @@ description: >-
   non-compliant, failed deployments report, fleet health ImmyBot. Examples: "Give me a compliance
   scorecard for every ImmyBot tenant", "Which clients have failing software deployments right
   now?", "Prep an ImmyBot software-compliance summary for the Acme QBR"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

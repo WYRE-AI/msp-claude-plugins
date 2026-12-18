@@ -10,7 +10,6 @@ description: >-
   who needs proactive outreach", "Which clients are in the worst shape right now?", "Generate a
   client health ranking for our monthly account review", "Which customers have been trending worse
   over the last 30 days?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -9,7 +9,6 @@ description: >-
   clusters?", "Find every powered-off VM with more than 8 vCPUs", "Which operations can I run
   against the dataprotection namespace and what roles do they need?", "Show me failed Prism
   Central tasks from last night"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

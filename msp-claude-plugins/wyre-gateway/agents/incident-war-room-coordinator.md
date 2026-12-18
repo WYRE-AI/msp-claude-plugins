@@ -7,7 +7,6 @@ description: >-
   bridge, all-hands on deck, service down, mass alert firing, sev1, sev2. Examples: "We have a P1
   — half our clients are offline", "Stand up a war room for the network outage affecting Acme
   Corp"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

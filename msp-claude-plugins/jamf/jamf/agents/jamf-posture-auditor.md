@@ -10,7 +10,6 @@ description: >-
   macs. Examples: "Give me Contoso's Apple fleet posture for the QBR",
   "Which of Fabrikam's Macs are unencrypted or behind on macOS?", "Audit
   every site in our Jamf tenant for stale devices and outdated Chrome"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

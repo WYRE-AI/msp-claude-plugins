@@ -8,7 +8,6 @@ description: >-
   network health check, network performance Auvik. Examples: "Investigate ACME's network - they
   say it's slow", "Audit the topology for tenant 12345", "Something is off with the LA office
   network", "Pull a network health snapshot for ACME and tell me what to fix first"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -10,7 +10,6 @@ description: >-
   and tell me what to escalate", "What's the highest-priority detection across our CompassOne
   tenants?", "Build a response plan for today's Blackpoint queue", "Which tenants have new
   critical detections this morning?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

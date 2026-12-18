@@ -11,7 +11,6 @@ description: >-
   "Which client certificates expire in the next 30 days and what will
   renewing them cost?", "Are we ready to renew the contoso.com certificate?",
   "Check whether our GoGetSSL balance covers next month's renewals"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

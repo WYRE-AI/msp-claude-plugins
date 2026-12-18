@@ -1,7 +1,6 @@
 ---
 name: anthropic-org-reviewer
 description: Use this agent when an MSP account manager, vCIO, or security lead needs a periodic review of a client's Anthropic organization - seats and admin roles, pending invites, API key hygiene, Claude API spend and its drivers, and Claude Code adoption - rolled into one findings report. Trigger for monthly AI usage reviews, QBR prep, seat true-ups, and post-offboarding checks. Examples - "Review Acme's Anthropic org for the QBR", "How many Claude seats does Acme have and are they used?", "What did Acme spend on the Claude API last month and why did it go up?", "Do any departed staff still have Anthropic access or keys?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

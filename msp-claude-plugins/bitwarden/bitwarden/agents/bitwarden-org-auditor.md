@@ -1,7 +1,6 @@
 ---
 name: bitwarden-org-auditor
 description: Use this agent when an MSP security lead, vCISO or account manager needs a full read-only audit of a client's Bitwarden organization - policy posture, two-step login coverage, owner and admin sprawl, seat reconciliation, and (with the admin grant) notable events - rolled into one prioritized report. Trigger for quarterly password-manager reviews, QBR prep, onboarding a client who already uses Bitwarden, and compliance evidence requests. Examples - "Audit Acme's Bitwarden organization", "Give me a Bitwarden posture report for the QBR", "Is this client's password manager set up properly?", "Who in Bitwarden has admin rights and no 2FA, and are we paying for unused seats?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -6,7 +6,6 @@ description: >-
   runbooks, undocumented passwords, incomplete organization profiles, flexible asset gaps.
   Examples: "audit IT Glue documentation for all clients", "find organizations with no runbooks in
   IT Glue", "which configurations are missing warranty info"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -8,7 +8,6 @@ description: >-
   score, untested backups, DR gaps, backup coverage matrix. Examples: "Run a DR readiness audit
   for Meridian Logistics", "Are we actually able to recover Acme Corp in a ransomware event?",
   "What's the DR readiness score for all healthcare clients?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

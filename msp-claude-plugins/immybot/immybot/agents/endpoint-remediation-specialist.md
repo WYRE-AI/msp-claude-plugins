@@ -9,7 +9,6 @@ description: >-
   failed and fix it", "These five computers aren't compliant for the antivirus deployment —
   investigate and remediate", "Run the disk-cleanup remediation script on the Contoso servers that
   are low on space"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

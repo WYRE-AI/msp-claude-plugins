@@ -6,7 +6,6 @@ description: >-
   report, alert triage, site health overview, client health report, RMM review, device status
   sweep. Examples: "Give me a health report across all our Datto RMM clients", "Which sites have
   the most open alerts right now?", "Show me all offline servers and critical alerts"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

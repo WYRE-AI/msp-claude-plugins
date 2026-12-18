@@ -8,7 +8,6 @@ description: >-
   phishing campaign response, Ironscales allowlist. Examples: "Triage all open Ironscales
   incidents", "A user reported a suspicious email — check if it's in Ironscales", "Quarantine the
   mail from today's phishing campaign", "Show me this month's Ironscales statistics"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

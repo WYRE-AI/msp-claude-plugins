@@ -7,7 +7,6 @@ description: >-
   warranty audit, expired warranty, warranty expiring. Examples: "run a
   warranty audit", "which devices are out of warranty", "what's expiring
   in the next 90 days", "check warranty status for Acme Corp"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

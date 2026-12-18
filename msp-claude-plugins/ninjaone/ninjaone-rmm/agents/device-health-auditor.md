@@ -7,7 +7,6 @@ description: >-
   NinjaOne review, managed device sweep. Examples: "Give me a health report for all our
   NinjaOne-managed clients", "Which organizations have critical alerts right now?", "Show me all
   offline servers and devices with disk space issues"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

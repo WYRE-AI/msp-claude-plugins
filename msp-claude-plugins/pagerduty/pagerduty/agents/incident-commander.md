@@ -7,7 +7,6 @@ description: >-
   incident review pagerduty, postmortem pagerduty. Examples: "What incidents are currently
   triggered?", "Walk me through the active P1 incident", "Who is currently on-call?", "We just
   resolved the incident — help me write the postmortem summary", "Merge these duplicate incidents"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

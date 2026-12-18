@@ -1,7 +1,6 @@
 ---
 name: backup-health-triager
 description: Use this agent when an MSP technician or service desk lead needs a complete Cove Data Protection backup health check for one client or the whole customer tree, with every failed, stale and never-run device ranked into a work list. Trigger for cove morning check, daily backup review, failed backups across clients, stale backups, backup triage report, which cove devices missed backups. Examples - "Run the Cove morning check across all clients", "Which Cove devices for Acme have not backed up in two days?", "Give me a ranked list of failed Cove backups for the service desk", "Weekly backup health report for Globex from Cove"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

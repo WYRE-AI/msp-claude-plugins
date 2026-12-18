@@ -7,7 +7,6 @@ description: >-
   unassigned tickets, who should take this ticket, balance technician load.
   Examples: "dispatch the queue", "who should take ticket 4821", "assign
   today's unassigned tickets", "balance the workload across the team"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

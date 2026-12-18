@@ -6,7 +6,6 @@ description: >-
   recurring issues, queue review, halo service desk, halopsa queue. Examples: "Which tickets are
   closest to breaching SLA?", "Show me all unassigned tickets by priority", "Are there any clients
   with unusual ticket volume today?", "What tickets need a follow-up sent to the customer?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

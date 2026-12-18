@@ -9,7 +9,6 @@ description: >-
   report. Examples: "review the quarantine queue for Acme Corp and release any false positives",
   "generate a quarantine digest for the client to review", "find patterns of legitimate mail being
   blocked for Contoso"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

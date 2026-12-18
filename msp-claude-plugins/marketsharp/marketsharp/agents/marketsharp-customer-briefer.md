@@ -7,7 +7,6 @@ description: >-
   customer, history on this homeowner, prep for an appointment, what do we know about this
   address. Examples: "Brief me on Dana Whitfield before her call", "What's the history on
   1450 Maple Court?", "Has job J-20418 been paid off?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

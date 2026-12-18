@@ -7,7 +7,6 @@ description: >-
   audit, accounts receivable review, revenue reconciliation, monthly billing check. Examples:
   "which clients have overdue invoices in Xero", "reconcile this month's managed services
   billing", "show me our accounts receivable aging summary"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

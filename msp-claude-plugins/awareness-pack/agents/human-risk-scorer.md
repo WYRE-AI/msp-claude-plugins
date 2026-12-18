@@ -8,7 +8,6 @@ description: >-
   culture score, awareness risk ranking. Examples: "Who are our riskiest
   users right now?", "Give me a human risk score for each client", "Which
   clients have the weakest security culture?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -10,7 +10,6 @@ description: >-
   any hardening gaps", "Which endpoints are running in Detect-only mode instead of Protect?",
   "Find endpoints with outdated agents across the fleet", "Generate a hardening report for the
   quarterly review"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

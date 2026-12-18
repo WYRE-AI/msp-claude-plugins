@@ -11,7 +11,6 @@ description: >-
   Acme Corp's compromised account from yesterday", "What happened during
   incident INC-4821 — give me the full timeline", "I need a client-facing
   report on last week's malware incident"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

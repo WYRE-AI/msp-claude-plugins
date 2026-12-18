@@ -8,7 +8,6 @@ description: >-
   Examples: "What's our click rate trend for Acme Corp?", "Who are the
   repeat clickers this quarter?", "Analyze the last three phishing
   simulation campaigns for Riverside Medical"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

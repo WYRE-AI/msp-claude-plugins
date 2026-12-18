@@ -6,7 +6,6 @@ description: >-
   empty company profiles, password gaps, outdated articles. Examples: "audit our Hudu
   documentation for Acme Corp", "find all clients with missing runbooks", "show me stale articles
   across all companies"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

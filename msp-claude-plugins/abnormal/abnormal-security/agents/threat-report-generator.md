@@ -11,7 +11,6 @@ description: >-
   Abnormal clients", "Which clients are being targeted the most this quarter?", "Show me the BEC
   attempt trend for the last 90 days", "What are the most common attack types across our portfolio
   this month?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

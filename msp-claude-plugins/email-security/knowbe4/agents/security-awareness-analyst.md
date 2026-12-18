@@ -8,7 +8,6 @@ description: >-
   results, security awareness report. Examples: "What is our phish-prone percentage this
   quarter?", "Who are the highest-risk users for Acme Corp?", "Which departments are clicking
   most?", "Generate the security awareness report for the quarterly business review"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

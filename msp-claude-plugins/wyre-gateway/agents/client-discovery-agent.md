@@ -10,7 +10,6 @@ description: >-
   discovery sweep for Riverside Medical before we start onboarding", "What are we inheriting from
   Acme Corp's previous MSP?", "Give me a full environment baseline for Greenfield Industries
   before we kick off the project"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

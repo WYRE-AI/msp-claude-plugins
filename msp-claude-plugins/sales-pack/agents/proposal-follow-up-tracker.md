@@ -7,7 +7,6 @@ description: >-
   Examples: "which proposals need follow-up", "what's stuck in PandaDoc", "draft follow-ups for
   stale proposals", "any quotes that never turned into a proposal", "who hasn't opened their
   proposal yet"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

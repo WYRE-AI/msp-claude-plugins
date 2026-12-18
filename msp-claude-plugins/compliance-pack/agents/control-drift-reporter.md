@@ -8,7 +8,6 @@ description: >-
   report, security drift review. Examples: "Has anything drifted for Acme Corp since
   our last check?", "Run a control drift report across the portfolio this week", "Did
   anything change on Meridian Health's tenant that we should know about?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -9,7 +9,6 @@ description: >-
   Autotask, renewal pipeline, contract management. Examples: "Show me all contracts expiring in
   the next 90 days", "Which clients are on expired contracts but still generating tickets?",
   "What's our MRR trend across all active managed services agreements?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

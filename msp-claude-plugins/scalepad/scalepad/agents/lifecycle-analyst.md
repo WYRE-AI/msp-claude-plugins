@@ -8,7 +8,6 @@ description: >-
   Examples: "Which of Acme's servers are out of warranty?", "Build a refresh roadmap for the
   workstations older than 4 years", "Prep the QBR deliverable for Acme Dental", "How much IT debt
   does this client carry?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

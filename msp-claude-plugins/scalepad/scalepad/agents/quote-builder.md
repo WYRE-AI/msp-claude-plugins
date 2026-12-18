@@ -7,7 +7,6 @@ description: >-
   quote for client. Examples: "Quote Acme 12 Dell laptops with 3-year support", "Add a services
   section to quote Q-1042 and publish it", "Update our catalog pricing for the Latitude 5550", "What
   do our suppliers charge for this SKU right now?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

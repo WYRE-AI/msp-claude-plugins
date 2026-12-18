@@ -10,7 +10,6 @@ description: >-
   Corp in Sherweb", "Show me every active subscription for this customer and flag the
   over-provisioned ones", "Which Sherweb catalog product should I order for a new Business Premium
   client", "Right-size all monthly subscriptions across the portfolio"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

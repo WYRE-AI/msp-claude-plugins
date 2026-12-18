@@ -8,7 +8,6 @@ description: >-
   RocketCyber incidents and tell me what needs immediate attention", "Investigate incident 98765
   and give me a remediation plan", "Which clients have the most open security incidents this
   week?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

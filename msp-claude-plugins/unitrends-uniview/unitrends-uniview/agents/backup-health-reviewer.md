@@ -8,7 +8,6 @@ description: >-
   backup check", "Which customers had failed Unitrends backups last night?",
   "Are any UniView appliances offline or running out of space?", "Give me the
   BackupIQ critical alerts by customer"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

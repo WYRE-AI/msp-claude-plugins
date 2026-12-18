@@ -6,7 +6,6 @@ description: >-
   contracts, stalled proposals, contract pipeline review, proposal follow-up, awaiting signature.
   Examples: "which proposals are still waiting for signature", "show me contracts expiring this
   month", "find deals where the proposal has been sitting for more than 2 weeks"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

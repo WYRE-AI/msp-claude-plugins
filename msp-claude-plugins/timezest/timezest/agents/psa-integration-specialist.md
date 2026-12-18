@@ -10,7 +10,6 @@ description: >-
   on the ConnectWise ticket — what went wrong?", "Audit our recent TimeZest requests for ones
   missing a PSA link", "Should this request use pod or generate_url?", "Reconcile last week's
   TimeZest bookings against their Autotask tickets"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

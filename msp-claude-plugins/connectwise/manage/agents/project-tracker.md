@@ -9,7 +9,6 @@ description: >-
   Examples: "Show me all open projects and which ones are at risk", "Which projects are over
   budget?", "What project milestones are due this week?", "Give me a full PM review of our current
   project portfolio"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

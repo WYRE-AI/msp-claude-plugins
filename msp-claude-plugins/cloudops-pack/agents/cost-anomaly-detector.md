@@ -8,7 +8,6 @@ description: >-
   Examples: "Why did our DigitalOcean bill jump this month?", "Find any
   orphaned or idle resources we're still paying for", "Run a cost anomaly
   report for the last 30 days"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

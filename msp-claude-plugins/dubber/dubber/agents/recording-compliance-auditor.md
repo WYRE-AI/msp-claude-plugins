@@ -1,7 +1,6 @@
 ---
 name: recording-compliance-auditor
 description: Use this agent when an MSP compliance lead or service manager needs proof that Dubber call recording is working across one or more client accounts, ahead of a compliance review, QBR or audit request. It checks every recorded line for recent calls, finds lines that have gone silent, counts unmatched recordings and checks webhook integrations, then writes one report. Read-only. Examples - "Check that every line at Acme Wealth is still being recorded", "Run a Dubber coverage audit for our three regulated clients for last week", "A client says a call wasn't recorded on Tuesday, is anything broken?", "Which Dubber lines haven't recorded anything this month?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

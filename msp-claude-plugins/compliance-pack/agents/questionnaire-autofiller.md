@@ -9,7 +9,6 @@ description: >-
   Corp's renewal", "We need to answer the underwriter's security questions for
   Riverside Medical", "Draft the security section of Meridian Health's insurance
   application"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

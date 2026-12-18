@@ -325,7 +325,6 @@ One agent per file. Two to four agents per plugin is typical — more than that 
 ---
 name: agent-name
 description: Use this agent when [MSP role] needs to [outcome]. Trigger for [scenarios]. Examples - "[example prompt 1]", "[example prompt 2]"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 
@@ -372,7 +371,7 @@ Use the [CIPP plugin](msp-claude-plugins/cipp/cipp/agents/) as the reference: bo
 3. **Capabilities lists describe outcomes, not API calls** — write what the agent *does*, not what it *runs*
 4. **Approach is prose, not a checklist** — the agent reasons from this; nested numbered procedures belong in commands
 5. **Examples in the description matter** — Claude uses them to decide when to invoke the agent; include 3–4 concrete prompts
-6. **Frontmatter `tools` should be minimal** — most agents only need `Bash, Read, Write, Glob, Grep`; add others only when justified
+6. **Frontmatter `tools`** — omit it unless a narrowly scoped allowlist is required; agents inherit the session's tools, including configured MCP tools
 7. **Document escalation paths** — when does the agent stop and require human decision? when does it call out a manual step that's outside MCP scope?
 
 ### Agent Quality Checklist

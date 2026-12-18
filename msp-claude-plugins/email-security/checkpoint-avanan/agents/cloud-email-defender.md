@@ -9,7 +9,6 @@ description: >-
   Avanan events today", "Release this quarantined email — it's a false positive", "Find every
   message from this phishing domain in the last week", "Review the Avanan whitelist for stale
   entries"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

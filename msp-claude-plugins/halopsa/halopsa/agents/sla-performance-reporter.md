@@ -9,7 +9,6 @@ description: >-
   trends. Examples: "Generate the monthly SLA compliance report for all clients", "Which
   technicians are missing SLA most often?", "Show me clients with deteriorating response times
   over the last 90 days", "What are our worst SLA categories this quarter?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

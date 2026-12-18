@@ -9,7 +9,6 @@ description: >-
   restore drill status, untested backups. Examples: "check restore readiness for
   Acme Corp", "which clients have never had a restore test", "run a DR test audit",
   "can we actually restore this client's SQL server"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

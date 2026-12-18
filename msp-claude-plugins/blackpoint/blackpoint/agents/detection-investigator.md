@@ -10,7 +10,6 @@ description: >-
   "What's the blast radius of the detection on WS-042?", "Walk this Blackpoint detection
   end-to-end and tell me what's affected", "Pull the vulnerability context for the asset behind
   detection D-1234"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

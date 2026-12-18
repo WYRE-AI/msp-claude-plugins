@@ -1,7 +1,6 @@
 ---
 name: entra-reporting-analyst
 description: Use this agent when an MSP technician, service-desk analyst, account manager, or vCISO needs to answer questions about a client's Microsoft Entra (Azure AD) identity and directory data — user and license counts, MFA registration gaps, guest inventory, inactive accounts, app inventory, directory roles, sign-in activity. Trigger for identity reporting, QBR prep, helpdesk lookups, onboarding directory snapshots, and identity hygiene audits. Examples - "How many users does Contoso have?", "Which admins haven't registered MFA?", "List the guest accounts in this tenant", "Are we paying for licenses nobody uses?", "Pull an Entra directory snapshot for the QBR", "Who has Global Administrator in this tenant?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -8,7 +8,6 @@ description: >-
   analysis, gateway health check, team usage patterns. Examples: "show me who has been using the
   gateway this week", "check for any unusual tool access patterns", "audit which tools my team
   members are accessing most frequently"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

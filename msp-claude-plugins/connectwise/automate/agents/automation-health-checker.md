@@ -6,7 +6,6 @@ description: >-
   offline agents, automate audit, RMM health check, labtech health. Examples: "How many endpoints
   have missing patches?", "Which scripts have been failing this week?", "Show me all critical
   alerts by client"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

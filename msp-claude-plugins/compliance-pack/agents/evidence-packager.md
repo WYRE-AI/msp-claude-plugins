@@ -9,7 +9,6 @@ description: >-
   evidence package for Meridian Health", "Gather HIPAA evidence for Riverside Medical
   before Friday's audit", "Put together CIS control evidence across the whole
   portfolio"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

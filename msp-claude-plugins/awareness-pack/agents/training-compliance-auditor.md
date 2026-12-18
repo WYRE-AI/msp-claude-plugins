@@ -8,7 +8,6 @@ description: >-
   training, training audit. Examples: "Who hasn't finished their training
   this quarter?", "Run a training compliance audit for Meridian Health",
   "Which clients are behind on their annual security awareness training?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

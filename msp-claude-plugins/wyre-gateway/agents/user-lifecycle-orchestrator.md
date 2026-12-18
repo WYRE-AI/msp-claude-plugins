@@ -10,7 +10,6 @@ description: >-
   Monday", "David Park is moving from Engineering to DevOps Lead at Riverside Medical — update his
   access", "Terminate access for Marcus Webb at Greenfield Industries immediately — he resigned
   today"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

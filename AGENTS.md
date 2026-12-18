@@ -77,7 +77,6 @@ Agents are persona-driven workflows that span multiple skills — incident triag
 ---
 name: agent-name
 description: Use this agent when [MSP role] needs to [outcome]. Trigger for [scenarios]. Examples - "[prompt 1]", "[prompt 2]"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 
@@ -97,6 +96,7 @@ You are an expert [role] for MSP environments using [vendor]. [Persona prose, 2-
 - Reference real MCP tool names in the body so Claude knows what to call
 - Include 3–4 concrete example prompts in the description
 - Document at least one explicit "stop and ask the human" scenario in Approach
+- Omit `tools` unless a narrowly scoped allowlist is required; agents inherit the session's tools, including configured MCP tools
 - See [CONTRIBUTING.md](CONTRIBUTING.md#agent-development-guide) for the full guide and quality checklist
 
 ## What Not to Do

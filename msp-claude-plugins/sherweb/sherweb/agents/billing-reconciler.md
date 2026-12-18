@@ -12,7 +12,6 @@ description: >-
   charges against our active subscriptions", "Break down the Setup, Recurring, and Usage charges
   for last month", "What is our margin on each Sherweb product line", "Find billing anomalies
   where the charged quantity doesn't match the subscription"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

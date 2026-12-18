@@ -1,7 +1,6 @@
 ---
 name: acronis-backup-health-reviewer
 description: Use this agent when an MSP technician or BCDR lead needs a cross-customer Acronis Cyber Protect Cloud backup health review - which clients have failed or missed backups, which machines are unprotected, and which agents are offline or out of date - ranked into a fix-first list. Trigger for acronis daily backup check, acronis weekly BCDR review, which clients have backup problems, acronis backup health report, unprotected machines across clients. Examples - "Run the Acronis backup check for all clients", "Which Acronis customers have critical backup alerts today?", "Give me a weekly BCDR health report from Acronis", "Is anything unprotected at Acme in Acronis?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

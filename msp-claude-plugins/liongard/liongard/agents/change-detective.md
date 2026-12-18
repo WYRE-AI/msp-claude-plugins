@@ -7,7 +7,6 @@ description: >-
   undocumented systems, Liongard detections, inspection review. Examples: "what changed in Acme's
   environment this week", "show me all unauthorized firewall changes", "find environments with
   failed inspections"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

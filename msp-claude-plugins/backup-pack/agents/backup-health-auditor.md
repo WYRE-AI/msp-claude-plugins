@@ -8,7 +8,6 @@ description: >-
   status check, failed backup jobs, missed backups. Examples: "audit backup health
   across the portfolio", "are backups running for all clients", "run a backup job
   health check", "what backups failed last night", "show me backup storage risk"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

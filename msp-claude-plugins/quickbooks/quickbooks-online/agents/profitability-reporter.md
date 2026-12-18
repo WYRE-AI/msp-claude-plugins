@@ -10,7 +10,6 @@ description: >-
   profitable after accounting for labor and tooling costs?", "Show me gross margin by service line
   for this quarter", "Has our profitability on managed services improved or declined over the last
   three quarters?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

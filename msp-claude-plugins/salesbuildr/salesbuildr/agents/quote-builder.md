@@ -6,7 +6,6 @@ description: >-
   items, standardize pricing, find missing products, quote review, quote accuracy check. Examples:
   "build a quote for Acme Corp's server refresh", "review this quote for missing line items",
   "check if our pricing matches the approved price book for this proposal"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 
