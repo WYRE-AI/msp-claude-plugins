@@ -145,7 +145,9 @@ drill into from a per-device field, never from a site total:
   or `datto_get_device`. Skip the drill-down only when
   `patchManagement.patchStatus` is `FullyPatched` and both
   `patchesApprovedPending` and `patchesNotApproved` are present and zero;
-  such a machine has no missing patches. Every other machine, including one
+  such a machine has no missing patches. Do not treat the status enum as a
+  count, and do not use `patchesPending` or `patchesFailed` as selection
+  signals. Every other machine, including one
   whose `patchManagement`, status or counts are absent or null, is unknown:
   call `datto_get_device_patches` for it up to the cap. Never treat a
   missing field as compliant.
