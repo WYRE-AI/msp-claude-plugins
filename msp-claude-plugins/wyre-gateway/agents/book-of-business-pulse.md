@@ -7,7 +7,6 @@ description: >-
   health check, portfolio status, all clients overview, cross-client summary, ops review.
   Examples: "Give me the daily pulse across all clients", "Run my weekly book-of-business review",
   "How is the whole MSP doing right now?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

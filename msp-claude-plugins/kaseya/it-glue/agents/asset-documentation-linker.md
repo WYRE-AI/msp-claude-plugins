@@ -8,7 +8,6 @@ description: >-
   asset documentation linkage, IT Glue relationship gaps. Examples: "find all configurations with
   no linked password in IT Glue", "which organizations have no network diagram", "show me every
   server that has no associated runbook"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

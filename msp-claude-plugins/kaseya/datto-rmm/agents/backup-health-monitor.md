@@ -9,7 +9,6 @@ description: >-
   Datto, restore test audit, data protection review. Examples: "Which clients have backup failures
   I need to address?", "Show me every device where the last successful backup is more than 24
   hours old", "Generate a backup health report across all sites for the weekly review"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

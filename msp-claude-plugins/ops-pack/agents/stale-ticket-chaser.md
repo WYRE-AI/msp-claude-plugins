@@ -7,7 +7,6 @@ description: >-
   chase waiting-on-client. Examples: "chase the stale tickets", "why haven't
   these tickets moved", "follow up on everything that's gone quiet", "what's
   stuck in waiting on client"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

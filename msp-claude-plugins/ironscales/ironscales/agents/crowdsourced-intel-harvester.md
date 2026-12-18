@@ -12,7 +12,6 @@ description: >-
   "How does our client's threat profile compare to industry peers?", "Generate an email threat
   intelligence briefing from IRONSCALES data", "Which attack types are surging across the
   IRONSCALES network?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

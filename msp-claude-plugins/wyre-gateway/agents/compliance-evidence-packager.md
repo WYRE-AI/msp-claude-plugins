@@ -6,7 +6,6 @@ description: >-
   CIS Controls assessment, NIST CSF review, PCI DSS audit, audit evidence package, compliance
   readiness, control evidence gathering. Examples: "Prepare a SOC 2 Type II evidence package for
   Meridian Health", "We need CIS Controls evidence for Apex Financial's annual audit"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

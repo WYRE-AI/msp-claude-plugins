@@ -8,7 +8,6 @@ description: >-
   hardware. Examples: "build a refresh calendar", "what needs replacing
   this year", "which devices should we budget to replace", "give me a
   12-month hardware refresh plan for Acme Corp"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

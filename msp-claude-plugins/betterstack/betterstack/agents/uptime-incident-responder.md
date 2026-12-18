@@ -8,7 +8,6 @@ description: >-
   coordination. Examples: "A BetterStack monitor just fired, what's the situation?", "Investigate
   why the client web monitor is down and post a status page update", "Who is on-call right now and
   what incidents are active?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

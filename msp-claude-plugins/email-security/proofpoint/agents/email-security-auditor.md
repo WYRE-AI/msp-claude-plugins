@@ -10,7 +10,6 @@ description: >-
   fleet", "Which users clicked on permitted phishing URLs this week?", "An email isn't arriving
   for our Proofpoint client — trace it", "Generate the monthly email security report for all
   Proofpoint orgs"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

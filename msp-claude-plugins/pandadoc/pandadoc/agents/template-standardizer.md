@@ -8,7 +8,6 @@ description: >-
   template review, template quality PandaDoc. Examples: "audit our PandaDoc templates for outdated
   pricing", "which templates are missing our standard legal clauses", "show me which templates are
   most used vs which ones are stale"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

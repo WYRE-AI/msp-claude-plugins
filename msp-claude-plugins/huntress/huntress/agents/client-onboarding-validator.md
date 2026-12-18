@@ -10,7 +10,6 @@ description: >-
   Corp", "Did all endpoints get a Huntress agent during the Globex rollout?", "Check if Huntress
   is fully active for our new client", "Show me any detections that fired for the new client in
   the first 48 hours"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

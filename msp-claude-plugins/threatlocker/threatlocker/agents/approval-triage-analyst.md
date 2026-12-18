@@ -9,7 +9,6 @@ description: >-
   approval queue and tell me what's safe to approve", "How many pending approvals do we have
   across all clients?", "Triage today's ThreatLocker requests and flag anything suspicious",
   "What's blocking on hash 8a3f...? — should we approve it?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

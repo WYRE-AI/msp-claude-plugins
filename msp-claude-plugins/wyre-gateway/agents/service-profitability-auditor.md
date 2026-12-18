@@ -9,7 +9,6 @@ description: >-
   of our clients are actually unprofitable right now?", "Run a margin analysis across the
   portfolio and show me where we're losing money", "Find all the flat-fee clients where our labor
   cost is eating the contract value"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

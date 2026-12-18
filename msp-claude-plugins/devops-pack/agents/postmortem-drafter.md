@@ -11,7 +11,6 @@ description: >-
   this morning", "Draft a postmortem for INC-482", "What happened during
   last night's incident — give me the full retro", "I need a blameless
   postmortem for the database outage from yesterday afternoon"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

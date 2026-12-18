@@ -7,7 +7,6 @@ description: >-
   risk, end of life devices, unsupported hardware, EOS flagging. Examples:
   "what's at EOL risk", "show me unsupported OS versions", "which servers
   are past end of support", "flag any devices running EOL firmware"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

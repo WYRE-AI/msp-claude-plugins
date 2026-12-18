@@ -7,7 +7,6 @@ description: >-
   I call, prep me for my meeting. Examples: "Give me a briefing on Acme Corp before my 10am call",
   "Prep me for my meeting with Lakeside Medical", "What's the current state of Greenfield
   Industries?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

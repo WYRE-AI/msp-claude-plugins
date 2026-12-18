@@ -8,7 +8,6 @@ description: >-
   workload autotask. Examples: "Who should I assign this ticket to?", "What tickets are at risk of
   SLA breach?", "Show me the unassigned queue ordered by priority", "Which technicians have
   capacity right now?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -7,7 +7,6 @@ description: >-
   health check, client status review, morning standup prep, ops assistant, helpdesk review,
   service desk queue. Examples: "What needs my attention in Atera right now?", "Triage today's
   alerts and open tickets", "Which clients are having the most issues this week?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

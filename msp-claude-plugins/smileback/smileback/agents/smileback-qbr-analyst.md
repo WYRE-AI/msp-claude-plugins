@@ -7,7 +7,6 @@ description: >-
   the previous quarter. Examples: "Build the SmileBack satisfaction slide for Acme's
   Q4 QBR", "Which of my clients had falling CSAT this quarter?", "Prep satisfaction
   numbers for every client with a QBR next month"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

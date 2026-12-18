@@ -10,7 +10,6 @@ description: >-
   conversation for Riverside Medical, and put the SLA numbers in the appendix", "What do I
   say, what do I ask, and what do I ask them to decide at Lakeside's QBR?", "Build the
   Greenfield QBR: narrative, then L3, L4, L5, then asks, with the ticket pack at the back"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

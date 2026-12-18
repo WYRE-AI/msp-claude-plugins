@@ -11,7 +11,6 @@ description: >-
   "What tickets keep coming up that we could automate?", "Which recurring issues are costing us
   the most technician time?", "Find me the top 10 automation opportunities in our ticket history",
   "What runbooks should we build to reduce manual work?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

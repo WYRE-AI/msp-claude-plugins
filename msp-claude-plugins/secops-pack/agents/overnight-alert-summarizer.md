@@ -8,7 +8,6 @@ description: >-
   digest, security morning check, what fired last night. Examples: "Summarize
   what happened overnight", "Give me the morning security review", "What alerts
   came in while we were closed?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

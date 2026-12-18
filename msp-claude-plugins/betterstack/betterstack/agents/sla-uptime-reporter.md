@@ -8,7 +8,6 @@ description: >-
   chronic monitor failures BetterStack. Examples: "generate last month's uptime report for all
   monitored services", "which clients are below SLA threshold this month", "produce a
   client-facing availability summary for Acme Corp"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

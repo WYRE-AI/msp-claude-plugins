@@ -7,7 +7,6 @@ description: >-
   Salesbuildr, gross margin quotes. Examples: "show me all quotes below our target margin", "which
   products have had vendor cost increases that are eroding our margins", "find quotes where
   discounts were applied without approval"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

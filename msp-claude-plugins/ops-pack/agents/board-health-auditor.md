@@ -9,7 +9,6 @@ description: >-
   queue, service desk health. Examples: "audit the board", "how healthy is
   the service desk right now", "run a board health check", "what's rotting
   in the queue", "morning board health check"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

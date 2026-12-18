@@ -7,7 +7,6 @@ description: >-
   project progress over a period. Read-only. Examples: "Prepare the Q3 QBR
   for Acme from Alga", "How healthy is the Globex account?", "Summarise
   everything we did for Initech last month".
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

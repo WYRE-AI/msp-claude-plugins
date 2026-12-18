@@ -8,7 +8,6 @@ description: >-
   Liongard. Examples: "which systems have drifted from their compliance baseline since last
   audit", "generate evidence report for our CIS compliance review", "find all inspectors that
   haven't checked in this week"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -9,7 +9,6 @@ description: >-
   "Review the SpamTitan quarantine for Acme Corp today", "A client says their vendor's invoices
   aren't arriving — check SpamTitan", "Block this phishing domain in SpamTitan for all clients",
   "Pull the spam filtering stats for the monthly report"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

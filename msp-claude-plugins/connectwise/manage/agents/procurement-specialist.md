@@ -11,7 +11,6 @@ description: >-
   for a 25-user office move: firewall, switch, access points, M365 Business Premium, onboarding",
   "Retire all Meraki MR33 SKUs — they're EOL", "Show me margin by product class for the last
   quarter", "Prep agreement additions for the new Acme Corp 40-seat managed services contract".
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

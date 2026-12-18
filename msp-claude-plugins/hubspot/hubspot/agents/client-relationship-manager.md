@@ -6,7 +6,6 @@ description: >-
   deals, inactive accounts, upsell opportunities, client portfolio review, QBR prep, churn risk.
   Examples: "which clients are at risk of churning", "show me all deals stalled for more than 30
   days", "find upsell opportunities in our managed services portfolio"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

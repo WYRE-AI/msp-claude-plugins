@@ -9,7 +9,6 @@ description: >-
   critical and high Blumira findings open right now", "Investigate this Blumira finding and tell
   me what happened", "Resolve this finding as a false positive with notes", "Give me a security
   posture overview across all our Blumira clients"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

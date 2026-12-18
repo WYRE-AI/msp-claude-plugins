@@ -11,7 +11,6 @@ description: >-
   — they're leaving at end of month", "Generate the complete offboarding checklist for Acme Corp
   whose contract ends June 30", "Meridian Group has been acquired and we need to fully offboard
   them — what's still live and what's still costing us money?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -9,7 +9,6 @@ description: >-
   change review. Examples: "detect any unauthorized or undocumented changes across the estate this
   week", "find configuration drift for Riverdale Healthcare in the last 30 days", "show me any
   security-weakening changes that weren't tied to a change ticket"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

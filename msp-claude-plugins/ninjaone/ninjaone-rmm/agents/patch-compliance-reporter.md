@@ -9,7 +9,6 @@ description: >-
   exceptions NinjaOne, patch policy review. Examples: "Generate a patch compliance report for all
   our clients for the QBR", "Which organizations have devices missing critical security patches?",
   "Show me all devices pending reboot after patching across every client"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

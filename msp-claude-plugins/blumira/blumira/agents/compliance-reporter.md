@@ -10,7 +10,6 @@ description: >-
   compliance evidence report from Blumira for Acme Corp", "Show me the detection coverage gaps for
   our HIPAA client", "Produce a log source health summary for the quarterly review", "What Blumira
   findings map to CIS Controls for this client?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

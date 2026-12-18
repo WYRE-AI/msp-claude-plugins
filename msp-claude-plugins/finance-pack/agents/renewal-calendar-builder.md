@@ -8,7 +8,6 @@ description: >-
   renews next quarter, renewal pipeline, contract expirations, subscription renewals coming up.
   Examples: "What's coming up for renewal in the next 90 days?", "Build me a renewal calendar for
   Q3", "Which contracts and subscriptions expire this quarter?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

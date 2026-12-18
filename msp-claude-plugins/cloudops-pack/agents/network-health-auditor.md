@@ -8,7 +8,6 @@ description: >-
   errors. Examples: "Run a network health audit across the portfolio", "Is
   Acme Corp's network healthy right now?", "Check for any devices down or
   degraded this morning"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

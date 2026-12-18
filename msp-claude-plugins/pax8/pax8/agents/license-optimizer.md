@@ -7,7 +7,6 @@ description: >-
   renewal planning, over-provisioned licenses, cloud marketplace audit. Examples: "find all
   clients with unused Microsoft 365 seats", "show me subscriptions renewing in the next 30 days",
   "which clients are over-paying for cloud licenses"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

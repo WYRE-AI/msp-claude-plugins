@@ -10,7 +10,6 @@ description: >-
   across clients. Examples: "Prep me for Acme's QBR next week from myITprocess", "What should
   the next alignment review for Globex cover?", "Which clients are overdue for an alignment
   review?", "Give me Riverside's roadmap budget for the next three quarters"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

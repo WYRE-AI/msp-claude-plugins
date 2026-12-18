@@ -11,7 +11,6 @@ description: >-
   "Set up a new Mailprotector customer with an AD user sync", "Add
   contoso.org to our Mailprotector tenant and create the users from this
   list"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

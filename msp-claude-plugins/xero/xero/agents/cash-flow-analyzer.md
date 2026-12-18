@@ -9,7 +9,6 @@ description: >-
   monitoring. Examples: "Project our cash flow for the next 90 days based on current AR and
   upcoming bills", "Which clients are approaching their credit limits in Xero?", "Show me months
   where our expected collections don't cover committed payables"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

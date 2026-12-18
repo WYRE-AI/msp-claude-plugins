@@ -10,7 +10,6 @@ description: >-
   Examples: "Are there any gaps in our on-call coverage for the next two weeks?", "Check if we
   have holiday coverage for the upcoming long weekend", "Who has been on-call the most in the last
   30 days?", "Audit all our escalation policies for misconfigurations"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

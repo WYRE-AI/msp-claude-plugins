@@ -7,7 +7,6 @@ description: >-
   SLA compliance by tech, ticket quality review, team capacity analysis, workforce development.
   Examples: "Give me a coaching summary for my team this quarter", "Who on the team needs support
   with SLA compliance?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

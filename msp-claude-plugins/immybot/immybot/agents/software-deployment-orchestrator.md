@@ -8,7 +8,6 @@ description: >-
   desired-state configuration. Examples: "Roll out the new Adobe Reader version to all of Acme
   Corp's computers", "Deploy 7-Zip to every Windows endpoint we manage and confirm it landed",
   "Stage Chrome as desired state for the Contoso tenant but don't reconcile yet"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -9,7 +9,6 @@ description: >-
   Mailprotector allow rules for risky domain-wide entries", "Why did mail
   volume drop for Contoso last week?", "Review filtering configuration across
   all customers and flag deviations from our baseline"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

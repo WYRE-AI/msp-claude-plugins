@@ -10,7 +10,6 @@ description: >-
   which client needs attention. Examples: "Which clients are most exposed
   right now?", "Run a portfolio risk review", "Rank our clients by
   security exposure"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

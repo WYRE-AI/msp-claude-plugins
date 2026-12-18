@@ -6,7 +6,6 @@ description: >-
   coverage gaps, untested procedures, deprecated tool references in runbooks, critical runbook
   missing. Examples: "audit all runbooks for outdated content", "which clients are missing a
   backup recovery runbook", "find runbooks that reference tools we no longer use"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

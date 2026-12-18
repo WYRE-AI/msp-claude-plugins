@@ -10,7 +10,6 @@ description: >-
   tickets this month with no invoice attached", "Which draft invoices have been sitting unsent for
   more than a week?", "Audit our billing for the last 30 days and find any revenue leakage", "Are
   there any customers where our invoices don't match what we should be charging?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

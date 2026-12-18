@@ -7,7 +7,6 @@ description: >-
   renewal pipeline, churn analysis, account health, renewal readiness. Examples: "Which clients
   are most at risk of not renewing in the next 90 days?", "Give me a churn risk analysis across
   all our accounts", "Flag any accounts where we might have a renewal problem"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 
