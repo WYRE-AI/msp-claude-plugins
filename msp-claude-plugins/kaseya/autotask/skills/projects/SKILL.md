@@ -78,6 +78,8 @@ Project
 | `taskName` | Task title | Yes |
 | `status` | Task status | Yes |
 | `assignedResourceID` | Assigned tech | No |
+| `assignedResourceRoleID` | Assigned resource's role | No |
+| `assignedResourceRoleName` | Assigned resource's role name | No |
 | `estimatedHours` | Estimated effort | No |
 | `startDate` | Task start | No |
 | `endDate` | Task due date | No |
@@ -136,7 +138,7 @@ Content-Type: application/json
 {
   "projectID": 98765,
   "phaseID": 11111,
-  "taskName": "Document current Exchange environment",
+  "title": "Document current Exchange environment",
   "status": 1,
   "assignedResourceID": 29744150,
   "estimatedHours": 4,
@@ -145,6 +147,49 @@ Content-Type: application/json
   "priority": 2
 }
 ```
+
+### Creating a Task with the MCP Tool
+
+```
+Tool: autotask_create_task
+Args: {
+  "projectID": 98765,
+  "phaseID": 11111,
+  "taskName": "Document current Exchange environment",
+  "status": 1,
+  "assignedResourceID": 29744150,
+  "assignedResourceRoleID": 29683459,
+  "assignedResourceRoleName": "Help Desk",
+  "estimatedHours": 4,
+  "startDateTime": "2024-03-01T09:00:00Z",
+  "endDateTime": "2024-03-01T12:00:00Z",
+  "priority": 2
+}
+```
+
+**Required:** `projectID`, `title`, and `status`. `phaseID`, assignment, role, estimate, dates, and priority are optional.
+
+### Updating a Task
+
+```
+Tool: autotask_update_task
+Args: {
+  "taskId": 22222,
+  "projectID": 98765,
+  "title": "Document current Exchange environment",
+  "description": "Capture Exchange server configuration.",
+  "status": 5,
+  "assignedResourceID": 29744150,
+  "assignedResourceRoleID": 29683459,
+  "assignedResourceRoleName": "Help Desk",
+  "phaseID": 11111,
+  "estimatedHours": 8,
+  "startDateTime": "2024-03-01T09:00:00Z",
+  "endDateTime": "2024-03-01T12:00:00Z"
+}
+```
+
+**Required:** `taskId`. All other fields are optional; only provided fields are changed. When `projectID` is omitted, the tool looks up the task's project.
 
 ### Searching Projects
 
