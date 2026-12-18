@@ -34,12 +34,10 @@ injects it as `X-Timezest-Api-Token` on every request; nothing is set on
 the client. The TimeZest MCP server forwards it to TimeZest as a
 `Bearer` token, so you do not add the `Bearer ` prefix yourself.
 
-## Navigation Tools
+## Tool Surface
 
 | Tool | Purpose |
 |------|---------|
-| `timezest_navigate` | Discover the available domains |
-| `timezest_back` | Pop back to the prior context |
 | `timezest_status` | Health/status check |
 
 ## Functional Tool Surface

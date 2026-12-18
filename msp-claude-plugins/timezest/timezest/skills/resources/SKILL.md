@@ -35,7 +35,8 @@ other plugin means something else by the word:
 
 ## Domain & Tools
 
-Enter the domain with `timezest_navigate` to `resources`.
+Conduit exposes the functional tools directly; there is no navigation
+entrypoint. Call `timezest_resources_list` directly.
 
 | Tool | Purpose |
 |------|---------|
@@ -66,9 +67,8 @@ tool. To fetch full detail for one resource, drop into the `agents` or
 
 ### Survey the bookable pool
 
-1. `timezest_navigate` to `resources`.
-2. Call `timezest_resources_list` with `filter: "active:true"`.
-3. Group the result by `type` (agents vs teams) to give the dispatcher
+1. Call `timezest_resources_list` with `filter: "active:true"`.
+2. Group the result by `type` (agents vs teams) to give the dispatcher
    the full menu.
 
 ### Resolve a vague request

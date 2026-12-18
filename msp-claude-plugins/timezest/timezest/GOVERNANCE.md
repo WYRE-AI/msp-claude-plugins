@@ -31,9 +31,13 @@ Confirm the live permission grant in the gateway access editor before you rely o
 
 | Tier | What it can do | Tools |
 |---|---|---|
-| **Read** | Cannot change TimeZest state or reach the customer. Safe for autonomous agents. | `timezest_agents_list`, `timezest_agents_get`, `timezest_teams_list`, `timezest_teams_get`, `timezest_appointment_types_list`, `timezest_appointment_types_get`, `timezest_resources_list`, `timezest_scheduling_list`, `timezest_scheduling_get`, `timezest_navigate`, `timezest_back`, `timezest_status` |
+| **Read** | Cannot change TimeZest state or reach the customer. Safe for autonomous agents. | `timezest_agents_list`, `timezest_agents_get`, `timezest_teams_list`, `timezest_teams_get`, `timezest_appointment_types_list`, `timezest_appointment_types_get`, `timezest_resources_list`, `timezest_scheduling_list`, `timezest_scheduling_get`, `timezest_status` |
 | **Write** | Creates a record — and sends the customer an email that cannot be recalled. | `timezest_scheduling_create_request` |
 | **Destructive** | Revokes a booking link or cancels a confirmed appointment. | `timezest_scheduling_cancel` |
+
+There is no callable `timezest_navigate` or `timezest_back`. Conduit refuses
+them for every caller and leaves them out of the tool list. `conduit__my_access`
+replaces them. `timezest_status` is deliberately kept.
 
 `timezest_scheduling_create_request` is the tool to watch. It is a
 create, but its blast radius is not a database row: it emails the
