@@ -12,8 +12,10 @@ detection — on top of whatever infrastructure data your connected tools
 return.
 
 This pack is about the **infrastructure substrate itself**: is the network
-healthy, is capacity adequate, is cloud spend under control. It does not
-manage tickets, and it does not reason about application code or deploys —
+healthy, is capacity adequate, is cloud spend under control. Its
+assessments are read-only and it does not manage tickets; the one exception
+is that `network-optimize` can create a PSA ticket a tech has approved, after
+a duplicate search. It does not reason about application code or deploys;
 see the Boundary section below for how it relates to the other packs in this
 marketplace.
 
@@ -26,6 +28,10 @@ useful the more of the following you have connected, but none of them are
 individually required:
 
 - **Network monitoring** — Auvik, Meraki, Domotz
+- **Firewall, gateway and Wi-Fi tools**: any connector live in Conduit (for
+  example Fortinet, SonicWall, WatchGuard or UniFi); `network-optimization`
+  uses them when present and marks the checks that need them not assessed
+  when absent
 - **Cloud platforms** — Azure (via Azure MCP), DigitalOcean (Droplets,
   Kubernetes/DOKS, Databases, Networking, and related services)
 
@@ -41,6 +47,14 @@ same holds in reverse for cloud-only environments.
   thresholds, and topology-change detection, normalized across Auvik's
   device/interface model, Meraki's dashboard-org/network model, and Domotz's
   agent-based collector model
+- `network-optimization`: read-only per-site performance review ranked by
+  impact: internet link use and failover, latency, jitter, loss and voice/video
+  prioritization, Wi-Fi channels and roaming, duplex and spanning-tree
+  problems, firmware age, DNS speed, VPN and SD-WAN paths, capacity trends,
+  and security exposure (management on the internet, flat networks, guest
+  Wi-Fi). Every recommendation must keep or improve security; anything that
+  would weaken a control is listed as a tradeoff for a human, and missing data
+  is "not assessed"; "not applicable" needs a stated reason and evidence
 - `cloud-capacity-planning` — right-sizing and growth-trend-based capacity
   forecasting for Azure and DigitalOcean resources, and how to tell a
   genuine capacity risk from normal variance
@@ -60,6 +74,11 @@ same holds in reverse for cloud-only environments.
 
 **Commands**
 - `/cloudops-pack:network-sweep` — full network health sweep (no arguments)
+- `/cloudops-pack:network-optimize [client_or_site]`: network performance
+  review for one client or site, or every client (default: all). The
+  assessment is read-only and changes no device; it returns draft tickets and
+  config suggestions, and creates a PSA ticket only after a duplicate search
+  and the tech's approval of that specific ticket
 - `/cloudops-pack:capacity-check [resource_type]` — capacity forecast, scoped
   to a resource type (`compute`, `storage`, `database`) or everything
   (default: all)
@@ -74,11 +93,23 @@ Here's the explicit split:
 **vs. `ops-pack` (MSP Operations)** — `ops-pack` is service-desk/ticket
 focused: board health, dispatch prioritization, SLA monitoring, and shift
 handoffs against whatever PSA you have connected. It answers "is the queue
-under control." `cloudops-pack` doesn't touch tickets or PSAs at all — it
+under control." `cloudops-pack` doesn't manage tickets or queues (its only
+PSA write is a single tech-approved ticket from `network-optimize`); it
 answers "is the infrastructure itself healthy," independent of whether
 anyone has filed a ticket about it. A down switch that nobody has reported
 yet is exactly the kind of finding `cloudops-pack` surfaces that `ops-pack`
 has no visibility into.
+
+**vs. `secops-pack` `exposure-sweep`**: `exposure-sweep` answers "which
+clients run this named exploited device." `network-optimization` reports
+firmware age, internet-reachable management, flat networks and open guest
+Wi-Fi as security findings while it looks at performance, and hands any named
+exploited product to `exposure-sweep` instead of matching CVEs itself. That
+handoff depends on `exposure-sweep`, which ships in `secops-pack` once its
+change merges. Until then the report lists the handoff as Pending, with the
+site, device, model, and firmware version, for a tech to check by hand
+against the vendor's advisory and the CISA Known Exploited Vulnerabilities
+catalog.
 
 **vs. `devops-pack` (if connected in your marketplace)** — `devops-pack` is
 application-layer: incident response, deploy health, and SLO/reliability

@@ -9,64 +9,25 @@ This plugin provides Claude with deep knowledge of SuperOps.ai, enabling:
 - **Ticket Management** - Create, search, update, and manage service tickets
 - **Asset Management** - Query assets, run scripts, monitor patches
 - **Client Operations** - Client and site management
-- **Alert Handling** - Monitor, acknowledge, and resolve alerts
+- **Alert Handling** - Monitor and resolve alerts (acknowledgement is console-only)
 - **Runbook Execution** - Execute automation scripts on assets
 
 ## Configuration
 
-### Claude Code Settings (Recommended)
+### Connect through Conduit
 
-Add your credentials to `~/.claude/settings.json` (user scope, encrypted on macOS):
+This plugin ships no `.mcp.json` and reads no environment variables. Connect SuperOps once in Conduit (**Connections → SuperOps**, slug `superops`); Conduit stores the credentials and injects them on every request. Then add the unified connector `https://conduit.wyre.ai/v1/mcp` to your MCP client (or install the `wyre-gateway` plugin); your client signs in to Conduit with OAuth.
 
-```json
-{
-  "env": {
-    "SUPEROPS_SUBDOMAIN": "acmemsp",
-    "SUPEROPS_API_TOKEN": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-  }
-}
-```
-
-For project-specific configuration, use `.claude/settings.local.json` (gitignored):
-
-```json
-{
-  "env": {
-    "SUPEROPS_SUBDOMAIN": "acmemsp",
-    "SUPEROPS_API_TOKEN": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-  }
-}
-```
-
-### Environment Variables Reference
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `SUPEROPS_SUBDOMAIN` | Yes | | Your SuperOps company subdomain |
-| `SUPEROPS_API_TOKEN` | Yes | | Bearer token from Settings > Integrations > API |
-| `SUPEROPS_API_URL` | No | `https://api.superops.ai/graphql` | API URL (US). Use `https://euapi.superops.ai/graphql` for EU |
-| `SUPEROPS_MCP_URL` | No | `https://superops-mcp.wyre.workers.dev/mcp` | MCP server URL — override to use a self-hosted gateway |
+| Conduit connection field |
+|---|
+| API Token |
+| Subdomain |
 
 ## Self-Hosted Gateway
 
-If you run the [mcp-gateway](https://github.com/WYRE-AI/mcp-gateway), set `SUPEROPS_MCP_URL` to your gateway's endpoint:
+There is no per-plugin URL setting, and setting an environment variable does not register an MCP server. To use your own gateway instead of Conduit, register it as an MCP server in your client, for example `claude mcp add --transport http superops https://your-gateway-domain/v1/superops/mcp`. The gateway then holds the SuperOps credentials, not the client.
 
-```
-SUPEROPS_MCP_URL=https://your-gateway-domain/v1/superops/mcp
-```
-
-**Setting env vars in Claude.ai:** Go to your org → Settings → Integrations → SuperOps → Configure and add the variable.
-
-**Setting env vars in Claude Code:** Add to `~/.claude/settings.json`:
-```json
-{
-  "env": {
-    "SUPEROPS_MCP_URL": "https://your-gateway-domain/v1/superops/mcp"
-  }
-}
-```
-
-### Obtaining API Credentials
+## Obtaining API Credentials
 
 1. **Log into SuperOps.ai**
    - Navigate to your SuperOps instance
@@ -81,21 +42,21 @@ SUPEROPS_MCP_URL=https://your-gateway-domain/v1/superops/mcp
    - Your subdomain is your company identifier in SuperOps
    - This is typically your company name or a custom identifier
 
-4. **Determine Your API Region**
-   - **US Region**: `https://api.superops.ai/graphql`
-   - **EU Region**: `https://euapi.superops.ai/graphql`
+4. **Determine Your API Region** (Conduit connects to the US region only; the EU endpoint matters only if you call SuperOps directly)
+   - **US Region**: `https://api.superops.ai/msp`
+   - **EU Region**: `https://euapi.superops.ai/msp`
 
-### Testing Your Connection
+## Testing Your Connection
 
-Once configured in Claude Code settings, test the connection (env vars injected by Claude Code):
+To check the credentials directly against SuperOps before you save them in Conduit, export them in your shell and run:
 
 ```bash
 # Test connection (GraphQL query)
-curl -X POST "https://api.superops.ai/graphql" \
+curl -X POST "https://api.superops.ai/msp" \
   -H "Authorization: Bearer ${SUPEROPS_API_TOKEN}" \
   -H "CustomerSubDomain: ${SUPEROPS_SUBDOMAIN}" \
   -H "Content-Type: application/json" \
-  -d '{"query": "{ clients { edges { node { id name } } } }"}' | jq
+  -d '{"query": "{ getClientList(input: { page: 1, pageSize: 1 }) { listInfo { totalCount } } }"}' | jq
 ```
 
 ## Installation
@@ -131,10 +92,10 @@ claude --plugin .
 
 ## API Reference
 
-- **Base URL**: `https://api.superops.ai/graphql` (US) or `https://euapi.superops.ai/graphql` (EU)
+- **Base URL**: `https://api.superops.ai/msp` (US) or `https://euapi.superops.ai/msp` (EU)
 - **Auth**: Bearer token + `CustomerSubDomain` header
 - **Rate Limit**: 800 requests per minute
-- **Docs**: [SuperOps.ai API Documentation](https://developer.superops.ai/)
+- **Docs**: [SuperOps.ai API Documentation](https://developer.superops.com/msp)
 
 ## Contributing
 

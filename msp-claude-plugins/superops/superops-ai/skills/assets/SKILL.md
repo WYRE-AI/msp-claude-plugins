@@ -35,13 +35,26 @@ SuperOps.ai RMM provides comprehensive asset management capabilities. Assets rep
 - **Hardware refresh and warranty programmes** — asset lifecycle
   planning is `scalepad-lifecycle-manager`.
 
+## MCP Tools
+
+| Tool | Tier | Purpose |
+|------|------|---------|
+| `superops_assets_list` | read | List assets |
+| `superops_assets_get` | read | One asset |
+| `superops_assets_software` | read | Installed software on an asset |
+| `superops_assets_patches` | read | Patch status for an asset |
+
+Anything without a typed tool goes through `superops_custom_query` (admin tier; send query documents only, since the tool does not stop a mutation) or `superops_custom_mutation` (arbitrary GraphQL mutation); both are `admin` tier and need human approval. The GraphQL examples in this skill show what those passthrough calls send.
+
 ## Asset Status Values
 
-| Status | Description | Indicator |
-|--------|-------------|-----------|
-| **Online** | Agent connected and reporting | Green |
-| **Offline** | Agent not responding | Red |
-| **Maintenance** | In maintenance mode | Yellow |
+`status` is a plain `String`. The values observed live are `ONLINE` and
+`OFFLINE`, and filters match them without regard to case.
+
+| Status | Description |
+|--------|-------------|
+| **ONLINE** | Agent connected and reporting |
+| **OFFLINE** | Agent not responding |
 
 ## Asset Platform Types
 
@@ -53,15 +66,13 @@ SuperOps.ai RMM provides comprehensive asset management capabilities. Assets rep
 
 ## Key Asset Fields
 
-Identity and state: `assetId`, `name`, `status`, `platform`, `lastSeen`,
-`agentVersion`. Network: `ipAddress`, `macAddress`, `publicIp`, `hostname`.
-Hardware: `manufacturer`, `model`, `serialNumber`, `processorName`,
-`processorCores`, `totalMemory`, `totalDiskSpace`, `freeDiskSpace`. OS:
-`osName`, `osVersion`, `osBuild`, `architecture`. Associations: `client`,
-`site`, `tags`, `customFields`.
-
-Memory and disk fields are `Long` values **in bytes** — convert before
-displaying or comparing against percentage thresholds.
+In the published schema an `Asset` carries `assetId`, `name`, `status`,
+`platform`, `platformVersion`, `agentVersion`, `lastCommunicatedTime`,
+`hostName`, `publicIp`, `primaryMac`, `manufacturer`, `model`,
+`serialNumber`, `loggedInUser` and `patchStatus` (a `String`). `client`, `site`,
+`assetClass` and `requester` are `JSON` scalars, and `customFields(fields: [...])`
+returns `JSON`: select them by name only, with no nested field selection. Disk
+and patch detail come from `getAssetDiskDetails` and `getAssetPatchDetails`.
 
 See [references/fields.md](references/fields.md) for the complete field reference.
 
@@ -71,43 +82,44 @@ See [references/fields.md](references/fields.md) for the complete field referenc
 |-----------|------|---------|
 | `getAssetList` | query | List/filter assets; includes a `patchStatus` rollup per asset |
 | `getAsset` | query | Full detail for one asset (hardware, OS, network, associations) |
-| `getAssetSoftwareList` | query | Installed software, filterable by `name` substring |
-| `getAssetDiskDetails` | query | Per-volume space and `usedPercentage` |
-| `getAssetPatchDetails` | query | Patch list plus a `summary` counts block |
-| `getAssetActivity` | query | Audit history of actions performed on the asset |
-| `runScriptOnAsset` | mutation | Run a script on one asset with `arguments` and `runAs` |
-| `runScriptOnAssets` | mutation | Bulk run across an `assetIds` array; returns a `batchId` |
+| `getAssetSoftwareList` | query | Installed software. `superops_assets_software` filters it on `software.name` |
+| `getAssetSummary` | query | CPU, memory, disk totals and interfaces for one asset |
+| `getAssetDiskDetails` | query | Per-volume `size`, `freeSize` and `driveUsage` (all `JSON`) |
+| `getAssetPatchDetails` | query | Per-patch detail, approval and installation status |
+| `getAssetActivity` | query | Activity recorded against the asset |
+| `runScriptOnAsset` | mutation | Run a script on one asset (`input: RunScriptInput!`) |
 
-List queries return a `listInfo` block (`totalCount`, `hasNextPage`,
-`endCursor`) for cursor pagination; `first` sets the page size.
+There is no bulk script mutation, so run `runScriptOnAsset` once per asset. List
+queries take `input: ListInfoInput!` (`page`, `pageSize`, `condition`, `sort`) and
+return `listInfo` (`page`, `pageSize`, `hasMore`, `totalCount`). `hasMore` is
+`null`, not `false`, on the last page.
 
-Filters support nested comparison objects, not just equality — e.g.
-`"diskSpacePercentFree": { "lt": 10 }` and `"patchStatus": { "hasPending": true }`.
-
-See [references/api.md](references/api.md) for the full operation catalog with
-request shapes and variable examples.
+See [references/api.md](references/api.md) for the documents and variables.
+Every example there validates against the schema.
 
 ## Common Workflows
 
 ### Asset Health Check
 
-Query `getAssetList` filtered to `status: "Online"` with
-`diskSpacePercentFree: { lt: 10 }` to surface endpoints running out of disk,
-returning `freeDiskSpace`/`totalDiskSpace` alongside the client name.
+No list query filters on disk space. List the client's online assets with
+`superops_assets_list` (`status: "ONLINE"`, `clientId`). Then read each one's
+`getAssetDiskDetails` or `getAssetSummary` through `superops_custom_query`, and
+compare the free-space figures yourself.
 
 ### Patch Compliance Report
 
-Query `getAssetList` filtered on `patchStatus: { hasPending: true, severity: ["Critical"] }`
-and read the per-asset `patchStatus` rollup (`pendingCount`, `installedCount`,
-`failedCount`, `lastScanDate`).
+Read the per-asset `patchStatus` string from `superops_assets_list`. Then call
+`superops_assets_patches` (`installationStatus: "NewOrMissing"`) for the assets
+that need detail. `patchStatus` is a plain string, not a rollup object.
 
 ### Software Audit
 
-Query `getAssetList` filtered on `software: { name: "..." }` to find every asset
-with a given application installed — useful for license reconciliation and
-removing unsanctioned remote-access tools.
+`software` is not an asset-list attribute. List the client's assets, then call
+`superops_assets_software` with `search` set to the application name for each
+asset. This is useful for license reconciliation and for removing unsanctioned
+remote-access tools.
 
-See [references/api.md](references/api.md) for all three workflow queries.
+See [references/api.md](references/api.md) for all three workflows.
 
 ## Error Handling
 
@@ -124,19 +136,23 @@ See [references/api.md](references/api.md) for all three workflow queries.
 ### Asset Status Checks
 
 A `status` of `Online` alone is not sufficient — the status field can lag a
-dropped agent. Also check `lastSeen` freshness before dispatching a remote action:
+dropped agent. Also check `lastCommunicatedTime` freshness before dispatching a remote action, and refuse when it is missing or unparseable:
 
 ```javascript
 // Check if asset is available for remote actions
 function canRunRemoteAction(asset) {
-  if (asset.status !== 'Online') {
+  if (typeof asset.status !== 'string' || asset.status.toLowerCase() !== 'online') {
     return {
       canRun: false,
-      reason: `Asset is ${asset.status}. Last seen: ${asset.lastSeen}`
+      reason: `Asset is ${asset.status}. Last communicated: ${asset.lastCommunicatedTime}`
     };
   }
 
-  const lastSeenMinutes = (Date.now() - new Date(asset.lastSeen)) / 60000;
+  const last = Date.parse(asset.lastCommunicatedTime ?? '');
+  if (Number.isNaN(last)) {
+    return { canRun: false, reason: 'No valid lastCommunicatedTime on the asset' };
+  }
+  const lastSeenMinutes = (Date.now() - last) / 60000;
   if (lastSeenMinutes > 5) {
     return {
       canRun: false,
@@ -152,7 +168,7 @@ function canRunRemoteAction(asset) {
 
 1. **Filter queries** - Always use filters to limit result sets
 2. **Check status first** - Verify asset is online before running scripts
-3. **Use pagination** - Handle large asset lists with cursor pagination
+3. **Use pagination** - Page large asset lists with `page` and `pageSize` in `ListInfoInput`, and keep going while `listInfo.hasMore` is true
 4. **Cache static data** - Cache client/site associations locally
 5. **Monitor execution** - Track script execution results
 6. **Set appropriate timeouts** - Long-running scripts need adequate timeouts
