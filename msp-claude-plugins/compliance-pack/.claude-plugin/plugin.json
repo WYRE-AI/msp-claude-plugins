@@ -2,11 +2,11 @@
   "name": "compliance-pack",
   "displayName": "Compliance",
   "description": "Cross-vendor compliance evidence collection and control drift detection \u2014 maps live tenant configuration and documentation to CIS/SOC 2/HIPAA controls and cyber-insurance questionnaire line items, plus a read-only AI governance readiness review per client.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": {
     "name": "MSP Claude Plugins Community"
   },
-  "homepage": "https://github.com/wyre-technology/msp-claude-plugins",
-  "repository": "https://github.com/wyre-technology/msp-claude-plugins",
+  "homepage": "https://github.com/WYRE-AI/msp-claude-plugins",
+  "repository": "https://github.com/WYRE-AI/msp-claude-plugins",
   "license": "Apache-2.0"
 }
