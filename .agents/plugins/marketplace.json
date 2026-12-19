@@ -1084,6 +1084,19 @@
       "category": "Workflow Pack"
     },
     {
+      "name": "ai-services-pack",
+      "description": "AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews.",
+      "source": {
+        "source": "local",
+        "path": "./msp-claude-plugins/ai-services-pack"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Workflow Pack"
+    },
+    {
       "name": "clio",
       "description": "Clio Manage — legal practice management: matters, contacts, time/expense activities, tasks, documents (metadata), calendar, and billing",
       "source": {
