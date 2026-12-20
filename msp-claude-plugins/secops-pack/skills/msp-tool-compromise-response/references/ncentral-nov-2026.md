@@ -5,11 +5,11 @@ status page before relying on patch or exposure-window details; N-able
 has already shipped more than one follow-up hotfix. Do not invent IOCs or
 a complete affected-version range.
 
-## Current remediation: HF3
+## Current remediation: HF4
 
-N-able released N-central 2026.4 HF3, build `2026.4.1.39`, on 16
+N-able released N-central 2026.4 HF4, build `2026.4.1.40`, on 21
 November 2026 and calls it a critical security update. It supersedes
-HF2. See the [N-able release notes](https://status.n-able.com/release-notes/).
+HF3. See the [N-able release notes](https://status.n-able.com/release-notes/).
 
 - It fixes 17 more CVEs, CVE-2026-129271 through CVE-2026-129287. They
   include an MMS3 appliance authentication bypass, several
@@ -25,10 +25,12 @@ HF2. See the [N-able release notes](https://status.n-able.com/release-notes/).
   [The Hacker News](https://thehackernews.com/2026/11/n-able-patches-17-n-central-flaws-as.html))
 - Every customer, hosted and on-premises, must upgrade Agents and
   Probes. N-able says older ones are susceptible to impersonation.
-  After upgrading, review the new Inactive Assets tab.
-- As of its 16 November update, Huntress had seen no in-the-wild
-  exploitation of the 17 HF3 CVEs. A public GitHub repo re-posted about
-  24 already-disclosed vulnerabilities with exploit code just after HF3
+  After upgrading, allow time for Agents to reconnect, then review the
+  new Inactive Assets tab for any Agents that need attention. The tab can
+  be empty at first.
+- As of its 21 November update, Huntress had seen no in-the-wild
+  exploitation of the 17 HF4 CVEs. A public GitHub repo re-posted about
+  24 already-disclosed vulnerabilities with exploit code just after HF4
   shipped ([r/msp thread](https://www.reddit.com/r/msp/comments/1xy3pg9/)),
   which makes exploitation easier. The Hacker News reports that
   attackers exploited the earlier bugs to deploy crypto miners.
@@ -37,7 +39,7 @@ HF2. See the [N-able release notes](https://status.n-able.com/release-notes/).
   root on the server) and "Agent2Shell" (issues in interacting with
   Windows agents, claimed to give SYSTEM execution when the appliance ID
   is known). Treat these claims as unverified apart from what N-able's
-  HF3 notes confirm. HF2 alone is not "patched means safe".
+  HF4 notes confirm. HF2 alone is not "patched means safe".
 
 ## HF2 history
 

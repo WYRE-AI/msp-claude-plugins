@@ -140,7 +140,7 @@ Give each device exactly one status:
 | Affected, exposed | Version in range and the exposure precondition is met or cannot be ruled out |
 | Affected, mitigated | Version in range, interim mitigation confirmed by evidence |
 | Affected, not exposed | Version in range, precondition ruled out by evidence (feature off, not reachable) |
-| Fixed | At or above the fixed build for its own branch |
+| Fixed | At or above the fixed build for its own branch, with the running build confirmed |
 | Not affected | Product, branch, or platform outside the advisory |
 | Version unverified | Product present, version missing or conflicting |
 | Not assessed | No readable source for the client |
@@ -223,11 +223,16 @@ coverage is not a finding of no exposure.
 Remediation tracking is a re-run, not a stored state. Ask the operator for
 the previous table, or for the ticket ids and the date of the last run,
 then repeat Steps 2 and 3 and compare by client plus device identifier
-(serial or asset id for appliances, device id for hosts).
+(serial or asset id for appliances, device id for hosts). For a host with
+more than one software installation, key the comparison by client, device
+identifier, and the software `path`; a removed installation is reported as
+**Not seen**, not matched to another JVM. For a single installation, retain
+the existing device-level comparison. When `path` is `-`, compare by device
+identifier and do not infer a second installation.
 
 | Change | Meaning |
 |--------|---------|
-| Fixed since last run | Status is now Fixed: version at or above the fixed build, with no restart pending |
+| Fixed since last run | Status is now Fixed: running build confirmed at or above the fixed build, with no restart pending |
 | Still affected | Same status; report age and the open ticket |
 | Newly affected | New device, or an advisory update widened the range |
 | Not seen | Absent this run. Report as not seen, never as remediated |

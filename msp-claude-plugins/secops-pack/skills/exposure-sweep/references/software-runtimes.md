@@ -99,11 +99,11 @@ status.
 |---|---------|--------|
 | 1 | JDK 8 or 11, or `arch` is not `x86_64` or `AMD64` (the scripts then also report `vbmi_cpu=no`) | Not affected by this CVE |
 | 2 | `ver` is `unknown` | Version unverified. Add **(restart required)** when `restart_pending` is `yes`: on RPM-based hosts the upgrade removes the old versioned JDK folder, so a running JVM shows an unreadable `release` and a deleted binary |
-| 3 | `ver` at or above the fixed build for its branch, and `restart_pending` is not `yes` | Fixed |
+| 3 | `ver` at or above the fixed build for its branch, the running build is confirmed, and `restart_pending` is not `yes` | Fixed |
 | 4 | `src` is `disk`: the JVM was not running at scan time | Affected, not exposed (idle). Lower priority, but it can be started later. A runtime launched in-process by a service the script could not see looks idle, so confirm any idle row under a rank 1 or 2 application |
 | 5 | `vbmi_cpu` is `no` | Affected, not exposed. A virtual machine can land on a different host or cloud instance type later, so patch on the normal cycle |
 | 6 | `mitigation` is `intrinsic_off` or `avx_cap` | Affected, mitigated. Track separately and still patch |
-| 7 | `vbmi_cpu` is `yes`, `mitigation` is `none`, `unknown`, `configured_intrinsic_off` or `configured_avx_cap` | Affected, exposed (rank by the application's role) |
+| 7 | `vbmi_cpu` is `yes`, `mitigation` is `none`, `unknown`, `configured_intrinsic_off` or `configured_avx_cap`, and `ver` is within the affected range | Affected, exposed (rank by the application's role) |
 | 8 | `vbmi_cpu` is `unknown` (Windows shows the CPU model only, or `/proc/cpuinfo` was unreadable) | Affected, exposed until the operator maps the model to a generation |
 
 Qualifiers:
@@ -115,6 +115,9 @@ Qualifiers:
   since last run" in Step 8 until a later run shows a restarted JVM. If
   the old build may already have been a fixed one, the operator confirms
   it with `jcmd <pid> VM.version`.
+- Do not mark a row Fixed while `restart_pending` is `unknown` unless the
+  running build is confirmed; otherwise treat it as version unverified and
+  require operator confirmation before a fixed-build recommendation.
 - **(no fix available)** when the vendor has published no fixed build for
   the distribution (see Match versions). Applies to rules 6 to 8. The
   ticket action is "Apply mitigation, then patch". A rule 6 to 8 row can
@@ -186,7 +189,7 @@ be read back. Fields:
 | `path` | Path of the `java` binary, `-` when unknown. Quoted |
 | `ver`, `runtime_ver`, `vendor` | `JAVA_VERSION`, `JAVA_RUNTIME_VERSION`, and `IMPLEMENTOR` from the `release` file, each `unknown` when not readable. Quoted |
 | `restart_pending` | `yes` when the running JVM's binary or its `libjvm.so` has been replaced on disk (Linux, including `jsvc` rows). Then `ver` is the new build on disk, not the one running, or `unknown` when the old JDK folder was removed. `unknown` on Windows |
-| `mitigation` | `intrinsic_off`, `avx_cap`, `none`, or `unknown` for disk rows and for Windows rows whose command line or service options could not be read. Windows `svc` rows report `configured_intrinsic_off` or `configured_avx_cap` when the flag is only in the Procrun registry options: the running JVM may not have it until the service restarts, so these rows are not treated as mitigated. Confirm with `jcmd <pid> VM.flags` after a restart |
+| `mitigation` | `intrinsic_off`, `avx_cap`, `none`, or `unknown` for disk rows and for Windows rows whose effective options could not be determined. Windows `svc` rows report `configured_intrinsic_off` or `configured_avx_cap` when the flag is only in the Procrun registry options: the running JVM may not have it until the service restarts, so these rows are not treated as mitigated. Confirm with `jcmd <pid> VM.flags` after a restart |
 | `arch`, `vbmi_cpu` | Machine architecture, and whether the CPU has the four required flags. Not `x86_64` or `AMD64` gives `no`. The Linux script reads the flags; the Windows script reports the CPU model in `cpu` and leaves `vbmi_cpu` at `unknown` on AMD64 |
 
 ### Linux (POSIX sh)
@@ -222,7 +225,7 @@ clean() { tr -d '|"[:cntrl:]' | cut -c1-"$1"; }
 # as <JAVA_HOME>/release would otherwise hang or exhaust memory in a root job.
 release() { [ -f "$2/release" ] || return 0; head -c 8192 "$2/release" 2>/dev/null | sed -n "s/^$1=//p" | head -n 1 | clean 80; }
 # One environment variable of a process, for example: envvar /proc/123 JAVA_TOOL_OPTIONS
-envvar() { tr '\0' '\n' <"$1/environ" 2>/dev/null | grep "^$2="; }
+envvar() { tr '\0' '\n' <"$1/environ" 2>/dev/null | grep "^$2=" | cut -d= -f2-; }
 
 # The last occurrence of a flag wins. -XX:-UseBASE64Intrinsics and UseAVX=0..2 disable the intrinsic.
 # Match whole options only, so -Dnote=-XX:-UseBASE64Intrinsics does not count.
@@ -266,7 +269,8 @@ for p in /proc/[0-9]*; do
   # jsvc and java both map libjvm.so in-process; a JDK upgrade leaves the old copy mapped.
   if grep -q 'libjvm\.so (deleted)' "$p/maps" 2>/dev/null; then pending=yes; fi
   # HotSpot reads JAVA_TOOL_OPTIONS, then JDK_JAVA_OPTIONS and the command line, then
-  # _JAVA_OPTIONS last, and the last flag wins, so build the text in that order.
+  # _JAVA_OPTIONS last, and the last flag wins, so build the text in that order. envvar
+  # returns only the value, without the variable name.
   opts="$(envvar "$p" JAVA_TOOL_OPTIONS) $(envvar "$p" JDK_JAVA_OPTIONS) $(tr '\0' ' ' <"$p/cmdline" 2>/dev/null) $(envvar "$p" _JAVA_OPTIONS)"
   report "$src" "${p#/proc/}" "$path" "$(mitigation "$opts")" "$pending"
 done
@@ -276,7 +280,7 @@ done
 found=$(find /usr/lib/jvm /usr/share /var/lib /opt /usr/local /srv \
   \( -path /var/lib/docker -o -path /var/lib/containers -o -path /var/lib/containerd \
      -o -path /var/lib/kubelet \) -prune -o \
-  -type f -path '*/bin/java' -perm -u+x -print 2>&1)
+  \( -type f -o -type l \) -path '*/bin/java' -perm -u+x -print 2>&1)
 disk=$(printf '%s\n' "$found" | grep '^/')
 scan_errors=$(printf '%s\n' "$found" | grep -c '^find:')
 while IFS= read -r j; do
@@ -326,9 +330,11 @@ $rows = New-Object System.Collections.Generic.List[string]
 
 # The last occurrence of a flag wins. -XX:-UseBASE64Intrinsics and UseAVX=0..2 disable the intrinsic.
 function Get-Mitigation([string]$options) {
-    if ([string]::IsNullOrWhiteSpace($options)) { return 'unknown' }
+    $effectiveOptions = $options
+    if ($env:_JAVA_OPTIONS) { $effectiveOptions = "$options $($env:_JAVA_OPTIONS)" }
+    if ([string]::IsNullOrWhiteSpace($effectiveOptions)) { return 'unknown' }
     # Match whole options only, so -Dnote=-XX:-UseBASE64Intrinsics does not count.
-    $tokens = @($options -split '\s+' | ForEach-Object { $_.Trim('"') })
+    $tokens = @($effectiveOptions -split '\s+' | ForEach-Object { $_.Trim('"') })
     $intrinsic = $tokens | Where-Object { $_ -cmatch '^-XX:[-+]UseBASE64Intrinsics$' } | Select-Object -Last 1
     $avx = $tokens | Where-Object { $_ -cmatch '^-XX:UseAVX=\d+$' } | Select-Object -Last 1
     if ($intrinsic -eq '-XX:-UseBASE64Intrinsics') { return 'intrinsic_off' }
