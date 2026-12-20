@@ -69,9 +69,19 @@ export type EvaluateToolCallResult = {
   logState: GuardState;
 };
 
+/**
+ * Thrown when System One answers do not satisfy the guardrail validation rules.
+ */
+export class ValidationError extends TypeError {
+  constructor(message: string) {
+    super(message);
+    this.name = "ValidationError";
+  }
+}
+
 function requireFiniteNumber(value: unknown, field: string): number {
   if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new TypeError(`evaluateToolCall(): ${field} must be a finite number`);
+    throw new ValidationError(`evaluateToolCall(): ${field} must be a finite number`);
   }
   return value;
 }
@@ -79,7 +89,7 @@ function requireFiniteNumber(value: unknown, field: string): number {
 function requireUnitInterval(value: unknown, field: string): number {
   const n = requireFiniteNumber(value, field);
   if (n < 0 || n > 1) {
-    throw new TypeError(`evaluateToolCall(): ${field} must be in [0, 1]`);
+    throw new ValidationError(`evaluateToolCall(): ${field} must be in [0, 1]`);
   }
   return n;
 }
@@ -91,7 +101,7 @@ function unwrapNumericField(value: unknown, field: string, key: "noul" | "score"
   if (value && typeof value === "object") {
     return (value as Record<string, unknown>)[key];
   }
-  throw new TypeError(
+  throw new ValidationError(
     `evaluateToolCall(): ${field} is missing a numeric ${key} value (got ${typeof value})`,
   );
 }
@@ -104,12 +114,14 @@ function requireProbabilities(
     return undefined;
   }
   if (typeof value !== "object" || Array.isArray(value)) {
-    throw new TypeError(`evaluateToolCall(): ${field}.probabilities must be an object`);
+    throw new ValidationError(
+      `evaluateToolCall(): ${field}.probabilities must be an object`,
+    );
   }
   const out: Record<string, number> = {};
   for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
     if (typeof nested !== "number") {
-      throw new TypeError(
+      throw new ValidationError(
         `evaluateToolCall(): ${field}.probabilities.${key} must be a number`,
       );
     }
@@ -123,11 +135,11 @@ function requireChoice<T extends string>(
   field: string,
 ): { choice: T; confidence: number; probabilities?: Readonly<Record<string, number>> } {
   if (!value || typeof value !== "object") {
-    throw new TypeError(`evaluateToolCall(): missing ${field} answer`);
+    throw new ValidationError(`evaluateToolCall(): missing ${field} answer`);
   }
   const rec = value as { choice?: unknown; confidence?: unknown; probabilities?: unknown };
   if (typeof rec.choice !== "string") {
-    throw new TypeError(`evaluateToolCall(): ${field}.choice must be a string`);
+    throw new ValidationError(`evaluateToolCall(): ${field}.choice must be a string`);
   }
   return {
     choice: rec.choice as T,
@@ -143,7 +155,7 @@ function requireNoul(value: unknown, field: string): number {
 function requireScore(value: unknown, field: string): number {
   const n = requireFiniteNumber(unwrapNumericField(value, field, "score"), `${field}.score`);
   if (n < 0 || n > 3) {
-    throw new TypeError(`evaluateToolCall(): ${field}.score must be in [0, 3]`);
+    throw new ValidationError(`evaluateToolCall(): ${field}.score must be in [0, 3]`);
   }
   return n;
 }
@@ -212,7 +224,8 @@ function safeApiErrorDetail(errors: unknown, fallback: string): string {
     /\b(?:token|api[_-]?key|password|secret|authorization|bearer)[:=]\S+/gi,
     "[REDACTED]",
   );
-  return sanitized.replace(/\s+/g, " ").slice(0, 200);
+  const base64Like = sanitized.replace(/[A-Za-z0-9+/]{40,}={0,2}/g, "[REDACTED]");
+  return base64Like.replace(/\s+/g, " ").slice(0, 200);
 }
 
 function isAbortLike(err: unknown): boolean {
@@ -309,7 +322,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
   return {
     async systemOne(request) {
       const model = request.model ?? defaultModel;
-      const url = `${baseUrl}/accounts/${encodeURIComponent(accountId)}/ai/run/${modelId}`;
+      const url = `${baseUrl}/accounts/${encodeURIComponent(accountId)}/ai/run/${encodeURIComponent(modelId)}`;
       const timeoutMs = timeout > 0 ? timeout : 0;
       // Prefer AbortController when available; otherwise Promise.race still rejects
       // after timeoutMs (underlying fetch may continue in the background).
@@ -415,7 +428,7 @@ export function createClefClient(config: ClefClientConfig = {}): ClefClient {
  * on Workers and other non-Node hosts where `process.env` is unavailable; Node
  * can rely on `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`.
  *
- * Throws `TypeError` when System One answers are missing or out of range (field name in
+ * Throws `ValidationError` when System One answers are missing or out of range (field name in
  * the message). Throws `Error` for missing credentials, network/HTTP failures, or
  * malformed Workers AI envelopes.
  */

@@ -40,6 +40,7 @@ export {
 } from "./decide.js";
 export type { DecisionThresholds } from "./decide.js";
 
+export { ValidationError } from "./client.js";
 export {
   evaluateToolCall,
   answersFromSystemOne,

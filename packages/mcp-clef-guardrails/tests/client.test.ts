@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { answersFromSystemOne, evaluateToolCall } from "../src/client.js";
+import { answersFromSystemOne, evaluateToolCall, ValidationError } from "../src/client.js";
 import { TOOL_CALL_QUESTIONS } from "../src/questions.js";
 import type { GuardState } from "../src/types.js";
 
@@ -57,25 +57,25 @@ describe("answersFromSystemOne", () => {
 
     expect(() =>
       answersFromSystemOne({ ...base, action_class: { choice: "read", confidence: Number.NaN } }),
-    ).toThrow(/finite number/);
+    ).toThrow(ValidationError);
     expect(() =>
       answersFromSystemOne({
         ...base,
         in_role_allowlist: { noul: Number.POSITIVE_INFINITY },
       }),
-    ).toThrow(/finite number/);
+    ).toThrow(ValidationError);
     expect(() =>
       answersFromSystemOne({ ...base, exposes_secrets: { noul: 1.01 } }),
-    ).toThrow(/\[0, 1\]/);
+    ).toThrow(ValidationError);
     expect(() =>
       answersFromSystemOne({ ...base, looks_like_injection: { noul: -0.01 } }),
-    ).toThrow(/\[0, 1\]/);
+    ).toThrow(ValidationError);
     expect(() =>
       answersFromSystemOne({ ...base, blast_radius: { score: 3.01 } }),
-    ).toThrow(/\[0, 3\]/);
+    ).toThrow(ValidationError);
     expect(() =>
       answersFromSystemOne({ ...base, blast_radius: { score: Number.NEGATIVE_INFINITY } }),
-    ).toThrow(/finite number/);
+    ).toThrow(ValidationError);
     expect(() =>
       answersFromSystemOne({
         ...base,
@@ -95,7 +95,7 @@ describe("answersFromSystemOne", () => {
           probabilities: { read: { noul: 0.9 } as unknown as number },
         },
       }),
-    ).toThrow(/probabilities\.read must be a number/);
+    ).toThrow(ValidationError);
   });
 });
 

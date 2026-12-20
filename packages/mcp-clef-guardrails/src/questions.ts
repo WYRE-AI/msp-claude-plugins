@@ -57,7 +57,7 @@ export function choice(
 ): ChoiceQuestion {
   if (Array.isArray(criteria)) {
     throw new TypeError(
-      `Choice criteria must be a map of labels to descriptions, not a list (received array).`,
+      `Choice criteria must be a map of labels to descriptions, not a list (received ${typeof criteria}).`,
     );
   }
   for (const [key, description] of Object.entries(criteria)) {
@@ -73,7 +73,7 @@ export function choice(
   return {
     type: "choice",
     instructions: requireInstructions(instructions, "choice"),
-    criteria,
+    criteria: Object.freeze({ ...criteria }),
   };
 }
 

@@ -38,7 +38,7 @@ describe("createClefClient", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(
-      "https://api.cloudflare.com/client/v4/accounts/acct_test/ai/run/@cf/cloudflare/clef",
+      "https://api.cloudflare.com/client/v4/accounts/acct_test/ai/run/%40cf%2Fcloudflare%2Fclef",
     );
     expect(init?.method).toBe("POST");
     const headers = init?.headers as Record<string, string>;
@@ -74,6 +74,32 @@ describe("createClefClient", () => {
     ).rejects.toThrow(/403.*insufficient permissions/);
   });
 
+  it("rejects redirects that could bypass the HTTPS check", async () => {
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.redirect !== "error") {
+        throw new Error("redirects must be rejected");
+      }
+      throw new TypeError("Failed to fetch");
+    });
+
+    const client = createClefClient({
+      accountId: "acct_test",
+      apiToken: "token_test",
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+
+    await expect(
+      client.systemOne({
+        state: {},
+        questions: TOOL_CALL_QUESTIONS,
+      }),
+    ).rejects.toThrow(/Failed to fetch/);
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/accounts/acct_test/ai/run/"),
+      expect.objectContaining({ redirect: "error" }),
+    );
+  });
+
   it("redacts secret-like fragments in API error detail", async () => {
     const fetchMock = vi.fn(async () =>
       new Response(
@@ -100,6 +126,34 @@ describe("createClefClient", () => {
         questions: TOOL_CALL_QUESTIONS,
       }),
     ).rejects.toThrow(/\[REDACTED\].*\[REDACTED\]/);
+  });
+
+  it("redacts long base64-like API error fragments", async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          success: true,
+          result: {
+            success: false,
+            errors: [{ message: `auth failed ${"a".repeat(48)}` }],
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    const client = createClefClient({
+      accountId: "acct_test",
+      apiToken: "token_test",
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+
+    await expect(
+      client.systemOne({
+        state: {},
+        questions: TOOL_CALL_QUESTIONS,
+      }),
+    ).rejects.toThrow(/\[REDACTED\]/);
   });
 
   it("maps AbortError to a timeout message", async () => {
