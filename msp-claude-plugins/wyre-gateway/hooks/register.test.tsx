@@ -52,6 +52,13 @@ test('classify reads gateway tool names of both shapes', async () => {
   expect(classify('mcp__conduit__sentinelone__mitigate_threat')?.kind).toBe('write')
   expect(classify('mcp__conduit__ninjaone__device_status_reboot')?.kind).toBe('write')
   expect(classify('mcp__conduit__ninjaone__device_status')?.kind).toBe('read')
+  // CIPP BEC check is read-only; remediate/mitigate/delete stay write/destructive.
+  expect(classify('mcp__conduit__cipp__cipp_check_bec')?.kind).toBe('read')
+  expect(classify('mcp__conduit__cipp__check_bec')?.kind).toBe('read')
+  expect(classify('mcp__conduit__cipp__cipp_bec_check')?.kind).toBe('read')
+  expect(classify('mcp__conduit__cipp__cipp_remediate_bec')?.kind).toBe('write')
+  expect(classify('mcp__conduit__cipp__mitigate_bec')?.kind).toBe('write')
+  expect(classify('mcp__conduit__cipp__cipp_delete_bec')?.kind).toBe('destructive')
 })
 
 test('mismatches flags a client name that is not the active one', async () => {
@@ -478,6 +485,26 @@ test('flat arrays with apostrophes or unterminated quotes are still redacted', a
   const quoted = String(redact('Result: {"password":["prefix]Hunter2"],"id":7}'))
   expect(quoted).not.toContain('Hunter2')
   expect(quoted).toContain('"id":7')
+})
+
+test('an unclosed quote in a flat array redacts through end of line, not the first ]', async () => {
+  const leak = String(redact('password: ["prefix]Hunter2]'))
+  expect(leak).not.toContain('Hunter2')
+  expect(leak).toContain('[redacted]')
+
+  const multiline = String(redact('password: ["prefix]Hunter2\nother: safe'))
+  expect(multiline).not.toContain('Hunter2')
+  expect(multiline).toContain('[redacted]')
+  expect(multiline).toContain('other: safe')
+
+  expect(String(redact('password: ["unterminated, X9]'))).not.toContain('X9')
+
+  const closed = String(redact('Result: {"password":["prefix]Hunter2"],"id":7}'))
+  expect(closed).not.toContain('Hunter2')
+  expect(closed).toContain('"id":7')
+
+  // A 2,001+ char unterminated quoted array with no newline fails closed.
+  expect(() => redact('password: ["' + 'x'.repeat(2001))).toThrow(/unterminated quoted flat-array/)
 })
 
 test('flat arrays after a separator and space are redacted (single-word and multi-word labels)', async () => {

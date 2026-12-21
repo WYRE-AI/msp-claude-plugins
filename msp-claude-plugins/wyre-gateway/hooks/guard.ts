@@ -76,7 +76,7 @@ const READ_NOUNS = new Set([
   'scripts', 'patches', 'updates', 'software', 'hardware', 'network', 'networks', 'firewall',
   'endpoint', 'endpoints', 'host', 'hosts', 'server', 'servers', 'workstation', 'workstations',
   'mobile', 'phone', 'phones', 'application', 'applications', 'app', 'apps', 'process',
-  'processes',
+  'processes', 'bec',
 ])
 
 export type ConduitCall = {
@@ -236,9 +236,11 @@ const bareValue = (plain: boolean) =>
 // Quote-and-escape aware: ] or [ inside "..." or '...' does not end or nest the
 // array. A quote opens a string only at element start (after [ or , and optional
 // whitespace), so apostrophes in it's / O'Brien / X9's stay literal. An
-// unterminated quote falls back to the first ] so the array is still redacted.
-// Bounded and linear (one forward pass, no backtracking). Nested [/{ outside
-// quotes means not flat; return null so inner secret keys are scanned.
+// unterminated element-start quote redacts through end-of-line (never the first
+// ], which would leak "Hunter2]" from password: ["prefix]Hunter2]). A 2,000-char
+// line with no newline is ambiguous: throw so the guard fails closed. Bounded
+// and linear (one forward pass, no backtracking). Nested [/{ outside quotes
+// means not flat; return null so inner secret keys are scanned.
 const FLAT_ARRAY_MAX = 2000
 function matchFlatArray(text: string, start: number): string | null {
   if (text[start] !== '[') return null
@@ -271,11 +273,15 @@ function matchFlatArray(text: string, start: number): string | null {
     }
     elementStart = false
   }
-  // Unterminated quote: redact to the first ] within the bound (no quote mode).
+  // Unterminated element-start quote: redact through EOL (or end of text).
+  // Stopping at the first ] would leave the rest of the line exposed.
   if (quote !== null) {
-    for (let i = start + 1; i < max; i++) {
-      if (text[i] === ']') return text.slice(start, i + 1)
+    const lineMax = Math.min(text.length, start + 1 + FLAT_ARRAY_MAX)
+    for (let i = start + 1; i < lineMax; i++) {
+      if (text[i] === '\n' || text[i] === '\r') return text.slice(start, i)
     }
+    if (lineMax === text.length) return text.slice(start, text.length)
+    throw new Error('wyre-guard: unterminated quoted flat-array value exceeds bound')
   }
   return null
 }
