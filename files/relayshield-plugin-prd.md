@@ -52,14 +52,14 @@ RelayShield operates a threat-intelligence corpus from 166 monitored Telegram ma
 
 ### Data Flow
 
-Technician submits one artifact. A bare domain such as example.com is normalized by prefixing https:// before screening, so a domain pasted from a ticket does not error. The command calls the RelayShield screening tools through the WYRE Conduit connector at the read tier. Conduit forwards the artifact to the RelayShield screening surface above and records the call for audit. Response returns verdict, signals, and next step for ticket paste. No ticket contents or client records sent.
+Technician submits one artifact. A bare domain such as example.com is normalized by prefixing https:// before screening, so a domain pasted from a ticket does not error. The command calls the RelayShield screening tools through the WYRE Conduit connector at the read tier. Conduit forwards the artifact to the RelayShield screening surface above and records the call for audit. Response returns verdict, signals, and next step for ticket paste. No other ticket contents or client records sent.
 
 ## Security Considerations
 
 - Credential handling: no free-tier key; optional tokens stay in user configuration; no new credential store.
 - Scope narrowing: read-only screening, no write actions.
 - Per-tenant isolation: stateless artifact screening in v1; hosted firewall tenant isolation documented separately.
-- Data sensitivity: the submitted artifact leaves the technician environment, passing through Conduit to the RelayShield API, and an MCP session identifier may reach RelayShield as well if the client supplies one. No ticket contents or client records are sent.
+- Data sensitivity: the submitted artifact leaves the technician environment, passing through Conduit to the RelayShield API, and an MCP session identifier may reach RelayShield as well if the client supplies one. No other ticket contents or client records are sent.
 - Audit logging: Conduit records each screening call under its per-tool tier controls, and the verdict and signals are returned for the ticket record.
 
 ## Testing Plan
