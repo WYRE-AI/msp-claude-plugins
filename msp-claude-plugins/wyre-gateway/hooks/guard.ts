@@ -246,6 +246,7 @@ function matchFlatArray(text: string, start: number): string | null {
   if (text[start] !== '[') return null
   const max = Math.min(text.length, start + 1 + FLAT_ARRAY_MAX)
   let quote: '"' | "'" | null = null
+  let quoteStart = -1
   let elementStart = true
   for (let i = start + 1; i < max; i++) {
     const ch = text[i]
@@ -262,6 +263,7 @@ function matchFlatArray(text: string, start: number): string | null {
     }
     if (elementStart && (ch === '"' || ch === "'")) {
       quote = ch
+      quoteStart = i
       elementStart = false
       continue
     }
@@ -273,11 +275,12 @@ function matchFlatArray(text: string, start: number): string | null {
     }
     elementStart = false
   }
-  // Unterminated element-start quote: redact through EOL (or end of text).
-  // Stopping at the first ] would leave the rest of the line exposed.
-  if (quote !== null) {
+  // Unterminated element-start quote: redact through EOL after the opening
+  // quote (never from [ — a leading [\n"secret] would otherwise stop at that
+  // newline and leak the secret). Cap remains 2,000 chars from start.
+  if (quote !== null && quoteStart >= 0) {
     const lineMax = Math.min(text.length, start + 1 + FLAT_ARRAY_MAX)
-    for (let i = start + 1; i < lineMax; i++) {
+    for (let i = quoteStart + 1; i < lineMax; i++) {
       if (text[i] === '\n' || text[i] === '\r') return text.slice(start, i)
     }
     if (lineMax === text.length) return text.slice(start, text.length)

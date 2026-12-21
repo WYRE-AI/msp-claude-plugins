@@ -503,6 +503,15 @@ test('an unclosed quote in a flat array redacts through end of line, not the fir
   expect(closed).not.toContain('Hunter2')
   expect(closed).toContain('"id":7')
 
+  // Newline before the opening quote must not end the redaction early.
+  const leadNl = String(redact('password: [\n"Hunter2]'))
+  expect(leadNl).not.toContain('Hunter2')
+  expect(leadNl).toContain('[redacted]')
+  const leadNlMulti = String(redact('password: [\n"Hunter2\nother: safe'))
+  expect(leadNlMulti).not.toContain('Hunter2')
+  expect(leadNlMulti).toContain('[redacted]')
+  expect(leadNlMulti).toContain('other: safe')
+
   // A 2,001+ char unterminated quoted array with no newline fails closed.
   expect(() => redact('password: ["' + 'x'.repeat(2001))).toThrow(/unterminated quoted flat-array/)
 })
