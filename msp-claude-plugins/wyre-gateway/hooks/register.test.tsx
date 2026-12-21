@@ -432,6 +432,47 @@ test('unquoted secret values with spaces are redacted through end-of-line or del
   expect(JSON.parse(json).id).toBe(1)
 })
 
+test('flat arrays after a separator and space are redacted (single-word and multi-word labels)', async () => {
+  for (const text of [
+    'api_key: ["X9"]',
+    'api_key: [X9]',
+    'api_key:["X9"]',
+    'Access Token: ["X9"]',
+    'Access Token: [X9]',
+    'Client Secret: ["X9"]',
+    'Client Secret: [X9]',
+    'Auth Token: ["X9"]',
+    'Password: ["X9"]',
+    'secret_key = ["X9"]',
+    'API Key => ["X9"]',
+  ]) {
+    const out = String(redact(text))
+    expect(out).not.toContain('X9')
+    expect(out).toContain('[redacted]')
+    expect(String(redact(JSON.stringify({ note: text })))).not.toContain('X9')
+  }
+  // Must not leave the array beside a whitespace-only "value" redaction.
+  expect(String(redact('api_key: ["X9"]'))).not.toMatch(/\[redacted\]\s*\[/)
+  expect(String(redact('Access Token: ["X9"]'))).not.toMatch(/\[redacted\]\s*\[/)
+})
+
+test('multi-word labels with a blank line before the value are redacted', async () => {
+  for (const text of [
+    'Client Secret:\n\nX9',
+    'Access Token:\n\nX9',
+    'Auth Token:\n\nX9',
+    'API Key:\n\nX9',
+    'Client Secret Value:\n\nX9',
+    'Password:\n\nX9',
+    'Client Secret:\n\n\nX9',
+    'Access Token:\n \nX9',
+  ]) {
+    expect(String(redact(text))).not.toContain('X9')
+    expect(String(redact(JSON.stringify({ note: text })))).not.toContain('X9')
+  }
+  expect(redact('Client Secret:\n\nX9\ntail')).toContain('tail')
+})
+
 test('redaction failures propagate so the guard can withhold the result', async () => {
   const cyclic: Record<string, unknown> = { password: 'Hunter2' }
   cyclic.self = cyclic

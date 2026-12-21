@@ -187,16 +187,19 @@ function luhn(digits: string): boolean {
 
 // A bare (unquoted) secret value runs to end-of-line or a delimiter (, ; |), not
 // only the first word, so "password: my long pass phrase" redacts in full. It may
-// not open an object or array. In JSON text a quote ends it (it closes the string
-// around it); in text decoded out of a JSON string a quote is an ordinary
-// password character. Trade-off: in plain mode, JSON embedded after a prose
-// prefix ('Result: {"note":"password=x","id":5}') loses the closing quote of the
-// redacted value and no longer parses. The secret is still removed.
-// Escape [ and ] inside the class: a leading [^] is "any char" in JS, not "not ]".
+// not open an object or array, and must start with a non-whitespace character so a
+// multi-word rule cannot take the space before ["X9"] as the value. In JSON text a
+// quote ends it (it closes the string around it); in text decoded out of a JSON
+// string a quote is an ordinary password character. Trade-off: in plain mode, JSON
+// embedded after a prose prefix ('Result: {"note":"password=x","id":5}') loses the
+// closing quote of the redacted value and no longer parses. The secret is still
+// removed. Escape [ and ] inside the class: a leading [^] is "any char" in JS.
 const bareValue = (plain: boolean) =>
   plain
-    ? '[^\\r\\n,;|{}\\[\\]]+'
-    : '[^\\r\\n,;|"{}\\[\\]]+'
+    ? '[^\\r\\n,;|{}\\[\\]\\s][^\\r\\n,;|}\\]]*'
+    : '[^\\r\\n,;|"{}\\[\\]\\s][^\\r\\n,;|"}\\]]*'
+// Flat array of scalars after a label ("api_key: ["X9"]", "Client Secret: [X9]").
+const FLAT_ARRAY_VALUE = String.raw`\[[^\][{}]{0,500}\]`
 // A backslash escapes any one character, a line terminator included, so a closing
 // quote is found whenever one exists and "unclosed" really means "unclosed to the end".
 const QUOTED_VALUE = String.raw`"(?:[^"\\]|\\[\s\S])*"`
@@ -416,11 +419,11 @@ const LABEL_FIELD_KEYS = 'name|field|label|key|title|attribute|property|setting'
 const LABEL_WORD = 'api|secret|private|access|auth|client|signing|encryption|recovery|master|mfa|totp'
 // After the label: optional closing markdown/quotes, a separator (:, full-width
 // colon, =, =>, or table |), optional closing markers again (**API Key:** and
-// **API Key**:), spaces, and optionally one line break so a value on the next
-// line is still taken.
+// **API Key**:), spaces, and up to a few blank lines so a value after
+// "Client Secret:\n\nX9" is still taken (bounded, stays linear).
 const LABEL_MARK = '["\'*_]{0,3}'
 const LABEL_SEP =
-  `${LABEL_MARK}[ \\t\\u00a0]*(?:=>|[:\\uff1a=]|\\|)${LABEL_MARK}[ \\t\\u00a0]*(?:\\r?\\n[ \\t\\u00a0]*)?`
+  `${LABEL_MARK}[ \\t\\u00a0]*(?:=>|[:\\uff1a=]|\\|)${LABEL_MARK}[ \\t\\u00a0]*(?:\\r?\\n[ \\t\\u00a0]*){0,4}`
 
 // Text decoded out of a JSON string (plain) has no string literals left to decode.
 const buildRules = (plain: boolean): ((text: string) => string)[] => [
@@ -439,13 +442,21 @@ const buildRules = (plain: boolean): ((text: string) => string)[] => [
   // (which are secret keys) would match inside "API Key" / "Client Secret" first and
   // leave the rest of a multi-word value or a "=>" tail exposed.
   // "API Key: sk_live_x", "Client Secret Value: x", "Token Value: x", "MFA Seed: x".
+  // Flat arrays after the separator ("Access Token: ["X9"]") are values too. Bare
+  // values must start non-whitespace so a lone space before an array is not taken.
   // Bounded repeats keep this linear.
   replacing(
     new RegExp(
-      `(?:\\b|(?<=\\\\${ESCAPE_LETTER}))((?:(?:${LABEL_WORD})(?:[\\s_-]+(?:${LABEL_WORD})){0,2}[\\s_-]+(?:key|secret|token|seed|password|passphrase)(?:[\\s_-]+value)?|(?:key|secret|token|password|passphrase)[\\s_-]+value)${LABEL_SEP})("(?:[^"\\\\\\r\\n]|\\\\[^\\r\\n]){0,200}"|${bareValue(plain)})`,
+      `(?:\\b|(?<=\\\\${ESCAPE_LETTER}))((?:(?:${LABEL_WORD})(?:[\\s_-]+(?:${LABEL_WORD})){0,2}[\\s_-]+(?:key|secret|token|seed|password|passphrase)(?:[\\s_-]+value)?|(?:key|secret|token|password|passphrase)[\\s_-]+value)${LABEL_SEP})("(?:[^"\\\\\\r\\n]|\\\\[^\\r\\n]){0,200}"|${FLAT_ARRAY_VALUE}|${bareValue(plain)})`,
       'gi',
     ),
-    (_all, lead, value) => `${lead}${value.startsWith('"') ? `"${REDACTED}"` : REDACTED}`,
+    (all, lead, value) => {
+      // Already scrubbed (e.g. pair scan or an earlier pass left [redacted]): leave it.
+      // Re-wrapping as a JSON string would break a surrounding JSON string value.
+      if (value === REDACTED || value === `"${REDACTED}"`) return all
+      const asString = value.startsWith('"') || value.startsWith('[')
+      return `${lead}${asString ? `"${REDACTED}"` : REDACTED}`
+    },
   ),
   // "password": "x", password=x, api_key: x. Only a key that ends in a secret word counts.
   text => scrubSecretPairs(text, plain),
