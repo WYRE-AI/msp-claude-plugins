@@ -51,7 +51,32 @@ const WRITE_VERBS = new Set([
 const READ_VERBS = new Set([
   'get', 'list', 'search', 'find', 'lookup', 'read', 'query', 'count', 'status', 'test',
   'check', 'ping', 'describe', 'show', 'my', 'audit', 'suggest', 'evaluate',
-  'statistics', 'billing', 'threat', 'cve', 'powerquery',
+])
+
+// Resource words that may sit beside a read verb without making the call a write.
+// Unknown verbs (mitigate, reboot) next to a read word stay writes.
+const READ_NOUNS = new Set([
+  'ticket', 'tickets', 'device', 'devices', 'client', 'clients', 'threat', 'threats',
+  'cve', 'log', 'logs', 'code', 'request', 'password', 'passwords', 'user', 'users',
+  'agent', 'agents', 'organization', 'organizations', 'company', 'companies', 'site', 'sites',
+  'alert', 'alerts', 'incident', 'incidents', 'asset', 'assets', 'contact', 'contacts',
+  'invoice', 'invoices', 'statistics', 'billing', 'powerquery', 'job', 'jobs', 'policy',
+  'policies', 'group', 'groups', 'role', 'roles', 'domain', 'domains', 'tenant', 'tenants',
+  'mailbox', 'mailboxes', 'activity', 'activities', 'event', 'events', 'report', 'reports',
+  'config', 'configuration', 'setting', 'settings', 'session', 'sessions', 'token', 'tokens',
+  'key', 'keys', 'credential', 'credentials', 'secret', 'secrets', 'file', 'files', 'folder',
+  'folders', 'note', 'notes', 'document', 'documents', 'account', 'accounts', 'member',
+  'members', 'permission', 'permissions', 'access', 'health', 'info', 'detail', 'details',
+  'summary', 'history', 'metric', 'metrics', 'usage', 'license', 'licenses', 'subscription',
+  'subscriptions', 'vendor', 'vendors', 'product', 'products', 'service', 'services',
+  'contract', 'contracts', 'opportunity', 'opportunities', 'quote', 'quotes', 'project',
+  'projects', 'task', 'tasks', 'time', 'entry', 'entries', 'comment', 'comments',
+  'attachment', 'attachments', 'tag', 'tags', 'category', 'categories', 'type', 'types',
+  'priority', 'priorities', 'queue', 'queues', 'board', 'boards', 'quickjob', 'script',
+  'scripts', 'patches', 'updates', 'software', 'hardware', 'network', 'networks', 'firewall',
+  'endpoint', 'endpoints', 'host', 'hosts', 'server', 'servers', 'workstation', 'workstations',
+  'mobile', 'phone', 'phones', 'application', 'applications', 'app', 'apps', 'process',
+  'processes',
 ])
 
 export type ConduitCall = {
@@ -70,13 +95,20 @@ export function classify(tool: string): ConduitCall | null {
   // Conduit also names tools <vendor>_<action>: drop the repeated vendor.
   const action = raw.startsWith(`${vendor}_`) ? raw.slice(vendor.length + 1) : raw
   const words = action.split('_')
-  const kind = words.some(w => DESTRUCTIVE_VERBS.has(w))
-    ? 'destructive'
-    : words.some(w => WRITE_VERBS.has(w))
-      ? 'write'
-      : words.some(w => READ_VERBS.has(w))
-        ? 'read'
-        : 'write'
+
+  let kind: ConduitCall['kind']
+  if (words.some(w => DESTRUCTIVE_VERBS.has(w))) {
+    kind = 'destructive'
+  } else if (words.some(w => WRITE_VERBS.has(w))) {
+    kind = 'write'
+  } else if (
+    words.some(w => READ_VERBS.has(w)) &&
+    words.every(w => READ_VERBS.has(w) || READ_NOUNS.has(w))
+  ) {
+    kind = 'read'
+  } else {
+    kind = 'write'
+  }
 
   return { vendor, action, domain: DOMAIN[vendor] ?? 'MSP', kind }
 }
@@ -120,10 +152,17 @@ export function impact(call: ConduitCall, input: Record<string, unknown>): strin
 }
 
 // The secret word must end the key, at a word or camelCase boundary:
-// client_secret, accessToken, apiKey and admin_pin match; tokenExpiry, rootPath,
-// footprint, spinner and passwordNeverExpires do not.
-const SECRET_WORD =
-  /(?:^|_)(?:pass(?:word|wd|phrase)?|pwd|secret(?:_?value)?|token|(?:api|secret|access|signing|encryption|private)_?key|authorization|otp|totp|mfa_?seed|set_?cookie|cookie|jwt|credentials?|pin(?:_?code)?)s?$/
+// client_secret, accessToken, apiKey, auth, key, session, jwt and admin_pin match;
+// tokenExpiry, rootPath, footprint, spinner, accessKeyId and passwordNeverExpires do not.
+// Lowercase run-together forms (accesstoken, clientsecret, authtoken, apikey) match too.
+// Keys may end in "… value" (Client Secret Value, API Key Value, Token Value).
+const SECRET_ROOT =
+  '(?:pass(?:word|wd|phrase)?|pwd|secret|token|key|authorization|auth|otp|totp|mfa_?seed|set_?cookie|cookie|jwt|credentials?|session(?:_?token)?|pin(?:_?code)?)'
+const SECRET_PREFIX =
+  '(?:access|client|auth|api|refresh|id|bearer|signing|encryption|private|secret)'
+const SECRET_WORD = new RegExp(
+  `(?:^|_)(?:${SECRET_PREFIX}_?)?${SECRET_ROOT}(?:_?value)?s?$`,
+)
 
 function isSecretKey(key: string): boolean {
   const words = key
@@ -146,13 +185,18 @@ function luhn(digits: string): boolean {
   return sum % 10 === 0
 }
 
-// A bare value runs to whitespace or a delimiter, and may not open an object or
-// array. In JSON text a quote ends it (it closes the string around it); in text
-// decoded out of a JSON string a quote is an ordinary password character.
-// Trade-off: in plain mode, JSON embedded after a prose prefix ('Result: {"note":
-// "password=x","id":5}') loses the closing quote of the redacted value and no
-// longer parses. The secret is still removed.
-const bareValue = (plain: boolean) => `[^\\s,;{}[\\]${plain ? '' : '"'}][^\\s,;}\\]${plain ? '' : '"'}]*`
+// A bare (unquoted) secret value runs to end-of-line or a delimiter (, ; |), not
+// only the first word, so "password: my long pass phrase" redacts in full. It may
+// not open an object or array. In JSON text a quote ends it (it closes the string
+// around it); in text decoded out of a JSON string a quote is an ordinary
+// password character. Trade-off: in plain mode, JSON embedded after a prose
+// prefix ('Result: {"note":"password=x","id":5}') loses the closing quote of the
+// redacted value and no longer parses. The secret is still removed.
+// Escape [ and ] inside the class: a leading [^] is "any char" in JS, not "not ]".
+const bareValue = (plain: boolean) =>
+  plain
+    ? '[^\\r\\n,;|{}\\[\\]]+'
+    : '[^\\r\\n,;|"{}\\[\\]]+'
 // A backslash escapes any one character, a line terminator included, so a closing
 // quote is found whenever one exists and "unclosed" really means "unclosed to the end".
 const QUOTED_VALUE = String.raw`"(?:[^"\\]|\\[\s\S])*"`
@@ -174,7 +218,8 @@ const ESCAPE_LETTER = '(?:[nrtbf]|u[0-9A-Fa-f]{4})'
 // is left alone: replacing only its opener would leave the rest dangling, and
 // secret keys nested inside it are found by this same scan.
 function scrubSecretPairs(text: string, plain: boolean): string {
-  const pair = new RegExp(`("?)(?:(?<=\\\\)${ESCAPE_LETTER}|(?<![\\w-]))([\\w-]+)("?\\s*[:=]\\s*)`, 'g')
+  // Prefer => over a bare = so "API Key => secret" does not leave the value as "> secret".
+  const pair = new RegExp(`("?)(?:(?<=\\\\)${ESCAPE_LETTER}|(?<![\\w-]))([\\w-]+)("?\\s*(?:=>|[:=])\\s*)`, 'g')
   const quoted = new RegExp(QUOTED_VALUE, 'y')
   const bare = new RegExp(bareValue(plain), 'y')
   const flatArray = /\[[^\][{}]{0,500}\]/y
@@ -187,6 +232,19 @@ function scrubSecretPairs(text: string, plain: boolean): string {
   for (let m = pair.exec(text); m; m = pair.exec(text)) {
     const [head, open, key, sep] = m
     if (!isSecretKey(key)) continue
+    // Short keys that are also the last word of a multi-word label ("API Key",
+    // "Client Secret"): when unquoted and preceded by a label word, the
+    // multi-word rule already handled the pair. Matching again here would
+    // re-scrub "**API Key:** [redacted]". Bare "token: x" / "key: x" still match.
+    if (
+      /^(?:key|secret|token|auth)$/i.test(key) &&
+      open !== '"' &&
+      /(?:api|secret|private|access|auth|client|signing|encryption|recovery|master|mfa|totp)[\s_.-]*$/i.test(
+        text.slice(Math.max(0, m.index - 48), m.index),
+      )
+    ) {
+      continue
+    }
 
     const start = m.index + head.length
     quoted.lastIndex = bare.lastIndex = start
@@ -273,27 +331,34 @@ const restoreNumbers = (json: string) => json.replace(NUM_TAGGED, '$1')
 // that is itself JSON (a double-encoded payload) is parsed and redacted
 // structurally, which reaches any depth of encoding.
 function redactEscaped(literal: string): string {
+  let decoded: string
   try {
-    const decoded: string = JSON.parse(literal)
-    if (!looksLikeJson(decoded)) {
-      const clean = redactText(decoded, true)
-      return clean === decoded ? literal : JSON.stringify(clean)
-    }
-
-    let parsed: unknown
-    try {
-      parsed = parseKeepingNumbers(decoded)
-    } catch {
-      // Decoded text that only looks like JSON ("[Info]\npassword: x") is prose:
-      // scrub it as plain text rather than returning the literal unscrubbed.
-      const clean = redactText(decoded, true)
-      return clean === decoded ? literal : JSON.stringify(clean)
-    }
-    const clean = JSON.stringify(redact(parsed))
-    return clean === JSON.stringify(parsed) ? literal : JSON.stringify(restoreNumbers(clean))
-  } catch {
-    return literal
+    decoded = JSON.parse(literal)
+  } catch (err) {
+    // Ordinary non-JSON prose or a malformed literal: leave it. Unexpected
+    // redaction failures must not be swallowed here (fail closed upstream).
+    if (err instanceof SyntaxError) return literal
+    throw err
   }
+  if (typeof decoded !== 'string') return literal
+
+  if (!looksLikeJson(decoded)) {
+    const clean = redactText(decoded, true)
+    return clean === decoded ? literal : JSON.stringify(clean)
+  }
+
+  let parsed: unknown
+  try {
+    parsed = parseKeepingNumbers(decoded)
+  } catch (err) {
+    // Decoded text that only looks like JSON ("[Info]\npassword: x") is prose:
+    // scrub it as plain text rather than returning the literal unscrubbed.
+    if (!(err instanceof SyntaxError)) throw err
+    const clean = redactText(decoded, true)
+    return clean === decoded ? literal : JSON.stringify(clean)
+  }
+  const clean = JSON.stringify(redact(parsed))
+  return clean === JSON.stringify(parsed) ? literal : JSON.stringify(restoreNumbers(clean))
 }
 
 // Reads the string literals of JSON text one at a time, each from its own opening
@@ -318,8 +383,10 @@ function scrubEscapedStrings(text: string): string {
   return out + text.slice(from)
 }
 
-// Each BEGIN takes the next END marker. With no END left, no later BEGIN can find
-// one either, so stop: a lazy regex would rescan to the end of the text per BEGIN.
+// Each BEGIN takes the next END marker. With no END left, redact from that BEGIN
+// through the end of the text (truncated key material must not reach the model).
+// No later BEGIN can find an END either, so stop after that: a lazy regex would
+// rescan to the end of the text per BEGIN.
 function scrubPrivateKeys(text: string): string {
   const begin = /-----BEGIN [A-Z ]*PRIVATE KEY-----/g
   const end = /-----END [A-Z ]*PRIVATE KEY-----/g
@@ -327,7 +394,10 @@ function scrubPrivateKeys(text: string): string {
   let from = 0
   for (let b = begin.exec(text); b; b = begin.exec(text)) {
     end.lastIndex = begin.lastIndex
-    if (!end.exec(text)) break
+    if (!end.exec(text)) {
+      out += text.slice(from, b.index) + REDACTED
+      return out
+    }
 
     out += text.slice(from, b.index) + REDACTED
     from = begin.lastIndex = end.lastIndex
@@ -344,11 +414,13 @@ const LABEL_FIELD_KEYS = 'name|field|label|key|title|attribute|property|setting'
 
 // First words of a multi-word secret label ("API Key", "Client Secret Value", "MFA Seed").
 const LABEL_WORD = 'api|secret|private|access|auth|client|signing|encryption|recovery|master|mfa|totp'
-// After the label: closing markdown or quote marks (**API Key**:, "API Key":), then a
-// separator (:, a full-width colon, =, =>, or a table cell border |), spaces, and
-// optionally one line break, so a value on the next line is still taken.
-const LABEL_END = '["\'*_]{0,3}'
-const LABEL_SEP = '[ \\t\\u00a0]*(?:=>|[:\\uff1a=]|\\|)[ \\t\\u00a0]*(?:\\r?\\n[ \\t\\u00a0]*)?'
+// After the label: optional closing markdown/quotes, a separator (:, full-width
+// colon, =, =>, or table |), optional closing markers again (**API Key:** and
+// **API Key**:), spaces, and optionally one line break so a value on the next
+// line is still taken.
+const LABEL_MARK = '["\'*_]{0,3}'
+const LABEL_SEP =
+  `${LABEL_MARK}[ \\t\\u00a0]*(?:=>|[:\\uff1a=]|\\|)${LABEL_MARK}[ \\t\\u00a0]*(?:\\r?\\n[ \\t\\u00a0]*)?`
 
 // Text decoded out of a JSON string (plain) has no string literals left to decode.
 const buildRules = (plain: boolean): ((text: string) => string)[] => [
@@ -363,21 +435,24 @@ const buildRules = (plain: boolean): ((text: string) => string)[] => [
   ),
   replacing(/\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}/g, () => REDACTED),
   replacing(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, () => REDACTED),
+  // Multi-word labels before the single-word pair scan: otherwise bare "Key"/"Secret"
+  // (which are secret keys) would match inside "API Key" / "Client Secret" first and
+  // leave the rest of a multi-word value or a "=>" tail exposed.
+  // "API Key: sk_live_x", "Client Secret Value: x", "Token Value: x", "MFA Seed: x".
+  // Bounded repeats keep this linear.
+  replacing(
+    new RegExp(
+      `(?:\\b|(?<=\\\\${ESCAPE_LETTER}))((?:(?:${LABEL_WORD})(?:[\\s_-]+(?:${LABEL_WORD})){0,2}[\\s_-]+(?:key|secret|token|seed|password|passphrase)(?:[\\s_-]+value)?|(?:key|secret|token|password|passphrase)[\\s_-]+value)${LABEL_SEP})("(?:[^"\\\\\\r\\n]|\\\\[^\\r\\n]){0,200}"|${bareValue(plain)})`,
+      'gi',
+    ),
+    (_all, lead, value) => `${lead}${value.startsWith('"') ? `"${REDACTED}"` : REDACTED}`,
+  ),
   // "password": "x", password=x, api_key: x. Only a key that ends in a secret word counts.
   text => scrubSecretPairs(text, plain),
   // Prose: "The new password is Xy7!abc" (cipp_reset_password answers like this).
   replacing(
     new RegExp(`(?:\\b|(?<=\\\\${ESCAPE_LETTER}))(pass(?:word|code|wd)\\s+(?:is|was)(?:\\s*:)?\\s+)${bareValue(plain)}`, 'gi'),
     (_all, lead) => `${lead}${REDACTED}`,
-  ),
-  // Multi-word labels in free text: "API Key: sk_live_x", "Client Secret Value: x", "MFA Seed: x".
-  // The pair scan reads one word, so it sees only "Key". Bounded repeats keep this linear.
-  replacing(
-    new RegExp(
-      `(?:\\b|(?<=\\\\${ESCAPE_LETTER}))((?:${LABEL_WORD})(?:[\\s_-]+(?:${LABEL_WORD})){0,2}[\\s_-]+(?:key|secret|token|seed|password|passphrase)(?:[\\s_-]+value)?${LABEL_END}${LABEL_SEP})("(?:[^"\\\\\\r\\n]|\\\\[^\\r\\n]){0,200}"|${bareValue(plain)})`,
-      'gi',
-    ),
-    (_all, lead, value) => `${lead}${value.startsWith('"') ? `"${REDACTED}"` : REDACTED}`,
   ),
   // A name/value object after a prose prefix ('Result: {"name":"Password","value":"x"}')
   // is not parsed as JSON, so match the pair as text: the label, at most one other
@@ -414,15 +489,21 @@ function redactJsonText(value: string): string {
   let parsed: unknown
   try {
     parsed = parseKeepingNumbers(value)
-  } catch {
-    return textual
+  } catch (err) {
+    // Ordinary non-JSON text: keep the textual scrub. Redaction errors propagate.
+    if (err instanceof SyntaxError) return textual
+    throw err
   }
+  let again: unknown
   try {
-    const again = JSON.parse(textual)
-    if (JSON.stringify(redact(again)) === JSON.stringify(again)) return textual
-  } catch {
-    // The text scan left invalid JSON; fall through to the structural result.
+    again = JSON.parse(textual)
+  } catch (err) {
+    // The text scan left invalid JSON; use the structural result instead.
+    if (!(err instanceof SyntaxError)) throw err
+    return restoreNumbers(JSON.stringify(redact(parsed)))
   }
+  // redact() failures must propagate so register.tsx can withhold the result.
+  if (JSON.stringify(redact(again)) === JSON.stringify(again)) return textual
   return restoreNumbers(JSON.stringify(redact(parsed)))
 }
 
@@ -445,7 +526,10 @@ export function redact(value: unknown, key = ''): unknown {
       ([k, v]) => LABEL_FIELD.test(k) && typeof v === 'string' && v.length <= 100 && isSecretKey(v),
     )
     return Object.fromEntries(
-      entries.map(([k, v]) => [k, labelled && /^(?:value|val)$/i.test(k) && v != null ? REDACTED : redact(v, k)]),
+      entries.map(([k, v]) => [
+        k,
+        labelled && /^(?:value|val)$/i.test(k) && v !== null && v !== undefined ? REDACTED : redact(v, k),
+      ]),
     )
   }
   return value

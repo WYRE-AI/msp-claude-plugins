@@ -48,6 +48,10 @@ test('classify reads gateway tool names of both shapes', async () => {
   expect(classify('mcp__conduit__conduit__run_code')).toMatchObject({ vendor: 'conduit', kind: 'destructive' })
   expect(classify('mcp__other__thing__update')).toBeNull()
   expect(classify('Bash')).toBeNull()
+  // Mixed-name tools: a read word next to an unknown verb is a write, not a read.
+  expect(classify('mcp__conduit__sentinelone__mitigate_threat')?.kind).toBe('write')
+  expect(classify('mcp__conduit__ninjaone__device_status_reboot')?.kind).toBe('write')
+  expect(classify('mcp__conduit__ninjaone__device_status')?.kind).toBe('read')
 })
 
 test('mismatches flags a client name that is not the active one', async () => {
@@ -149,7 +153,34 @@ test('redaction stays linear on a long unbroken string', async () => {
   for (const text of [JSON.stringify({ data: blob }), blob]) {
     const started = performance.now()
     expect(redactText(text)).toBe(text)
-    expect(performance.now() - started).toBeLessThan(500)
+    expect(performance.now() - started).toBeLessThan(100)
+  }
+})
+
+test('200k-char adversarial inputs finish in under 100ms', async () => {
+  // Shapes that stress the new label/cookie/PEM rules. Pair-scan-only shapes
+  // like "a:".repeat stay in the broader linear suite below (500ms budget).
+  const makers = [
+    () => 'password="'.repeat(20_000),
+    () => 'api key '.repeat(25_000),
+    () => 'api key =>'.repeat(20_000),
+    () => 'Cookie: ' + 'a=b; '.repeat(40_000),
+    () => '-----BEGIN RSA PRIVATE KEY-----'.repeat(6_000),
+    () => '{"name":"' + 'a'.repeat(200_000),
+    () => 'api\tkey:\n'.repeat(20_000),
+    () => '**API Key:** x '.repeat(12_000),
+  ]
+  redactText('api key '.repeat(1_000))
+  for (const make of makers) {
+    const text = make()
+    expect(text.length).toBeGreaterThanOrEqual(180_000)
+    let best = Infinity
+    for (let i = 0; i < 3; i++) {
+      const started = performance.now()
+      redactText(text)
+      best = Math.min(best, performance.now() - started)
+    }
+    expect(best).toBeLessThan(100)
   }
 })
 
@@ -225,11 +256,12 @@ test('a backslash before a raw newline does not hide later secrets', async () =>
   expect(redactText(text)).not.toMatch(/Hunter2|Hunter3/)
 })
 
-test('a private key block is redacted, and an unterminated one is left alone', async () => {
+test('a private key block is redacted, including an unterminated BEGIN with no END', async () => {
   const key = '-----BEGIN RSA PRIVATE KEY-----\nMIIabc\n-----END RSA PRIVATE KEY-----'
   expect(redactText(`k: ${key} tail`)).toBe('k: [redacted] tail')
   expect(redactText(`${key} and ${key}`)).toBe('[redacted] and [redacted]')
-  expect(redactText('-----BEGIN RSA PRIVATE KEY-----\nMIIabc')).toContain('MIIabc')
+  expect(redactText('-----BEGIN RSA PRIVATE KEY-----\nMIIabc')).toBe('[redacted]')
+  expect(redactText('-----BEGIN RSA PRIVATE KEY-----\nMIIabc')).not.toContain('MIIabc')
 })
 
 test('a prose password with a backslash or quote is scrubbed whole (cipp_reset_password)', async () => {
@@ -300,18 +332,36 @@ test('JSON keys secret_key, access_key, accessKey, client_secret_value, cookie a
       cookie: 'sid=K1; theme=dark',
       'set-cookie': 'sid=K2; Path=/',
       Cookie: 'sid=K3',
+      'Set-Cookie': 'sid=K4; HttpOnly',
       signing_key: 'G1',
+      encryption_key: 'E1',
       passphrase: 'P1',
       pwd: 'W1',
+      auth: 'AU1',
+      key: 'KY1',
+      session: 'SE1',
+      session_token: 'ST1',
+      jwt: 'JW1',
+      credentials: 'CR1',
+      accesstoken: 'AT1',
+      clientsecret: 'CS1',
+      authtoken: 'AK1',
       id: 5,
     }),
   )
-  for (const leak of ['S1', 'A1', 'A2', 'C1', 'K1', 'K2', 'K3', 'G1', 'P1', 'W1']) expect(out).not.toContain(leak)
+  for (const leak of [
+    'S1', 'A1', 'A2', 'C1', 'K1', 'K2', 'K3', 'K4', 'G1', 'E1', 'P1', 'W1',
+    'AU1', 'KY1', 'SE1', 'ST1', 'JW1', 'CR1', 'AT1', 'CS1', 'AK1',
+  ])
+    expect(out).not.toContain(leak)
   expect(out).toContain('"id":5')
-  // The same keys inside JSON text.
-  const text = redactText('{"secret_key":"S1","accessKey":"A2","Client Secret Value":"C1","id":5}')
-  for (const leak of ['S1', 'A2', 'C1']) expect(text).not.toContain(leak)
+  // The same keys inside JSON text, including "... Value" suffixes.
+  const text = redactText(
+    '{"secret_key":"S1","accessKey":"A2","Client Secret Value":"C1","API Key Value":"V1","Token Value":"T1","Password Value":"P1","id":5}',
+  )
+  for (const leak of ['S1', 'A2', 'C1', 'V1', 'T1', 'P1']) expect(text).not.toContain(leak)
   expect(JSON.parse(text).id).toBe(5)
+  expect(JSON.stringify(redact({ credentials: { user: 'u', pass: 'p' } }))).toBe('{"credentials":"[redacted]"}')
 })
 
 test('a cookie header in text is redacted to the end of the line', async () => {
@@ -346,23 +396,55 @@ test('label variants: tab or newline between words, next-line value, markdown bo
     'Client\nSecret\tValue = X9secret',
     'API Key:\nX9secret\nnext',
     '**API Key**: X9secret',
+    '**API Key:** X9secret',
     '| API Key | X9secret |',
     'API Key\uff1a X9secret',
     'API Key => X9secret',
     '"API Key": "X9secret"',
     'API\u00a0Key:\u00a0X9secret',
   ]) {
-    expect(redact(text)).not.toContain('X9secret')
+    const out = String(redact(text))
+    expect(out).not.toContain('X9secret')
+    // The => form must not leave the value as "=[redacted] X9secret".
+    expect(out).not.toMatch(/=\s*\[redacted\]\s*X9/)
     expect(redact(JSON.stringify({ note: text }))).not.toContain('X9secret')
   }
   expect(redact('API Key:\nX9secret\nnext')).toContain('next')
+  expect(redact('API Key => X9secret')).toBe('API Key => [redacted]')
+  expect(redact('**API Key:** X9secret')).toBe('**API Key:** [redacted]')
 })
 
 test('ordinary labels and keys are left alone by the new rules', async () => {
-  const text = 'Client ID: 4412, Client Code: ACME, Key Contact: Dana, Access Point: AP-7, Token Count: 5, Cookie Policy: strict'
+  const text =
+    'Client ID: 4412, Client Code: ACME, Key Contact: Dana, Access Point: AP-7, Token Count: 5, Master Plan: x, API Key Required: yes, Cookie Policy: strict'
   expect(redact(text)).toBe(text)
   const obj = { cookiePolicy: 'strict', accessKeyId: 'AKIAEXAMPLE', secretary: 'Sam', name: 'Hostname', value: 'srv1' }
   expect(redact(obj)).toEqual(obj)
+})
+
+test('unquoted secret values with spaces are redacted through end-of-line or delimiter', async () => {
+  expect(redact('password: my long pass phrase')).toBe('password: [redacted]')
+  expect(redact('API Key: sk live abc def')).toBe('API Key: [redacted]')
+  expect(redact('password: my long pass phrase; next=1')).toBe('password: [redacted]; next=1')
+  expect(redact('API Key: "sk live abc" next')).toBe('API Key: "[redacted]" next')
+  const json = String(redact(JSON.stringify({ note: 'password: my long pass phrase', id: 1 })))
+  expect(json).not.toContain('my long')
+  expect(JSON.parse(json).id).toBe(1)
+})
+
+test('redaction failures propagate so the guard can withhold the result', async () => {
+  const cyclic: Record<string, unknown> = { password: 'Hunter2' }
+  cyclic.self = cyclic
+  expect(() => redact(cyclic)).toThrow()
+
+  const throwing: Record<string, unknown> = {}
+  Object.defineProperty(throwing, 'nested', {
+    enumerable: true,
+    get() {
+      throw new Error('redact-boom')
+    },
+  })
+  expect(() => redact(throwing)).toThrow(/redact-boom/)
 })
 
 test('a multi-word label survives an escaped quote in its value and a literal \n before it', async () => {
@@ -427,7 +509,8 @@ test('pin is a secret word only as a whole word', async () => {
   const kept = { spinner: 'on', pinned: true, shipping: 'x', mapping: 'y', pinterest: 'z' }
   expect(redact(kept)).toEqual(kept)
   expect(JSON.stringify(redact({ field: 'PIN', value: 1234 }))).not.toContain('1234')
-  expect(redact('PIN: 4821 and spinner: 5')).toBe('PIN: [redacted] and spinner: 5')
+  expect(redact('PIN: 4821 and spinner: 5')).toBe('PIN: [redacted]')
+  expect(redact('PIN: 4821; spinner: 5')).toBe('PIN: [redacted]; spinner: 5')
 })
 
 test('a lookup action is a read, unless it also writes', async () => {
