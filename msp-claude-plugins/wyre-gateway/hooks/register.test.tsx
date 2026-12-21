@@ -60,6 +60,11 @@ test('mismatches flags a client name that is not the active one', async () => {
   // Substring containment is not identity: NotAcme must warn even though it contains "acme".
   expect(mismatches('Acme', { companyName: 'NotAcme Inc' })).toEqual(['NotAcme Inc'])
   expect(mismatches('Acme', { companyName: 'acmecorp.onmicrosoft.com' })).toEqual([])
+  // Corp tokens strip only as trailing suffixes, and never when that would empty the name.
+  expect(mismatches('Company', { companyName: 'Inc' })).toEqual(['Inc'])
+  expect(mismatches('LP', { companyName: 'PLC' })).toEqual(['PLC'])
+  expect(mismatches('PLC Systems', { companyName: 'Systems' })).toEqual(['Systems'])
+  expect(mismatches('Inc Magazine', { companyName: 'Magazine' })).toEqual(['Magazine'])
 })
 
 test('mismatches flags a CIPP tenant that is not the active client, and allTenants', async () => {
@@ -456,6 +461,23 @@ test('a flat array value with ] inside a quoted string is redacted whole', async
   }
   expect(String(redact('api_key: ["prefix]X9"]'))).not.toContain('X9')
   expect(String(redact('Access Token: ["a\\"b]X9"]'))).not.toContain('X9')
+})
+
+test('flat arrays with apostrophes or unterminated quotes are still redacted', async () => {
+  for (const text of [
+    "password: [it's, Hunter2]",
+    "password: [O'Brien X9]",
+    "api_key: [X9's]",
+    "Access Token: [it's X9]",
+    'password: ["unterminated, X9]',
+  ]) {
+    const out = String(redact(text))
+    expect(out).not.toMatch(/Hunter2|O'Brien|X9/)
+    expect(out).toContain('[redacted]')
+  }
+  const quoted = String(redact('Result: {"password":["prefix]Hunter2"],"id":7}'))
+  expect(quoted).not.toContain('Hunter2')
+  expect(quoted).toContain('"id":7')
 })
 
 test('flat arrays after a separator and space are redacted (single-word and multi-word labels)', async () => {

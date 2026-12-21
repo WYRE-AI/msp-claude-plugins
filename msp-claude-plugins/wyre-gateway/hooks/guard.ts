@@ -123,20 +123,39 @@ const CLIENT_FIELD =
 const ALL_TENANTS = /^all_?tenants$/i
 
 // Corporate and tenant-domain suffixes stripped before comparing client names.
-// Word-boundary forms first (Acme Inc); glued forms after (acmecorp.onmicrosoft.com).
+// Trailing word forms first (Acme Inc); glued forms after (acmecorp.onmicrosoft.com).
 const DOMAIN_SUFFIX =
   /\.(?:onmicrosoft\.com|com|net|org|io|co\.uk|biz|info|us)$/i
 const GLUED_CORP_SUFFIX =
   /(?:corporation|company|gmbh|corp|inc|llc|ltd|llp|plc)$/
+const CORP_TOKENS = new Set([
+  'incorporated',
+  'corporation',
+  'company',
+  'gmbh',
+  'corp',
+  'inc',
+  'llc',
+  'ltd',
+  'llp',
+  'plc',
+  'lp',
+  'co',
+])
 
-// Canonical client identity: letters/digits only, without corp or domain suffixes.
+// Canonical client identity: letters/digits only, without trailing corp or domain suffixes.
 // "Acme Inc" and "acmecorp.onmicrosoft.com" both become "acme"; "NotAcme Inc" stays "notacme".
+// Leading corp words stay ("PLC Systems", "Inc Magazine"); a name that is only a
+// corp token stays itself so "Company" and "Inc" never collapse to a shared empty id.
 const canonicalize = (s: string): string => {
   let t = s.toLowerCase().trim().replace(DOMAIN_SUFFIX, '')
-  // Fresh /g each call so lastIndex cannot leak across canonicalize() invocations.
-  t = t.replace(/\b(?:incorporated|corporation|company|gmbh|corp|inc|llc|ltd|llp|plc|lp|co)\b\.?/g, ' ')
-  t = t.replace(/[^a-z0-9]+/g, '')
-  return t.replace(GLUED_CORP_SUFFIX, '')
+  const tokens = t.split(/[^a-z0-9]+/).filter(Boolean)
+  while (tokens.length > 1 && CORP_TOKENS.has(tokens[tokens.length - 1]!)) {
+    tokens.pop()
+  }
+  t = tokens.join('')
+  const glued = t.replace(GLUED_CORP_SUFFIX, '')
+  return glued.length > 0 ? glued : t
 }
 
 // Names in the tool input that do not match the active client.
@@ -215,13 +234,17 @@ const bareValue = (plain: boolean) =>
 
 // Flat array of scalars ("api_key: ["X9"]", "password":["prefix]Hunter2"]).
 // Quote-and-escape aware: ] or [ inside "..." or '...' does not end or nest the
-// array. Bounded and linear (one forward pass, no backtracking). Nested [/{
-// outside quotes means not flat; return null so inner secret keys are scanned.
+// array. A quote opens a string only at element start (after [ or , and optional
+// whitespace), so apostrophes in it's / O'Brien / X9's stay literal. An
+// unterminated quote falls back to the first ] so the array is still redacted.
+// Bounded and linear (one forward pass, no backtracking). Nested [/{ outside
+// quotes means not flat; return null so inner secret keys are scanned.
 const FLAT_ARRAY_MAX = 2000
 function matchFlatArray(text: string, start: number): string | null {
   if (text[start] !== '[') return null
   const max = Math.min(text.length, start + 1 + FLAT_ARRAY_MAX)
   let quote: '"' | "'" | null = null
+  let elementStart = true
   for (let i = start + 1; i < max; i++) {
     const ch = text[i]
     if (quote !== null) {
@@ -232,12 +255,27 @@ function matchFlatArray(text: string, start: number): string | null {
       if (ch === quote) quote = null
       continue
     }
-    if (ch === '"' || ch === "'") {
+    if (elementStart && (ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n')) {
+      continue
+    }
+    if (elementStart && (ch === '"' || ch === "'")) {
       quote = ch
+      elementStart = false
       continue
     }
     if (ch === '[' || ch === '{') return null
     if (ch === ']') return text.slice(start, i + 1)
+    if (ch === ',') {
+      elementStart = true
+      continue
+    }
+    elementStart = false
+  }
+  // Unterminated quote: redact to the first ] within the bound (no quote mode).
+  if (quote !== null) {
+    for (let i = start + 1; i < max; i++) {
+      if (text[i] === ']') return text.slice(start, i + 1)
+    }
   }
   return null
 }
