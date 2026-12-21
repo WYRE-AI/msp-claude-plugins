@@ -57,11 +57,15 @@ test('classify reads gateway tool names of both shapes', async () => {
 test('mismatches flags a client name that is not the active one', async () => {
   expect(mismatches('Acme', { companyName: 'Globex Corp', title: 'x' })).toEqual(['Globex Corp'])
   expect(mismatches('Acme', { companyName: 'Acme Inc' })).toEqual([])
+  // Substring containment is not identity: NotAcme must warn even though it contains "acme".
+  expect(mismatches('Acme', { companyName: 'NotAcme Inc' })).toEqual(['NotAcme Inc'])
+  expect(mismatches('Acme', { companyName: 'acmecorp.onmicrosoft.com' })).toEqual([])
 })
 
 test('mismatches flags a CIPP tenant that is not the active client, and allTenants', async () => {
   expect(mismatches('Acme', { tenantFilter: 'globex.onmicrosoft.com', userId: 'u1' })).toEqual(['globex.onmicrosoft.com'])
   expect(mismatches('Acme Corp', { tenantFilter: 'acmecorp.onmicrosoft.com' })).toEqual([])
+  expect(mismatches('Acme', { tenantFilter: 'acmecorp.onmicrosoft.com' })).toEqual([])
   expect(mismatches('Acme', { tenantFilter: 'allTenants' })).toEqual(['allTenants'])
   expect(mismatches('Acme', { tenant_id: 'Globex', defaultDomainName: 'globex.com' })).toEqual(['Globex', 'globex.com'])
 })
@@ -430,6 +434,28 @@ test('unquoted secret values with spaces are redacted through end-of-line or del
   const json = String(redact(JSON.stringify({ note: 'password: my long pass phrase', id: 1 })))
   expect(json).not.toContain('my long')
   expect(JSON.parse(json).id).toBe(1)
+})
+
+test('passcode is a secret key in JSON and plain text', async () => {
+  const out = redactText('{"passcode":"482193","id":7}')
+  expect(out).not.toContain('482193')
+  expect(JSON.parse(out)).toEqual({ passcode: '[redacted]', id: 7 })
+  expect(redact('passcode: 482193')).toBe('passcode: [redacted]')
+  expect(redact({ passcode: '482193', id: 7 })).toEqual({ passcode: '[redacted]', id: 7 })
+})
+
+test('a flat array value with ] inside a quoted string is redacted whole', async () => {
+  for (const text of [
+    'Result: {"password":["prefix]Hunter2"],"id":7}',
+    'Result: {"password":["a\\"b]Hunter2"],"id":7}',
+    'Result: {"password":[\'prefix]Hunter2\'],"id":7}',
+  ]) {
+    const out = String(redact(text))
+    expect(out).not.toContain('Hunter2')
+    expect(out).toContain('"id":7')
+  }
+  expect(String(redact('api_key: ["prefix]X9"]'))).not.toContain('X9')
+  expect(String(redact('Access Token: ["a\\"b]X9"]'))).not.toContain('X9')
 })
 
 test('flat arrays after a separator and space are redacted (single-word and multi-word labels)', async () => {

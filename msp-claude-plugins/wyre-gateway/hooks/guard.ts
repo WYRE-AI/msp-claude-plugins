@@ -122,17 +122,31 @@ const CLIENT_FIELD =
 // CIPP fans out to every tenant on this value: always worth a warning.
 const ALL_TENANTS = /^all_?tenants$/i
 
-// "Acme Corp" must match the tenant "acmecorp.onmicrosoft.com": compare letters and digits only.
-const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+// Corporate and tenant-domain suffixes stripped before comparing client names.
+// Word-boundary forms first (Acme Inc); glued forms after (acmecorp.onmicrosoft.com).
+const DOMAIN_SUFFIX =
+  /\.(?:onmicrosoft\.com|com|net|org|io|co\.uk|biz|info|us)$/i
+const GLUED_CORP_SUFFIX =
+  /(?:corporation|company|gmbh|corp|inc|llc|ltd|llp|plc)$/
+
+// Canonical client identity: letters/digits only, without corp or domain suffixes.
+// "Acme Inc" and "acmecorp.onmicrosoft.com" both become "acme"; "NotAcme Inc" stays "notacme".
+const canonicalize = (s: string): string => {
+  let t = s.toLowerCase().trim().replace(DOMAIN_SUFFIX, '')
+  // Fresh /g each call so lastIndex cannot leak across canonicalize() invocations.
+  t = t.replace(/\b(?:incorporated|corporation|company|gmbh|corp|inc|llc|ltd|llp|plc|lp|co)\b\.?/g, ' ')
+  t = t.replace(/[^a-z0-9]+/g, '')
+  return t.replace(GLUED_CORP_SUFFIX, '')
+}
 
 // Names in the tool input that do not match the active client.
 export function mismatches(active: string, input: Record<string, unknown>): string[] {
-  const want = squash(active)
+  const want = canonicalize(active)
   return Object.entries(input).flatMap(([key, value]) =>
     CLIENT_FIELD.test(key) &&
     typeof value === 'string' &&
     value.trim() !== '' &&
-    (ALL_TENANTS.test(value.trim()) || !squash(value).includes(want))
+    (ALL_TENANTS.test(value.trim()) || canonicalize(value) !== want)
       ? [value.trim()]
       : [],
   )
@@ -157,7 +171,7 @@ export function impact(call: ConduitCall, input: Record<string, unknown>): strin
 // Lowercase run-together forms (accesstoken, clientsecret, authtoken, apikey) match too.
 // Keys may end in "… value" (Client Secret Value, API Key Value, Token Value).
 const SECRET_ROOT =
-  '(?:pass(?:word|wd|phrase)?|pwd|secret|token|key|authorization|auth|otp|totp|mfa_?seed|set_?cookie|cookie|jwt|credentials?|session(?:_?token)?|pin(?:_?code)?)'
+  '(?:pass(?:word|code|wd|phrase)?|pwd|secret|token|key|authorization|auth|otp|totp|mfa_?seed|set_?cookie|cookie|jwt|credentials?|session(?:_?token)?|pin(?:_?code)?)'
 const SECRET_PREFIX =
   '(?:access|client|auth|api|refresh|id|bearer|signing|encryption|private|secret)'
 const SECRET_WORD = new RegExp(
@@ -198,8 +212,36 @@ const bareValue = (plain: boolean) =>
   plain
     ? '[^\\r\\n,;|{}\\[\\]\\s][^\\r\\n,;|}\\]]*'
     : '[^\\r\\n,;|"{}\\[\\]\\s][^\\r\\n,;|"}\\]]*'
-// Flat array of scalars after a label ("api_key: ["X9"]", "Client Secret: [X9]").
-const FLAT_ARRAY_VALUE = String.raw`\[[^\][{}]{0,500}\]`
+
+// Flat array of scalars ("api_key: ["X9"]", "password":["prefix]Hunter2"]).
+// Quote-and-escape aware: ] or [ inside "..." or '...' does not end or nest the
+// array. Bounded and linear (one forward pass, no backtracking). Nested [/{
+// outside quotes means not flat; return null so inner secret keys are scanned.
+const FLAT_ARRAY_MAX = 2000
+function matchFlatArray(text: string, start: number): string | null {
+  if (text[start] !== '[') return null
+  const max = Math.min(text.length, start + 1 + FLAT_ARRAY_MAX)
+  let quote: '"' | "'" | null = null
+  for (let i = start + 1; i < max; i++) {
+    const ch = text[i]
+    if (quote !== null) {
+      if (ch === '\\' && i + 1 < max) {
+        i++
+        continue
+      }
+      if (ch === quote) quote = null
+      continue
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch
+      continue
+    }
+    if (ch === '[' || ch === '{') return null
+    if (ch === ']') return text.slice(start, i + 1)
+  }
+  return null
+}
+
 // A backslash escapes any one character, a line terminator included, so a closing
 // quote is found whenever one exists and "unclosed" really means "unclosed to the end".
 const QUOTED_VALUE = String.raw`"(?:[^"\\]|\\[\s\S])*"`
@@ -225,7 +267,6 @@ function scrubSecretPairs(text: string, plain: boolean): string {
   const pair = new RegExp(`("?)(?:(?<=\\\\)${ESCAPE_LETTER}|(?<![\\w-]))([\\w-]+)("?\\s*(?:=>|[:=])\\s*)`, 'g')
   const quoted = new RegExp(QUOTED_VALUE, 'y')
   const bare = new RegExp(bareValue(plain), 'y')
-  const flatArray = /\[[^\][{}]{0,500}\]/y
   const cookie = new RegExp(plain ? '[^\\r\\n]+' : '[^\\r\\n"]+', 'y')
   // A quoted value that never closes runs to the end of the text, and so would
   // every later one: after the first miss, stop trying quoted values.
@@ -251,32 +292,32 @@ function scrubSecretPairs(text: string, plain: boolean): string {
 
     const start = m.index + head.length
     quoted.lastIndex = bare.lastIndex = start
-    let found: RegExpExecArray | null = null
+    let found: string | null = null
     if (text[start] === '"' && !noMoreQuoted) {
-      found = quoted.exec(text)
-      noMoreQuoted = !found
+      const q = quoted.exec(text)
+      noMoreQuoted = !q
+      found = q?.[0] ?? null
     }
     // A cookie header holds several name=value pairs: take the rest of the line.
     if (found === null && /^(?:set[-_]?)?cookies?$/i.test(key)) {
       cookie.lastIndex = start
-      found = cookie.exec(text)
+      found = cookie.exec(text)?.[0] ?? null
     }
-    found ??= bare.exec(text)
+    found ??= bare.exec(text)?.[0] ?? null
     // A flat array of scalars ("password":["x"]) is replaced whole. A nested array
     // is not matched: its inner secret keys are still found by this scan.
     let isArray = false
     if (!found && text[start] === '[' && !text.startsWith(REDACTED, start)) {
-      flatArray.lastIndex = start
-      found = flatArray.exec(text)
+      found = matchFlatArray(text, start)
       isArray = found !== null
     }
     if (!found) continue
 
     // Quote the value when it was quoted or the key was a JSON key ("password":).
     // A key inside a string ("Password: x") has no closing quote of its own.
-    const asString = found[0].startsWith('"') || isArray || (open === '"' && sep.startsWith('"'))
+    const asString = found.startsWith('"') || isArray || (open === '"' && sep.startsWith('"'))
     out += text.slice(from, start) + (asString ? `"${REDACTED}"` : REDACTED)
-    from = pair.lastIndex = start + found[0].length
+    from = pair.lastIndex = start + found.length
   }
 
   return out + text.slice(from)
@@ -424,6 +465,63 @@ const LABEL_WORD = 'api|secret|private|access|auth|client|signing|encryption|rec
 const LABEL_MARK = '["\'*_]{0,3}'
 const LABEL_SEP =
   `${LABEL_MARK}[ \\t\\u00a0]*(?:=>|[:\\uff1a=]|\\|)${LABEL_MARK}[ \\t\\u00a0]*(?:\\r?\\n[ \\t\\u00a0]*){0,4}`
+const MULTI_WORD_LABEL = new RegExp(
+  `(?:\\b|(?<=\\\\${ESCAPE_LETTER}))((?:(?:${LABEL_WORD})(?:[\\s_-]+(?:${LABEL_WORD})){0,2}[\\s_-]+(?:key|secret|token|seed|password|passphrase)(?:[\\s_-]+value)?|(?:key|secret|token|password|passphrase)[\\s_-]+value)${LABEL_SEP})`,
+  'gi',
+)
+
+function scrubMultiWordLabels(text: string, plain: boolean): string {
+  const label = new RegExp(MULTI_WORD_LABEL.source, 'gi')
+  const quoted = new RegExp(String.raw`"(?:[^"\\\r\n]|\\[^\r\n]){0,200}"`, 'y')
+  const bare = new RegExp(bareValue(plain), 'y')
+  let out = ''
+  let from = 0
+  for (let m = label.exec(text); m; m = label.exec(text)) {
+    const start = m.index + m[0].length
+    quoted.lastIndex = bare.lastIndex = start
+    let value: string | null = null
+    if (text[start] === '"') value = quoted.exec(text)?.[0] ?? null
+    if (!value && text[start] === '[' && !text.startsWith(REDACTED, start)) {
+      value = matchFlatArray(text, start)
+    }
+    value ??= bare.exec(text)?.[0] ?? null
+    if (!value || value === REDACTED || value === `"${REDACTED}"`) continue
+
+    const asString = value.startsWith('"') || value.startsWith('[')
+    out += text.slice(from, start) + (asString ? `"${REDACTED}"` : REDACTED)
+    from = label.lastIndex = start + value.length
+  }
+  return out + text.slice(from)
+}
+
+const NAME_VALUE_LEAD = new RegExp(
+  `("(?:${LABEL_FIELD_KEYS})"\\s*:\\s*"([^"\\\\\\r\\n]{1,100})"\\s*,\\s*(?:"[^"\\\\\\r\\n]{1,40}"\\s*:\\s*(?:"[^"\\\\\\r\\n]{0,100}"|[-\\w.]{1,40})\\s*,\\s*)?"(?:value|val)"\\s*:\\s*)`,
+  'gi',
+)
+
+function scrubNameValuePairs(text: string, plain: boolean): string {
+  const lead = new RegExp(NAME_VALUE_LEAD.source, 'gi')
+  const quoted = new RegExp(String.raw`"(?:[^"\\\r\n]|\\[^\r\n]){0,200}"`, 'y')
+  const bare = new RegExp(bareValue(plain), 'y')
+  let out = ''
+  let from = 0
+  for (let m = lead.exec(text); m; m = lead.exec(text)) {
+    const label = m[2]
+    if (!label || !isSecretKey(label)) continue
+
+    const start = m.index + m[1].length
+    quoted.lastIndex = bare.lastIndex = start
+    let value: string | null = null
+    if (text[start] === '"') value = quoted.exec(text)?.[0] ?? null
+    if (!value && text[start] === '[') value = matchFlatArray(text, start)
+    value ??= bare.exec(text)?.[0] ?? null
+    if (!value) continue
+
+    out += text.slice(from, start) + `"${REDACTED}"`
+    from = lead.lastIndex = start + value.length
+  }
+  return out + text.slice(from)
+}
 
 // Text decoded out of a JSON string (plain) has no string literals left to decode.
 const buildRules = (plain: boolean): ((text: string) => string)[] => [
@@ -442,22 +540,8 @@ const buildRules = (plain: boolean): ((text: string) => string)[] => [
   // (which are secret keys) would match inside "API Key" / "Client Secret" first and
   // leave the rest of a multi-word value or a "=>" tail exposed.
   // "API Key: sk_live_x", "Client Secret Value: x", "Token Value: x", "MFA Seed: x".
-  // Flat arrays after the separator ("Access Token: ["X9"]") are values too. Bare
-  // values must start non-whitespace so a lone space before an array is not taken.
-  // Bounded repeats keep this linear.
-  replacing(
-    new RegExp(
-      `(?:\\b|(?<=\\\\${ESCAPE_LETTER}))((?:(?:${LABEL_WORD})(?:[\\s_-]+(?:${LABEL_WORD})){0,2}[\\s_-]+(?:key|secret|token|seed|password|passphrase)(?:[\\s_-]+value)?|(?:key|secret|token|password|passphrase)[\\s_-]+value)${LABEL_SEP})("(?:[^"\\\\\\r\\n]|\\\\[^\\r\\n]){0,200}"|${FLAT_ARRAY_VALUE}|${bareValue(plain)})`,
-      'gi',
-    ),
-    (all, lead, value) => {
-      // Already scrubbed (e.g. pair scan or an earlier pass left [redacted]): leave it.
-      // Re-wrapping as a JSON string would break a surrounding JSON string value.
-      if (value === REDACTED || value === `"${REDACTED}"`) return all
-      const asString = value.startsWith('"') || value.startsWith('[')
-      return `${lead}${asString ? `"${REDACTED}"` : REDACTED}`
-    },
-  ),
+  // Flat arrays after the separator use matchFlatArray (quote/escape aware).
+  text => scrubMultiWordLabels(text, plain),
   // "password": "x", password=x, api_key: x. Only a key that ends in a secret word counts.
   text => scrubSecretPairs(text, plain),
   // Prose: "The new password is Xy7!abc" (cipp_reset_password answers like this).
@@ -467,14 +551,8 @@ const buildRules = (plain: boolean): ((text: string) => string)[] => [
   ),
   // A name/value object after a prose prefix ('Result: {"name":"Password","value":"x"}')
   // is not parsed as JSON, so match the pair as text: the label, at most one other
-  // short field, then the value. Every part is bounded, so this stays linear.
-  replacing(
-    new RegExp(
-      `("(?:${LABEL_FIELD_KEYS})"\\s*:\\s*"([^"\\\\\\r\\n]{1,100})"\\s*,\\s*(?:"[^"\\\\\\r\\n]{1,40}"\\s*:\\s*(?:"[^"\\\\\\r\\n]{0,100}"|[-\\w.]{1,40})\\s*,\\s*)?"(?:value|val)"\\s*:\\s*)("(?:[^"\\\\\\r\\n]|\\\\[^\\r\\n]){0,200}"|\\[[^\\][{}]{0,500}\\]|${bareValue(plain)})`,
-      'gi',
-    ),
-    (all, lead, label) => (isSecretKey(label) ? `${lead}"${REDACTED}"` : all),
-  ),
+  // short field, then the value. Flat arrays use matchFlatArray. Bounded and linear.
+  text => scrubNameValuePairs(text, plain),
   replacing(/\b\d{3}-\d{2}-\d{4}\b/g, () => REDACTED),
   // Cards: only a grouped number (4-4-4-4 or Amex 4-6-5, spaces or dashes) that
   // passes Luhn. Bare digit runs are never touched: about 1 in 10 timestamps and
