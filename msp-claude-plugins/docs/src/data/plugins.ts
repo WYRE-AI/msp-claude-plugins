@@ -2716,7 +2716,7 @@ export const plugins: Plugin[] = [
       'Board Hygiene',
       'Dispatch Prioritization',
       'Repeat Ticket Root Cause',
-      'Sla Escalation Playbooks'
+      'SLA Escalation Playbooks'
     ],
     skills: [
       { name: 'board-hygiene', description: 'Board-wide ticket maintenance, distinct from working any single ticket: stale-ticket detection with per-status staleness thresholds, the Waiting-on-Client rot case and its three valid resolutions, duplicate/related-ticket detection signals and safe linking, and technician queue-balance assessment weighted by more than raw ticket count.' },

@@ -133,12 +133,14 @@ what share of tickets had a linked device.
    category, subject, created and closed dates.
 3. Drop excluded request types and alert-generated tickets into a "volume
    only" count.
-4. Group three ways, apply the pattern thresholds, and compute cadence. When
-   the same ticket set qualifies under more than one view, assign it to one
-   primary pattern before drafting, preferring the issue-type view, then device,
-   then user, and keep the other keys as supporting evidence. Draft only one
-   ticket for that assigned set. For ticket sets qualifying under a single view,
-   use that view's key as the primary pattern.
+4. Group three ways, apply the pattern thresholds, and compute cadence. Apply
+   the primary-pattern priority rule (issue-type, then device, then user) to
+   every ticket that qualifies under more than one view — not only when the
+   ticket sets are identical — so each ticket counts toward exactly one draft.
+   Retain the other matching keys as supporting evidence. Recheck the pattern
+   thresholds after primary-pattern assignment, and do not draft a pattern that
+   no longer meets them. For tickets that qualify under a single view, use that
+   view's key as the primary pattern.
 5. For each pattern, work out the likely root cause from the ticket notes and
    resolutions already in the history. Compare what technicians did each time:
    the same workaround repeated four times is the clearest sign of a missing
