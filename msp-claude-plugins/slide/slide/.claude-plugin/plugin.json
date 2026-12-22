@@ -1,0 +1,11 @@
+{
+  "name": "slide",
+  "version": "1.0.0",
+  "description": "Claude plugins for Slide BCDR through Conduit - read-only backup attempts, snapshots, agents, appliances/devices, and alerts for backup health reviews",
+  "author": {
+    "name": "WYRE Technology"
+  },
+  "homepage": "https://github.com/WYRE-AI/msp-claude-plugins",
+  "repository": "https://github.com/WYRE-AI/msp-claude-plugins",
+  "license": "Apache-2.0"
+}

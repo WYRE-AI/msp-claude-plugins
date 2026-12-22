@@ -1,0 +1,11 @@
+{
+  "name": "action1",
+  "version": "1.0.0",
+  "description": "Claude plugins for Action1 through Conduit - read-only endpoint inventory, missing-patch visibility, and reboot-pending review across organizations",
+  "author": {
+    "name": "WYRE Technology"
+  },
+  "homepage": "https://github.com/WYRE-AI/msp-claude-plugins",
+  "repository": "https://github.com/WYRE-AI/msp-claude-plugins",
+  "license": "Apache-2.0"
+}

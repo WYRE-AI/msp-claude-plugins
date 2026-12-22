@@ -2,12 +2,25 @@
   "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
   "name": "msp-claude-plugins",
   "description": "Community-driven Claude Code plugins for Managed Service Providers. Integrates with PSA, RMM, and documentation tools.",
-  "version": "1.58.0",
+  "version": "1.59.0",
   "owner": {
     "name": "WYRE Technology",
     "email": "aaron@sachshaus.net"
   },
   "plugins": [
+    {
+      "name": "1password",
+      "source": "./msp-claude-plugins/1password/1password",
+      "description": "1Password Business - read-only audit events, shared-vault item usage, sign-in attempts and user inventory for offboarding and seat reviews (never vault contents)",
+      "category": "security",
+      "tags": [
+        "1password",
+        "password-manager",
+        "access-review",
+        "audit",
+        "msp"
+      ]
+    },
     {
       "name": "3cx",
       "displayName": "3CX",
@@ -36,6 +49,33 @@
       ]
     },
     {
+      "name": "acronis",
+      "source": "./msp-claude-plugins/acronis/acronis",
+      "description": "Acronis Cyber Protect Cloud - backup health, protection coverage gaps, EDR incidents, and customer tenant, usage and MFA reporting",
+      "category": "bcdr",
+      "tags": [
+        "acronis",
+        "backup",
+        "bcdr",
+        "edr",
+        "msp"
+      ]
+    },
+    {
+      "name": "action1",
+      "displayName": "Action1",
+      "source": "./msp-claude-plugins/action1/action1",
+      "description": "Action1 - read-only endpoint inventory, missing-patch visibility, and reboot-pending review across organizations",
+      "category": "psa-rmm",
+      "tags": [
+        "action1",
+        "patch-management",
+        "rmm",
+        "endpoints",
+        "msp"
+      ]
+    },
+    {
       "name": "advanced-workflows",
       "source": "./msp-claude-plugins/advanced-workflows/advanced-workflows",
       "description": "Vendor-generic MSP automation workflows that adapt to the customer's connected stack.",
@@ -43,6 +83,73 @@
       "tags": [
         "workflows",
         "automation",
+        "msp"
+      ]
+    },
+    {
+      "name": "ai-org-admin",
+      "source": "./msp-claude-plugins/anthropic-admin/ai-org-admin",
+      "description": "Anthropic Admin API - read-only review of a client's Anthropic org: seats, workspaces, API keys, spend, Claude Code adoption, and the compliance activity feed",
+      "category": "productivity",
+      "tags": [
+        "anthropic",
+        "claude",
+        "ai-governance",
+        "spend",
+        "seats",
+        "msp"
+      ]
+    },
+    {
+      "name": "ai-services-pack",
+      "source": "./msp-claude-plugins/ai-services-pack",
+      "description": "AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "ai-services",
+        "ai-governance",
+        "coaching",
+        "msp"
+      ]
+    },
+    {
+      "name": "alga-psa",
+      "source": "./msp-claude-plugins/alga-psa/alga-psa",
+      "description": "Alga PSA - read-only ticket triage, client reviews, time sheet and invoice checks, and project status on your own Alga instance",
+      "category": "psa",
+      "tags": [
+        "alga",
+        "alga-psa",
+        "psa",
+        "ticketing",
+        "msp"
+      ]
+    },
+    {
+      "name": "alternative-payments",
+      "source": "./msp-claude-plugins/alternative-payments/alternative-payments",
+      "description": "Alternative Payments - customers, invoices, hosted payment requests, transactions, payouts, and webhooks (read + safe writes)",
+      "category": "accounting",
+      "tags": [
+        "alternative-payments",
+        "accounting",
+        "payments",
+        "billing",
+        "msp"
+      ]
+    },
+    {
+      "name": "assets-pack",
+      "source": "./msp-claude-plugins/assets-pack",
+      "description": "IT Asset Lifecycle \u2014 cross-vendor warranty tracking, end-of-life/end-of-support flagging, and hardware refresh-cycle planning across whatever RMM platforms and documentation tools you have connected.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "asset-lifecycle",
+        "warranty",
+        "eol-eos",
+        "refresh-planning",
         "msp"
       ]
     },
@@ -60,19 +167,6 @@
       ]
     },
     {
-      "name": "auvik",
-      "source": "./msp-claude-plugins/auvik/auvik",
-      "description": "Auvik - network monitoring, device inventory, alerts, configurations, capacity planning across tenants",
-      "category": "network",
-      "tags": [
-        "auvik",
-        "network-monitoring",
-        "snmp",
-        "msp",
-        "rmm"
-      ]
-    },
-    {
       "name": "autotask",
       "source": "./msp-claude-plugins/kaseya/autotask",
       "description": "Kaseya Autotask PSA - tickets, CRM, projects, contracts, billing",
@@ -86,16 +180,84 @@
       ]
     },
     {
-      "name": "kaseya-quote-manager",
-      "source": "./msp-claude-plugins/kaseya-quote-manager/kaseya-quote-manager",
-      "description": "Kaseya Quote Manager (Datto Commerce) - read-only quotes, sales orders, purchasing, catalog, CRM, org",
-      "category": "sales",
+      "name": "auvik",
+      "source": "./msp-claude-plugins/auvik/auvik",
+      "description": "Auvik - network monitoring, device inventory, alerts, configurations, capacity planning across tenants",
+      "category": "network",
       "tags": [
-        "kaseya",
-        "kaseya-quote-manager",
-        "datto-commerce",
-        "sales",
-        "quotes",
+        "auvik",
+        "network-monitoring",
+        "snmp",
+        "msp",
+        "rmm"
+      ]
+    },
+    {
+      "name": "avanan",
+      "displayName": "Checkpoint Harmony Email (Avanan)",
+      "source": "./msp-claude-plugins/email-security/checkpoint-avanan",
+      "description": "Checkpoint Harmony Email & Collaboration (Avanan) - quarantine and restore, threat event search, and allow/block-list exceptions",
+      "category": "email-security",
+      "tags": [
+        "checkpoint",
+        "avanan",
+        "email-security",
+        "anti-phishing",
+        "msp"
+      ]
+    },
+    {
+      "name": "awareness-pack",
+      "source": "./msp-claude-plugins/awareness-pack",
+      "description": "Security Awareness & Training \u2014 cross-vendor training completion tracking, phishing simulation results, and per-user risk scoring across whatever security-awareness training tools you have connected.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "security-awareness",
+        "training",
+        "phishing-simulation",
+        "risk-scoring",
+        "msp"
+      ]
+    },
+    {
+      "name": "axcient",
+      "source": "./msp-claude-plugins/axcient/axcient",
+      "description": "Axcient x360Recover - BCDR clients, devices, backup jobs, vaults, and appliances",
+      "category": "bcdr",
+      "tags": [
+        "axcient",
+        "x360recover",
+        "bcdr",
+        "backup",
+        "disaster-recovery",
+        "msp"
+      ]
+    },
+    {
+      "name": "azure-mcp",
+      "source": "./msp-claude-plugins/azure-mcp/azure-mcp",
+      "description": "Azure MCP Server - read-only Azure observability, cost, and resource-health analysis in natural language: monitoring, pricing, quota, advisor, resource health, diagnostics",
+      "category": "monitoring",
+      "tags": [
+        "azure",
+        "cloud",
+        "observability",
+        "cost",
+        "msp"
+      ]
+    },
+    {
+      "name": "backup-pack",
+      "source": "./msp-claude-plugins/backup-pack",
+      "description": "Backup & DR Assurance \u2014 cross-vendor backup job health monitoring, restore-test verification, retention/RPO compliance, and DR readiness across whatever backup and BCDR tools you have connected.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "backup",
+        "bcdr",
+        "disaster-recovery",
+        "retention",
         "msp"
       ]
     },
@@ -113,6 +275,32 @@
       ]
     },
     {
+      "name": "bitwarden",
+      "source": "./msp-claude-plugins/bitwarden/bitwarden",
+      "description": "Bitwarden - read-only org audit: members, 2FA, groups, collection access metadata, policies, event log, and subscription (never vault items)",
+      "category": "security",
+      "tags": [
+        "bitwarden",
+        "password-manager",
+        "access-review",
+        "audit",
+        "msp"
+      ]
+    },
+    {
+      "name": "blackpoint",
+      "source": "./msp-claude-plugins/blackpoint/blackpoint",
+      "description": "Blackpoint Cyber / CompassOne MDR - tenants, assets, detections, vulnerabilities (dark web, external, scans)",
+      "category": "security",
+      "tags": [
+        "blackpoint",
+        "compassone",
+        "security",
+        "mdr",
+        "msp"
+      ]
+    },
+    {
       "name": "blumira",
       "source": "./msp-claude-plugins/blumira/blumira",
       "description": "Blumira - SIEM findings management, device inventory, MSP multi-tenant operations, and security posture analysis",
@@ -122,20 +310,6 @@
         "siem",
         "security",
         "detection",
-        "msp"
-      ]
-    },
-    {
-      "name": "avanan",
-      "displayName": "Checkpoint Harmony Email (Avanan)",
-      "source": "./msp-claude-plugins/email-security/checkpoint-avanan",
-      "description": "Checkpoint Harmony Email & Collaboration (Avanan) - quarantine and restore, threat event search, and allow/block-list exceptions",
-      "category": "email-security",
-      "tags": [
-        "checkpoint",
-        "avanan",
-        "email-security",
-        "anti-phishing",
         "msp"
       ]
     },
@@ -155,30 +329,56 @@
       ]
     },
     {
-      "name": "freshdesk",
-      "source": "./msp-claude-plugins/freshdesk/freshdesk",
-      "description": "Freshdesk - cloud helpdesk/PSA ticketing for MSPs: tickets, conversations, contacts, companies, knowledge base, SLA policies, and business hours",
-      "category": "psa",
-      "repository": "https://github.com/wyre-technology/freshdesk-mcp",
+      "name": "clio",
+      "source": "./msp-claude-plugins/clio/clio",
+      "description": "Clio Manage \u2014 legal practice management: matters, contacts, time/expense activities, tasks, documents (metadata), calendar, and billing",
+      "category": "legal",
       "tags": [
-        "freshdesk",
-        "helpdesk",
-        "ticketing",
-        "psa",
+        "clio",
+        "legal",
+        "practice-management",
         "msp"
       ]
     },
     {
-      "name": "inforcer",
-      "source": "./msp-claude-plugins/inforcer/inforcer",
-      "description": "Inforcer - Microsoft 365 security baseline governance for MSPs: managed tenants, baseline templates, alignment/drift, secure scores, identity inventory, audit events, and assessment runs (read-only, plus one assessment-run action)",
-      "category": "security",
-      "repository": "https://github.com/wyre-technology/inforcer-mcp",
+      "name": "cloudops-pack",
+      "source": "./msp-claude-plugins/cloudops-pack",
+      "description": "Cloud & Network Infrastructure: cross-vendor network and cloud infrastructure operations: device/network health, network performance optimization that keeps sites secure, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.",
+      "category": "workflow-pack",
       "tags": [
-        "inforcer",
-        "m365",
-        "governance",
-        "security",
+        "workflow-pack",
+        "network",
+        "cloud",
+        "capacity-planning",
+        "cost-management",
+        "msp"
+      ]
+    },
+    {
+      "name": "comet-backup",
+      "displayName": "Comet Backup",
+      "source": "./msp-claude-plugins/comet-backup/comet-backup",
+      "description": "Comet Backup - read-only job health, storage-bucket vault visibility, and device inventory for Self-Hosted and Comet-Hosted consoles",
+      "category": "bcdr",
+      "tags": [
+        "comet-backup",
+        "comet",
+        "bcdr",
+        "backup",
+        "msp"
+      ]
+    },
+    {
+      "name": "compliance-pack",
+      "source": "./msp-claude-plugins/compliance-pack",
+      "description": "Compliance: evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires, plus AI governance readiness reviews.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "compliance",
+        "cis",
+        "soc2",
+        "hipaa",
         "msp"
       ]
     },
@@ -222,6 +422,47 @@
       ]
     },
     {
+      "name": "cove",
+      "source": "./msp-claude-plugins/cove/cove",
+      "description": "Cove Data Protection (N-able) - read-only backup health triage, customer and storage inventory, and console access review",
+      "category": "bcdr",
+      "tags": [
+        "cove",
+        "n-able",
+        "backup",
+        "bcdr",
+        "msp"
+      ]
+    },
+    {
+      "name": "crewhu",
+      "source": "./msp-claude-plugins/crewhu/crewhu",
+      "description": "Crewhu - CSAT/NPS surveys, employee recognition, badges, prize redemptions for MSPs",
+      "category": "productivity",
+      "tags": [
+        "crewhu",
+        "csat",
+        "engagement",
+        "msp"
+      ]
+    },
+    {
+      "name": "datto-bcdr",
+      "source": "./msp-claude-plugins/kaseya/datto-bcdr",
+      "description": "Datto BCDR (SIRIS / Alto) - backup status, screenshot verification, recovery points (scaffolding)",
+      "category": "bcdr",
+      "tags": [
+        "kaseya",
+        "datto",
+        "bcdr",
+        "backup",
+        "siris",
+        "alto",
+        "msp",
+        "scaffolding"
+      ]
+    },
+    {
       "name": "datto-rmm",
       "source": "./msp-claude-plugins/kaseya/datto-rmm",
       "description": "Datto RMM - devices, alerts, jobs, patches, monitoring",
@@ -231,6 +472,36 @@
         "datto",
         "rmm",
         "monitoring",
+        "msp"
+      ]
+    },
+    {
+      "name": "datto-saas-protection",
+      "source": "./msp-claude-plugins/kaseya/datto-saas-protection",
+      "description": "Datto SaaS Protection (Backupify) - M365 / Google Workspace seat coverage, backup health, and seat licensing",
+      "category": "bcdr",
+      "tags": [
+        "kaseya",
+        "datto",
+        "backupify",
+        "saas-backup",
+        "m365",
+        "msp",
+        "scaffolding"
+      ]
+    },
+    {
+      "name": "devops-pack",
+      "source": "./msp-claude-plugins/devops-pack",
+      "description": "DevOps & Reliability \u2014 cross-vendor on-call handoffs, incident postmortems, deploy health, and error-budget tracking across whatever incident-management and observability tools you have connected.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "devops",
+        "reliability",
+        "on-call",
+        "incident-management",
+        "observability",
         "msp"
       ]
     },
@@ -248,6 +519,74 @@
       ]
     },
     {
+      "name": "dubber",
+      "source": "./msp-claude-plugins/dubber/dubber",
+      "description": "Dubber call recording - capture coverage audits, call retrieval and tagging for disputes and QA, user lifecycle, and Dub.Point and webhook health",
+      "category": "productivity",
+      "tags": [
+        "dubber",
+        "call-recording",
+        "compliance",
+        "voip",
+        "msp"
+      ]
+    },
+    {
+      "name": "finance-pack",
+      "source": "./msp-claude-plugins/finance-pack",
+      "description": "Finance & Billing \u2014 agreement reconciliation, license true-up, and margin analysis across PSA, accounting, and distribution tools.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "finance",
+        "billing",
+        "psa",
+        "accounting",
+        "msp"
+      ]
+    },
+    {
+      "name": "freshdesk",
+      "source": "./msp-claude-plugins/freshdesk/freshdesk",
+      "description": "Freshdesk - cloud helpdesk/PSA ticketing for MSPs: tickets, conversations, contacts, companies, knowledge base, SLA policies, and business hours",
+      "category": "psa",
+      "repository": "https://github.com/wyre-technology/freshdesk-mcp",
+      "tags": [
+        "freshdesk",
+        "helpdesk",
+        "ticketing",
+        "psa",
+        "msp"
+      ]
+    },
+    {
+      "name": "gogetssl",
+      "source": "./msp-claude-plugins/gogetssl/gogetssl",
+      "description": "GoGetSSL - read-only certificate expiry tracking, renewal prep (products, prices, DCV emails, CSR checks), and reseller balance and invoice reconciliation",
+      "category": "infrastructure",
+      "tags": [
+        "gogetssl",
+        "ssl",
+        "certificates",
+        "renewals",
+        "msp"
+      ]
+    },
+    {
+      "name": "gorelo",
+      "displayName": "Gorelo",
+      "source": "./msp-claude-plugins/gorelo/gorelo",
+      "description": "Gorelo PSA - ticket SLA and stale-queue review, clients, contacts, and read-first service desk workflows",
+      "category": "psa",
+      "tags": [
+        "gorelo",
+        "psa",
+        "tickets",
+        "sla",
+        "msp"
+      ]
+    },
+    {
       "name": "halopsa",
       "source": "./msp-claude-plugins/halopsa/halopsa",
       "description": "HaloPSA - tickets, clients, assets, contracts (OAuth 2.0)",
@@ -257,6 +596,18 @@
         "psa",
         "tickets",
         "oauth",
+        "msp"
+      ]
+    },
+    {
+      "name": "hubspot",
+      "source": "./msp-claude-plugins/hubspot/hubspot",
+      "description": "HubSpot CRM - contacts, companies, deals, tickets, activities, and pipeline reporting (uses HubSpot's first-party MCP server)",
+      "category": "crm",
+      "tags": [
+        "hubspot",
+        "crm",
+        "sales",
         "msp"
       ]
     },
@@ -287,6 +638,46 @@
       ]
     },
     {
+      "name": "immybot",
+      "source": "./msp-claude-plugins/immybot/immybot",
+      "description": "ImmyBot - desired-state Windows software deployment, maintenance sessions, scripts (Entra ID OAuth)",
+      "category": "rmm",
+      "tags": [
+        "immybot",
+        "rmm",
+        "deployment",
+        "windows",
+        "msp"
+      ]
+    },
+    {
+      "name": "inforcer",
+      "source": "./msp-claude-plugins/inforcer/inforcer",
+      "description": "Inforcer - Microsoft 365 security baseline governance for MSPs: managed tenants, baseline templates, alignment/drift, secure scores, identity inventory, audit events, and assessment runs (read-only, plus one assessment-run action)",
+      "category": "security",
+      "repository": "https://github.com/wyre-technology/inforcer-mcp",
+      "tags": [
+        "inforcer",
+        "m365",
+        "governance",
+        "security",
+        "msp"
+      ]
+    },
+    {
+      "name": "ironscales",
+      "source": "./msp-claude-plugins/ironscales/ironscales",
+      "description": "Claude plugins for IRONSCALES - AI-powered anti-phishing, incident triage, email classification, and crowdsourced threat intelligence",
+      "category": "email-security",
+      "tags": [
+        "ironscales",
+        "email-security",
+        "phishing",
+        "anti-phishing",
+        "msp"
+      ]
+    },
+    {
       "name": "itglue",
       "displayName": "IT Glue",
       "source": "./msp-claude-plugins/kaseya/it-glue",
@@ -298,6 +689,63 @@
         "documentation",
         "passwords",
         "msp"
+      ]
+    },
+    {
+      "name": "jamf",
+      "source": "./msp-claude-plugins/jamf/jamf",
+      "description": "Jamf Pro - Mac and iOS inventory, FileVault and passcode compliance, patch posture, onboarding, and admin-gated lock/wipe/unmanage",
+      "category": "rmm",
+      "tags": [
+        "jamf",
+        "jamf-pro",
+        "apple",
+        "macos",
+        "ios",
+        "mdm",
+        "msp"
+      ]
+    },
+    {
+      "name": "kaseya-bms",
+      "source": "./msp-claude-plugins/kaseya/kaseya-bms",
+      "description": "Kaseya BMS PSA - tickets, accounts, contracts, time entries, billing (scaffolding)",
+      "category": "psa",
+      "tags": [
+        "kaseya",
+        "bms",
+        "psa",
+        "tickets",
+        "msp",
+        "scaffolding"
+      ]
+    },
+    {
+      "name": "kaseya-quote-manager",
+      "source": "./msp-claude-plugins/kaseya-quote-manager/kaseya-quote-manager",
+      "description": "Kaseya Quote Manager (Datto Commerce) - read-only quotes, sales orders, purchasing, catalog, CRM, org",
+      "category": "sales",
+      "tags": [
+        "kaseya",
+        "kaseya-quote-manager",
+        "datto-commerce",
+        "sales",
+        "quotes",
+        "msp"
+      ]
+    },
+    {
+      "name": "kaseya-vsa",
+      "source": "./msp-claude-plugins/kaseya/kaseya-vsa",
+      "description": "Kaseya VSA - endpoint monitoring, patch management, agent procedures, remote control (scaffolding)",
+      "category": "rmm",
+      "tags": [
+        "kaseya",
+        "vsa",
+        "rmm",
+        "patch-management",
+        "msp",
+        "scaffolding"
       ]
     },
     {
@@ -329,6 +777,33 @@
       ]
     },
     {
+      "name": "kpn",
+      "displayName": "KPN",
+      "source": "./msp-claude-plugins/kpn/kpn",
+      "description": "KPN (Dutch telco) via the Grexx/IRMA interface - address availability and planned work, line diagnostics, and read-only business-mobile lookups (orders, SIM, usage, settings)",
+      "category": "network",
+      "tags": [
+        "kpn",
+        "telecom",
+        "netherlands",
+        "mobile",
+        "network",
+        "msp"
+      ]
+    },
+    {
+      "name": "lastpass",
+      "source": "./msp-claude-plugins/lastpass/lastpass",
+      "description": "LastPass Business and MSP - read-only leaver checks, MFA and security-score posture, privileged-access reviews, and license/billing reconciliation (no vault data)",
+      "category": "security",
+      "tags": [
+        "lastpass",
+        "password-manager",
+        "access-review",
+        "msp"
+      ]
+    },
+    {
       "name": "liongard",
       "source": "./msp-claude-plugins/liongard/liongard",
       "description": "Liongard - environments, inspections, systems, detections, alerts, configuration monitoring",
@@ -355,6 +830,165 @@
       ]
     },
     {
+      "name": "mailprotector",
+      "source": "./msp-claude-plugins/mailprotector/mailprotector",
+      "description": "Claude plugins for Mailprotector email security - CloudFilter quarantine triage, allow/block rules, customer and domain onboarding, user syncs, and mail-flow auditing for MSPs",
+      "category": "email-security",
+      "tags": [
+        "mailprotector",
+        "email-security",
+        "cloudfilter",
+        "quarantine",
+        "msp"
+      ]
+    },
+    {
+      "name": "marketing-pack",
+      "source": "./msp-claude-plugins/marketing-pack",
+      "description": "MSP Marketing: anonymized case-study drafting from closed PSA work, with an approval step before any client is named, and review or referral request drafts from survey and ticket data, across whatever PSA, documentation, and survey tools you have connected.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "marketing",
+        "case-studies",
+        "reviews",
+        "referrals",
+        "msp"
+      ]
+    },
+    {
+      "name": "marketsharp",
+      "displayName": "MarketSharp",
+      "source": "./msp-claude-plugins/marketsharp/marketsharp",
+      "description": "MarketSharp CRM for home-improvement contractors - read-only customer lookup, lead and appointment pipeline, and sold-job and balance-due reporting",
+      "category": "crm",
+      "tags": [
+        "marketsharp",
+        "crm",
+        "leads",
+        "appointments",
+        "home-improvement",
+        "msp"
+      ]
+    },
+    {
+      "name": "meraki",
+      "source": "./msp-claude-plugins/meraki/meraki",
+      "description": "Meraki - Cisco's hosted Meraki MCP: read-only device health, inventory, firewall & VPN review, wireless",
+      "category": "network",
+      "tags": [
+        "meraki",
+        "cisco",
+        "network",
+        "msp"
+      ]
+    },
+    {
+      "name": "microsoft-graph",
+      "source": "./msp-claude-plugins/microsoft-graph/microsoft-graph",
+      "description": "Microsoft Graph Enterprise MCP - read-only natural-language queries over Microsoft Entra identity and directory data: users, groups, applications, devices, and admin reporting (public preview)",
+      "category": "productivity",
+      "tags": [
+        "microsoft-graph",
+        "entra",
+        "identity",
+        "m365",
+        "msp"
+      ]
+    },
+    {
+      "name": "mimecast",
+      "source": "./msp-claude-plugins/mimecast/mimecast",
+      "description": "Claude plugins for Mimecast Email Security - message tracking, threat intelligence, queue management, and email security operations",
+      "category": "email-security",
+      "tags": [
+        "mimecast",
+        "email-security",
+        "message-tracking",
+        "threat-intelligence",
+        "msp"
+      ]
+    },
+    {
+      "name": "moovila",
+      "source": "./msp-claude-plugins/moovila/moovila",
+      "description": "Moovila - read-only project, budget, task, time entry and resource reporting for project profitability and billing reconciliation",
+      "category": "psa",
+      "tags": [
+        "moovila",
+        "project-management",
+        "profitability",
+        "time-tracking",
+        "msp"
+      ]
+    },
+    {
+      "name": "msp360",
+      "displayName": "MSP360",
+      "source": "./msp-claude-plugins/msp360/msp360",
+      "description": "MSP360 Managed Backup - company/computer inventory, backup plan monitoring, and job history for backup health reviews",
+      "category": "bcdr",
+      "tags": [
+        "msp360",
+        "cloudberry",
+        "bcdr",
+        "backup",
+        "msp"
+      ]
+    },
+    {
+      "name": "mspcfo",
+      "source": "./msp-claude-plugins/mspcfo/mspcfo",
+      "description": "MSPCFO - MSP profitability from PSA data: client P&L, agreement health and pricing, and technician utilization (hosted MCP, OAuth sign-in)",
+      "category": "accounting",
+      "tags": [
+        "mspcfo",
+        "profitability",
+        "finance",
+        "agreements",
+        "msp"
+      ]
+    },
+    {
+      "name": "myitprocess",
+      "source": "./msp-claude-plugins/myitprocess/myitprocess",
+      "description": "Kaseya myITprocess - read-only vCIO data: alignment scores and reviews, findings, roadmap recommendations and initiatives, and client meetings",
+      "category": "productivity",
+      "tags": [
+        "myitprocess",
+        "kaseya",
+        "vcio",
+        "qbr",
+        "roadmap",
+        "msp"
+      ]
+    },
+    {
+      "name": "ncentral",
+      "source": "./msp-claude-plugins/ncentral/ncentral",
+      "description": "N-able N-central RMM - devices, org units, active issues, scheduled tasks, custom properties for on-prem and hosted servers",
+      "category": "rmm",
+      "tags": [
+        "ncentral",
+        "n-able",
+        "rmm",
+        "msp"
+      ]
+    },
+    {
+      "name": "netsuite",
+      "source": "./msp-claude-plugins/netsuite/netsuite",
+      "description": "Oracle NetSuite ERP - records, reports, saved searches, and SuiteQL queries (read-only)",
+      "category": "accounting",
+      "tags": [
+        "netsuite",
+        "accounting",
+        "erp",
+        "read-only",
+        "msp"
+      ]
+    },
+    {
       "name": "ninjaone",
       "displayName": "NinjaOne",
       "source": "./msp-claude-plugins/ninjaone/ninjaone-rmm",
@@ -365,6 +999,48 @@
         "ninjarmm",
         "rmm",
         "monitoring",
+        "msp"
+      ]
+    },
+    {
+      "name": "nutanix",
+      "source": "./msp-claude-plugins/nutanix/nutanix",
+      "description": "Nutanix - Prism Central v4 API: VM management, cluster operations, storage, networking via official Nutanix MCP server",
+      "category": "infrastructure",
+      "tags": [
+        "nutanix",
+        "infrastructure",
+        "virtualization",
+        "hci",
+        "msp"
+      ]
+    },
+    {
+      "name": "openai-admin",
+      "source": "./msp-claude-plugins/openai-admin/openai-admin",
+      "description": "OpenAI Admin API - read-only review of a client's OpenAI org: seats, projects, service accounts, API and Admin keys, usage and cost, rate limits, and the audit log",
+      "category": "productivity",
+      "tags": [
+        "openai",
+        "chatgpt",
+        "ai-governance",
+        "spend",
+        "seats",
+        "msp"
+      ]
+    },
+    {
+      "name": "ops-pack",
+      "source": "./msp-claude-plugins/ops-pack",
+      "description": "MSP Operations \u2014 cross-vendor service-desk board health, dispatch prioritization, SLA monitoring, and shift handoffs across whatever PSA/RMM you have connected.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "operations",
+        "psa",
+        "rmm",
+        "sla",
+        "dispatch",
         "msp"
       ]
     },
@@ -391,19 +1067,6 @@
         "documents",
         "proposals",
         "esign",
-        "msp"
-      ]
-    },
-    {
-      "name": "warmly",
-      "source": "./msp-claude-plugins/warmly/warmly",
-      "description": "Warmly visitor intelligence - identified website visitors, account-level engagement, and credit balance",
-      "category": "sales",
-      "tags": [
-        "warmly",
-        "sales",
-        "visitor-intelligence",
-        "prospecting",
         "msp"
       ]
     },
@@ -454,19 +1117,6 @@
         "proofpoint",
         "proofpoint-essentials",
         "email-security",
-        "msp"
-      ]
-    },
-    {
-      "name": "netsuite",
-      "source": "./msp-claude-plugins/netsuite/netsuite",
-      "description": "Oracle NetSuite ERP - records, reports, saved searches, and SuiteQL queries (read-only)",
-      "category": "accounting",
-      "tags": [
-        "netsuite",
-        "accounting",
-        "erp",
-        "read-only",
         "msp"
       ]
     },
@@ -524,6 +1174,34 @@
       ]
     },
     {
+      "name": "saas-alerts",
+      "source": "./msp-claude-plugins/saas-alerts/saas-alerts",
+      "description": "SaaS Alerts - SaaS security monitoring and alerting for M365 / Google Workspace: alerts, events, anomaly detection, multi-tenant response",
+      "category": "security",
+      "tags": [
+        "saas-alerts",
+        "security",
+        "saas-security",
+        "m365",
+        "msp"
+      ]
+    },
+    {
+      "name": "sales-pack",
+      "source": "./msp-claude-plugins/sales-pack",
+      "description": "Sales & Deal Desk \u2014 cross-vendor pipeline health, quote-to-close tracking, proposal follow-up, and warm-lead routing across whatever CRM, proposal, distribution, and scheduling tools you have connected.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "sales",
+        "crm",
+        "pipeline",
+        "quotes",
+        "proposals",
+        "msp"
+      ]
+    },
+    {
       "name": "salesbuildr",
       "source": "./msp-claude-plugins/salesbuildr/salesbuildr",
       "description": "SalesBuildr CRM - contacts, companies, opportunities, quotes",
@@ -533,6 +1211,34 @@
         "crm",
         "sales",
         "quotes",
+        "msp"
+      ]
+    },
+    {
+      "name": "scalepad",
+      "source": "./msp-claude-plugins/scalepad/scalepad",
+      "description": "ScalePad - asset lifecycle management, warranty services, client engagement roadmaps (Lifecycle Manager), compliance (ControlMap), backup monitoring (Backup Radar), and quoting (Quoter)",
+      "category": "productivity",
+      "tags": [
+        "scalepad",
+        "lifecycle",
+        "warranty",
+        "quoter",
+        "controlmap",
+        "msp"
+      ]
+    },
+    {
+      "name": "secops-pack",
+      "source": "./msp-claude-plugins/secops-pack",
+      "description": "Security Operations \u2014 cross-vendor alert triage, containment playbooks, management-plane compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, and incident timelines across your EDR/MDR/SIEM and RMM stack.",
+      "category": "workflow-pack",
+      "tags": [
+        "workflow-pack",
+        "security",
+        "edr",
+        "mdr",
+        "incident-response",
         "msp"
       ]
     },
@@ -575,6 +1281,88 @@
       ]
     },
     {
+      "name": "slack",
+      "source": "./msp-claude-plugins/slack/slack",
+      "description": "Slack - messages, channels, canvases, files, reactions via Slack's first-party hosted MCP (mcp.slack.com)",
+      "category": "productivity",
+      "tags": [
+        "slack",
+        "messaging",
+        "collaboration",
+        "channels",
+        "msp"
+      ]
+    },
+    {
+      "name": "slide",
+      "displayName": "Slide",
+      "source": "./msp-claude-plugins/slide/slide",
+      "description": "Slide BCDR - read-only backup attempts, snapshots, agents, appliances/devices, and alerts for backup health reviews",
+      "category": "bcdr",
+      "tags": [
+        "slide",
+        "bcdr",
+        "backup",
+        "disaster-recovery",
+        "msp"
+      ]
+    },
+    {
+      "name": "smileback",
+      "source": "./msp-claude-plugins/smileback/smileback",
+      "description": "SmileBack - read-only CSAT reviews, NPS responses and project surveys for QBR summaries, detractor follow-up and technician coaching",
+      "category": "productivity",
+      "tags": [
+        "smileback",
+        "csat",
+        "nps",
+        "customer-feedback",
+        "qbr",
+        "msp"
+      ]
+    },
+    {
+      "name": "spamtitan",
+      "source": "./msp-claude-plugins/spamtitan/spamtitan",
+      "description": "SpamTitan by TitanHQ - quarantine queue management, email flow stats, sender allowlist/blocklist for MSPs",
+      "category": "email-security",
+      "tags": [
+        "spamtitan",
+        "titanhq",
+        "email-security",
+        "spam",
+        "msp"
+      ]
+    },
+    {
+      "name": "spanning",
+      "source": "./msp-claude-plugins/kaseya/spanning",
+      "description": "Spanning Cloud Backup - SaaS backup for M365 / Google Workspace / Salesforce (scaffolding)",
+      "category": "bcdr",
+      "tags": [
+        "kaseya",
+        "spanning",
+        "saas-backup",
+        "m365",
+        "salesforce",
+        "msp",
+        "scaffolding"
+      ]
+    },
+    {
+      "name": "stripe",
+      "source": "./msp-claude-plugins/stripe/stripe",
+      "description": "Stripe - payments, subscriptions, invoices, customer management via Stripe's first-party hosted MCP (mcp.stripe.com)",
+      "category": "accounting",
+      "tags": [
+        "stripe",
+        "payments",
+        "subscriptions",
+        "invoices",
+        "msp"
+      ]
+    },
+    {
       "name": "superops",
       "source": "./msp-claude-plugins/superops/superops-ai",
       "description": "SuperOps.ai - tickets, assets, clients, runbooks (GraphQL)",
@@ -601,54 +1389,16 @@
       ]
     },
     {
-      "name": "blackpoint",
-      "source": "./msp-claude-plugins/blackpoint/blackpoint",
-      "description": "Blackpoint Cyber / CompassOne MDR - tenants, assets, detections, vulnerabilities (dark web, external, scans)",
+      "name": "threatlocker",
+      "source": "./msp-claude-plugins/threatlocker/threatlocker",
+      "description": "ThreatLocker - zero-trust application allowlisting, approval triage, audit log investigation, computer inventory",
       "category": "security",
       "tags": [
-        "blackpoint",
-        "compassone",
+        "threatlocker",
         "security",
-        "mdr",
-        "msp"
-      ]
-    },
-    {
-      "name": "saas-alerts",
-      "source": "./msp-claude-plugins/saas-alerts/saas-alerts",
-      "description": "SaaS Alerts - SaaS security monitoring and alerting for M365 / Google Workspace: alerts, events, anomaly detection, multi-tenant response",
-      "category": "security",
-      "tags": [
-        "saas-alerts",
-        "security",
-        "saas-security",
-        "m365",
-        "msp"
-      ]
-    },
-    {
-      "name": "crewhu",
-      "source": "./msp-claude-plugins/crewhu/crewhu",
-      "description": "Crewhu - CSAT/NPS surveys, employee recognition, badges, prize redemptions for MSPs",
-      "category": "productivity",
-      "tags": [
-        "crewhu",
-        "csat",
-        "engagement",
-        "msp"
-      ]
-    },
-    {
-      "name": "immybot",
-      "source": "./msp-claude-plugins/immybot/immybot",
-      "description": "ImmyBot - desired-state Windows software deployment, maintenance sessions, scripts (Entra ID OAuth)",
-      "category": "rmm",
-      "tags": [
-        "immybot",
-        "rmm",
-        "deployment",
-        "windows",
-        "msp"
+        "msp",
+        "zero-trust",
+        "application-control"
       ]
     },
     {
@@ -664,75 +1414,17 @@
       ]
     },
     {
-      "name": "threatlocker",
-      "source": "./msp-claude-plugins/threatlocker/threatlocker",
-      "description": "ThreatLocker - zero-trust application allowlisting, approval triage, audit log investigation, computer inventory",
-      "category": "security",
+      "name": "unifi",
+      "displayName": "UniFi",
+      "source": "./msp-claude-plugins/unifi/unifi",
+      "description": "Ubiquiti UniFi Cloud Site Manager - multi-site health, offline devices, firmware drift, and WAN/ISP metrics",
+      "category": "network",
       "tags": [
-        "threatlocker",
-        "security",
-        "msp",
-        "zero-trust",
-        "application-control"
-      ]
-    },
-    {
-      "name": "kaseya-vsa",
-      "source": "./msp-claude-plugins/kaseya/kaseya-vsa",
-      "description": "Kaseya VSA - endpoint monitoring, patch management, agent procedures, remote control (scaffolding)",
-      "category": "rmm",
-      "tags": [
-        "kaseya",
-        "vsa",
-        "rmm",
-        "patch-management",
-        "msp",
-        "scaffolding"
-      ]
-    },
-    {
-      "name": "datto-bcdr",
-      "source": "./msp-claude-plugins/kaseya/datto-bcdr",
-      "description": "Datto BCDR (SIRIS / Alto) - backup status, screenshot verification, recovery points (scaffolding)",
-      "category": "bcdr",
-      "tags": [
-        "kaseya",
-        "datto",
-        "bcdr",
-        "backup",
-        "siris",
-        "alto",
-        "msp",
-        "scaffolding"
-      ]
-    },
-    {
-      "name": "kaseya-bms",
-      "source": "./msp-claude-plugins/kaseya/kaseya-bms",
-      "description": "Kaseya BMS PSA - tickets, accounts, contracts, time entries, billing (scaffolding)",
-      "category": "psa",
-      "tags": [
-        "kaseya",
-        "bms",
-        "psa",
-        "tickets",
-        "msp",
-        "scaffolding"
-      ]
-    },
-    {
-      "name": "datto-saas-protection",
-      "source": "./msp-claude-plugins/kaseya/datto-saas-protection",
-      "description": "Datto SaaS Protection (Backupify) - M365 / Google Workspace seat coverage, backup health, and seat licensing",
-      "category": "bcdr",
-      "tags": [
-        "kaseya",
-        "datto",
-        "backupify",
-        "saas-backup",
-        "m365",
-        "msp",
-        "scaffolding"
+        "unifi",
+        "ubiquiti",
+        "network",
+        "wifi",
+        "msp"
       ]
     },
     {
@@ -750,553 +1442,29 @@
       ]
     },
     {
-      "name": "spanning",
-      "source": "./msp-claude-plugins/kaseya/spanning",
-      "description": "Spanning Cloud Backup - SaaS backup for M365 / Google Workspace / Salesforce (scaffolding)",
+      "name": "unitrends-uniview",
+      "source": "./msp-claude-plugins/unitrends-uniview/unitrends-uniview",
+      "description": "Unitrends UniView - read-only cross-customer backup jobs, replication, BackupIQ alerts, appliance health, Endpoint Backup, and Spanning SaaS backup",
       "category": "bcdr",
       "tags": [
+        "unitrends",
+        "uniview",
         "kaseya",
-        "spanning",
-        "saas-backup",
-        "m365",
-        "salesforce",
-        "msp",
-        "scaffolding"
+        "backup",
+        "bcdr",
+        "msp"
       ]
     },
     {
-      "name": "hubspot",
-      "source": "./msp-claude-plugins/hubspot/hubspot",
-      "description": "HubSpot CRM - contacts, companies, deals, tickets, activities, and pipeline reporting (uses HubSpot's first-party MCP server)",
-      "category": "crm",
+      "name": "warmly",
+      "source": "./msp-claude-plugins/warmly/warmly",
+      "description": "Warmly visitor intelligence - identified website visitors, account-level engagement, and credit balance",
+      "category": "sales",
       "tags": [
-        "hubspot",
-        "crm",
+        "warmly",
         "sales",
-        "msp"
-      ]
-    },
-    {
-      "name": "spamtitan",
-      "source": "./msp-claude-plugins/spamtitan/spamtitan",
-      "description": "SpamTitan by TitanHQ - quarantine queue management, email flow stats, sender allowlist/blocklist for MSPs",
-      "category": "email-security",
-      "tags": [
-        "spamtitan",
-        "titanhq",
-        "email-security",
-        "spam",
-        "msp"
-      ]
-    },
-    {
-      "name": "xero",
-      "source": "./msp-claude-plugins/xero/xero",
-      "description": "Xero accounting - contacts, invoices, payments, accounts, and financial reports",
-      "category": "accounting",
-      "tags": [
-        "xero",
-        "accounting",
-        "billing",
-        "msp"
-      ]
-    },
-    {
-      "name": "alternative-payments",
-      "source": "./msp-claude-plugins/alternative-payments/alternative-payments",
-      "description": "Alternative Payments - customers, invoices, hosted payment requests, transactions, payouts, and webhooks (read + safe writes)",
-      "category": "accounting",
-      "tags": [
-        "alternative-payments",
-        "accounting",
-        "payments",
-        "billing",
-        "msp"
-      ]
-    },
-    {
-      "name": "ironscales",
-      "source": "./msp-claude-plugins/ironscales/ironscales",
-      "description": "Claude plugins for IRONSCALES - AI-powered anti-phishing, incident triage, email classification, and crowdsourced threat intelligence",
-      "category": "email-security",
-      "tags": [
-        "ironscales",
-        "email-security",
-        "phishing",
-        "anti-phishing",
-        "msp"
-      ]
-    },
-    {
-      "name": "mimecast",
-      "source": "./msp-claude-plugins/mimecast/mimecast",
-      "description": "Claude plugins for Mimecast Email Security - message tracking, threat intelligence, queue management, and email security operations",
-      "category": "email-security",
-      "tags": [
-        "mimecast",
-        "email-security",
-        "message-tracking",
-        "threat-intelligence",
-        "msp"
-      ]
-    },
-    {
-      "name": "mailprotector",
-      "source": "./msp-claude-plugins/mailprotector/mailprotector",
-      "description": "Claude plugins for Mailprotector email security - CloudFilter quarantine triage, allow/block rules, customer and domain onboarding, user syncs, and mail-flow auditing for MSPs",
-      "category": "email-security",
-      "tags": [
-        "mailprotector",
-        "email-security",
-        "cloudfilter",
-        "quarantine",
-        "msp"
-      ]
-    },
-    {
-      "name": "wyre-gateway",
-      "source": "./msp-claude-plugins/wyre-gateway",
-      "description": "WYRE MSP Gateway client - cross-vendor orchestration agents (client-360, QBR prep, renewal-risk analysis, security-posture scoring, technician-performance coaching, incident war-room coordination, compliance evidence packaging, onboarding QA, gateway ops). Connects to conduit.wyre.ai.",
-      "category": "productivity",
-      "tags": [
-        "wyre",
-        "gateway",
-        "orchestration",
-        "cross-vendor",
-        "msp"
-      ]
-    },
-    {
-      "name": "microsoft-graph",
-      "source": "./msp-claude-plugins/microsoft-graph/microsoft-graph",
-      "description": "Microsoft Graph Enterprise MCP - read-only natural-language queries over Microsoft Entra identity and directory data: users, groups, applications, devices, and admin reporting (public preview)",
-      "category": "productivity",
-      "tags": [
-        "microsoft-graph",
-        "entra",
-        "identity",
-        "m365",
-        "msp"
-      ]
-    },
-    {
-      "name": "azure-mcp",
-      "source": "./msp-claude-plugins/azure-mcp/azure-mcp",
-      "description": "Azure MCP Server - read-only Azure observability, cost, and resource-health analysis in natural language: monitoring, pricing, quota, advisor, resource health, diagnostics",
-      "category": "monitoring",
-      "tags": [
-        "azure",
-        "cloud",
-        "observability",
-        "cost",
-        "msp"
-      ]
-    },
-    {
-      "name": "stripe",
-      "source": "./msp-claude-plugins/stripe/stripe",
-      "description": "Stripe - payments, subscriptions, invoices, customer management via Stripe's first-party hosted MCP (mcp.stripe.com)",
-      "category": "accounting",
-      "tags": [
-        "stripe",
-        "payments",
-        "subscriptions",
-        "invoices",
-        "msp"
-      ]
-    },
-    {
-      "name": "slack",
-      "source": "./msp-claude-plugins/slack/slack",
-      "description": "Slack - messages, channels, canvases, files, reactions via Slack's first-party hosted MCP (mcp.slack.com)",
-      "category": "productivity",
-      "tags": [
-        "slack",
-        "messaging",
-        "collaboration",
-        "channels",
-        "msp"
-      ]
-    },
-    {
-      "name": "meraki",
-      "source": "./msp-claude-plugins/meraki/meraki",
-      "description": "Meraki - Cisco's hosted Meraki MCP: read-only device health, inventory, firewall & VPN review, wireless",
-      "category": "network",
-      "tags": [
-        "meraki",
-        "cisco",
-        "network",
-        "msp"
-      ]
-    },
-    {
-      "name": "ncentral",
-      "source": "./msp-claude-plugins/ncentral/ncentral",
-      "description": "N-able N-central RMM - devices, org units, active issues, scheduled tasks, custom properties for on-prem and hosted servers",
-      "category": "rmm",
-      "tags": [
-        "ncentral",
-        "n-able",
-        "rmm",
-        "msp"
-      ]
-    },
-    {
-      "name": "nutanix",
-      "source": "./msp-claude-plugins/nutanix/nutanix",
-      "description": "Nutanix - Prism Central v4 API: VM management, cluster operations, storage, networking via official Nutanix MCP server",
-      "category": "infrastructure",
-      "tags": [
-        "nutanix",
-        "infrastructure",
-        "virtualization",
-        "hci",
-        "msp"
-      ]
-    },
-    {
-      "name": "ops-pack",
-      "source": "./msp-claude-plugins/ops-pack",
-      "description": "MSP Operations \u2014 cross-vendor service-desk board health, dispatch prioritization, SLA monitoring, and shift handoffs across whatever PSA/RMM you have connected.",
-      "category": "workflow-pack",
-      "tags": [
-        "workflow-pack",
-        "operations",
-        "psa",
-        "rmm",
-        "sla",
-        "dispatch",
-        "msp"
-      ]
-    },
-    {
-      "name": "secops-pack",
-      "source": "./msp-claude-plugins/secops-pack",
-      "description": "Security Operations \u2014 cross-vendor alert triage, containment playbooks, management-plane compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, and incident timelines across your EDR/MDR/SIEM and RMM stack.",
-      "category": "workflow-pack",
-      "tags": [
-        "workflow-pack",
-        "security",
-        "edr",
-        "mdr",
-        "incident-response",
-        "msp"
-      ]
-    },
-    {
-      "name": "finance-pack",
-      "source": "./msp-claude-plugins/finance-pack",
-      "description": "Finance & Billing \u2014 agreement reconciliation, license true-up, and margin analysis across PSA, accounting, and distribution tools.",
-      "category": "workflow-pack",
-      "tags": [
-        "workflow-pack",
-        "finance",
-        "billing",
-        "psa",
-        "accounting",
-        "msp"
-      ]
-    },
-    {
-      "name": "compliance-pack",
-      "source": "./msp-claude-plugins/compliance-pack",
-      "description": "Compliance: evidence collection and control drift against CIS/SOC 2/HIPAA and cyber-insurance questionnaires, plus AI governance readiness reviews.",
-      "category": "workflow-pack",
-      "tags": [
-        "workflow-pack",
-        "compliance",
-        "cis",
-        "soc2",
-        "hipaa",
-        "msp"
-      ]
-    },
-    {
-      "name": "sales-pack",
-      "source": "./msp-claude-plugins/sales-pack",
-      "description": "Sales & Deal Desk \u2014 cross-vendor pipeline health, quote-to-close tracking, proposal follow-up, and warm-lead routing across whatever CRM, proposal, distribution, and scheduling tools you have connected.",
-      "category": "workflow-pack",
-      "tags": [
-        "workflow-pack",
-        "sales",
-        "crm",
-        "pipeline",
-        "quotes",
-        "proposals",
-        "msp"
-      ]
-    },
-    {
-      "name": "marketing-pack",
-      "source": "./msp-claude-plugins/marketing-pack",
-      "description": "MSP Marketing: anonymized case-study drafting from closed PSA work, with an approval step before any client is named, and review or referral request drafts from survey and ticket data, across whatever PSA, documentation, and survey tools you have connected.",
-      "category": "workflow-pack",
-      "tags": [
-        "workflow-pack",
-        "marketing",
-        "case-studies",
-        "reviews",
-        "referrals",
-        "msp"
-      ]
-    },
-    {
-      "name": "devops-pack",
-      "source": "./msp-claude-plugins/devops-pack",
-      "description": "DevOps & Reliability \u2014 cross-vendor on-call handoffs, incident postmortems, deploy health, and error-budget tracking across whatever incident-management and observability tools you have connected.",
-      "category": "workflow-pack",
-      "tags": [
-        "workflow-pack",
-        "devops",
-        "reliability",
-        "on-call",
-        "incident-management",
-        "observability",
-        "msp"
-      ]
-    },
-    {
-      "name": "cloudops-pack",
-      "source": "./msp-claude-plugins/cloudops-pack",
-      "description": "Cloud & Network Infrastructure: cross-vendor network and cloud infrastructure operations: device/network health, network performance optimization that keeps sites secure, capacity planning, and cost management across whatever network monitoring and cloud platforms you have connected.",
-      "category": "workflow-pack",
-      "tags": [
-        "workflow-pack",
-        "network",
-        "cloud",
-        "capacity-planning",
-        "cost-management",
-        "msp"
-      ]
-    },
-    {
-      "name": "awareness-pack",
-      "source": "./msp-claude-plugins/awareness-pack",
-      "description": "Security Awareness & Training \u2014 cross-vendor training completion tracking, phishing simulation results, and per-user risk scoring across whatever security-awareness training tools you have connected.",
-      "category": "workflow-pack",
-      "tags": [
-        "workflow-pack",
-        "security-awareness",
-        "training",
-        "phishing-simulation",
-        "risk-scoring",
-        "msp"
-      ]
-    },
-    {
-      "name": "backup-pack",
-      "source": "./msp-claude-plugins/backup-pack",
-      "description": "Backup & DR Assurance \u2014 cross-vendor backup job health monitoring, restore-test verification, retention/RPO compliance, and DR readiness across whatever backup and BCDR tools you have connected.",
-      "category": "workflow-pack",
-      "tags": [
-        "workflow-pack",
-        "backup",
-        "bcdr",
-        "disaster-recovery",
-        "retention",
-        "msp"
-      ]
-    },
-    {
-      "name": "assets-pack",
-      "source": "./msp-claude-plugins/assets-pack",
-      "description": "IT Asset Lifecycle \u2014 cross-vendor warranty tracking, end-of-life/end-of-support flagging, and hardware refresh-cycle planning across whatever RMM platforms and documentation tools you have connected.",
-      "category": "workflow-pack",
-      "tags": [
-        "workflow-pack",
-        "asset-lifecycle",
-        "warranty",
-        "eol-eos",
-        "refresh-planning",
-        "msp"
-      ]
-    },
-    {
-      "name": "ai-services-pack",
-      "source": "./msp-claude-plugins/ai-services-pack",
-      "description": "AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews.",
-      "category": "workflow-pack",
-      "tags": [
-        "workflow-pack",
-        "ai-services",
-        "ai-governance",
-        "coaching",
-        "msp"
-      ]
-    },
-    {
-      "name": "clio",
-      "source": "./msp-claude-plugins/clio/clio",
-      "description": "Clio Manage \u2014 legal practice management: matters, contacts, time/expense activities, tasks, documents (metadata), calendar, and billing",
-      "category": "legal",
-      "tags": [
-        "clio",
-        "legal",
-        "practice-management",
-        "msp"
-      ]
-    },
-    {
-      "name": "scalepad",
-      "source": "./msp-claude-plugins/scalepad/scalepad",
-      "description": "ScalePad - asset lifecycle management, warranty services, client engagement roadmaps (Lifecycle Manager), compliance (ControlMap), backup monitoring (Backup Radar), and quoting (Quoter)",
-      "category": "productivity",
-      "tags": [
-        "scalepad",
-        "lifecycle",
-        "warranty",
-        "quoter",
-        "controlmap",
-        "msp"
-      ]
-    },
-    {
-      "name": "axcient",
-      "source": "./msp-claude-plugins/axcient/axcient",
-      "description": "Axcient x360Recover - BCDR clients, devices, backup jobs, vaults, and appliances",
-      "category": "bcdr",
-      "tags": [
-        "axcient",
-        "x360recover",
-        "bcdr",
-        "backup",
-        "disaster-recovery",
-        "msp"
-      ]
-    },
-    {
-      "name": "kpn",
-      "displayName": "KPN",
-      "source": "./msp-claude-plugins/kpn/kpn",
-      "description": "KPN (Dutch telco) via the Grexx/IRMA interface - address availability and planned work, line diagnostics, and read-only business-mobile lookups (orders, SIM, usage, settings)",
-      "category": "network",
-      "tags": [
-        "kpn",
-        "telecom",
-        "netherlands",
-        "mobile",
-        "network",
-        "msp"
-      ]
-    },
-    {
-      "name": "ai-org-admin",
-      "source": "./msp-claude-plugins/anthropic-admin/ai-org-admin",
-      "description": "Anthropic Admin API - read-only review of a client's Anthropic org: seats, workspaces, API keys, spend, Claude Code adoption, and the compliance activity feed",
-      "category": "productivity",
-      "tags": [
-        "anthropic",
-        "claude",
-        "ai-governance",
-        "spend",
-        "seats",
-        "msp"
-      ]
-    },
-    {
-      "name": "openai-admin",
-      "source": "./msp-claude-plugins/openai-admin/openai-admin",
-      "description": "OpenAI Admin API - read-only review of a client's OpenAI org: seats, projects, service accounts, API and Admin keys, usage and cost, rate limits, and the audit log",
-      "category": "productivity",
-      "tags": [
-        "openai",
-        "chatgpt",
-        "ai-governance",
-        "spend",
-        "seats",
-        "msp"
-      ]
-    },
-    {
-      "name": "jamf",
-      "source": "./msp-claude-plugins/jamf/jamf",
-      "description": "Jamf Pro - Mac and iOS inventory, FileVault and passcode compliance, patch posture, onboarding, and admin-gated lock/wipe/unmanage",
-      "category": "rmm",
-      "tags": [
-        "jamf",
-        "jamf-pro",
-        "apple",
-        "macos",
-        "ios",
-        "mdm",
-        "msp"
-      ]
-    },
-    {
-      "name": "acronis",
-      "source": "./msp-claude-plugins/acronis/acronis",
-      "description": "Acronis Cyber Protect Cloud - backup health, protection coverage gaps, EDR incidents, and customer tenant, usage and MFA reporting",
-      "category": "bcdr",
-      "tags": [
-        "acronis",
-        "backup",
-        "bcdr",
-        "edr",
-        "msp"
-      ]
-    },
-    {
-      "name": "bitwarden",
-      "source": "./msp-claude-plugins/bitwarden/bitwarden",
-      "description": "Bitwarden - read-only org audit: members, 2FA, groups, collection access metadata, policies, event log, and subscription (never vault items)",
-      "category": "security",
-      "tags": [
-        "bitwarden",
-        "password-manager",
-        "access-review",
-        "audit",
-        "msp"
-      ]
-    },
-    {
-      "name": "1password",
-      "source": "./msp-claude-plugins/1password/1password",
-      "description": "1Password Business - read-only audit events, shared-vault item usage, sign-in attempts and user inventory for offboarding and seat reviews (never vault contents)",
-      "category": "security",
-      "tags": [
-        "1password",
-        "password-manager",
-        "access-review",
-        "audit",
-        "msp"
-      ]
-    },
-    {
-      "name": "zabbix",
-      "source": "./msp-claude-plugins/zabbix/zabbix",
-      "description": "Zabbix - read-only NOC problem triage, monitoring coverage and collector health, and customer SLA/availability reporting",
-      "category": "network",
-      "tags": [
-        "zabbix",
-        "monitoring",
-        "noc",
-        "sla",
-        "msp"
-      ]
-    },
-    {
-      "name": "lastpass",
-      "source": "./msp-claude-plugins/lastpass/lastpass",
-      "description": "LastPass Business and MSP - read-only leaver checks, MFA and security-score posture, privileged-access reviews, and license/billing reconciliation (no vault data)",
-      "category": "security",
-      "tags": [
-        "lastpass",
-        "password-manager",
-        "access-review",
-        "msp"
-      ]
-    },
-    {
-      "name": "moovila",
-      "source": "./msp-claude-plugins/moovila/moovila",
-      "description": "Moovila - read-only project, budget, task, time entry and resource reporting for project profitability and billing reconciliation",
-      "category": "psa",
-      "tags": [
-        "moovila",
-        "project-management",
-        "profitability",
-        "time-tracking",
+        "visitor-intelligence",
+        "prospecting",
         "msp"
       ]
     },
@@ -1314,124 +1482,40 @@
       ]
     },
     {
-      "name": "cove",
-      "source": "./msp-claude-plugins/cove/cove",
-      "description": "Cove Data Protection (N-able) - read-only backup health triage, customer and storage inventory, and console access review",
-      "category": "bcdr",
-      "tags": [
-        "cove",
-        "n-able",
-        "backup",
-        "bcdr",
-        "msp"
-      ]
-    },
-    {
-      "name": "unitrends-uniview",
-      "source": "./msp-claude-plugins/unitrends-uniview/unitrends-uniview",
-      "description": "Unitrends UniView - read-only cross-customer backup jobs, replication, BackupIQ alerts, appliance health, Endpoint Backup, and Spanning SaaS backup",
-      "category": "bcdr",
-      "tags": [
-        "unitrends",
-        "uniview",
-        "kaseya",
-        "backup",
-        "bcdr",
-        "msp"
-      ]
-    },
-    {
-      "name": "gogetssl",
-      "source": "./msp-claude-plugins/gogetssl/gogetssl",
-      "description": "GoGetSSL - read-only certificate expiry tracking, renewal prep (products, prices, DCV emails, CSR checks), and reseller balance and invoice reconciliation",
-      "category": "infrastructure",
-      "tags": [
-        "gogetssl",
-        "ssl",
-        "certificates",
-        "renewals",
-        "msp"
-      ]
-    },
-    {
-      "name": "smileback",
-      "source": "./msp-claude-plugins/smileback/smileback",
-      "description": "SmileBack - read-only CSAT reviews, NPS responses and project surveys for QBR summaries, detractor follow-up and technician coaching",
+      "name": "wyre-gateway",
+      "source": "./msp-claude-plugins/wyre-gateway",
+      "description": "WYRE MSP Gateway client - cross-vendor orchestration agents (client-360, QBR prep, renewal-risk analysis, security-posture scoring, technician-performance coaching, incident war-room coordination, compliance evidence packaging, onboarding QA, gateway ops). Connects to conduit.wyre.ai.",
       "category": "productivity",
       "tags": [
-        "smileback",
-        "csat",
-        "nps",
-        "customer-feedback",
-        "qbr",
+        "wyre",
+        "gateway",
+        "orchestration",
+        "cross-vendor",
         "msp"
       ]
     },
     {
-      "name": "myitprocess",
-      "source": "./msp-claude-plugins/myitprocess/myitprocess",
-      "description": "Kaseya myITprocess - read-only vCIO data: alignment scores and reviews, findings, roadmap recommendations and initiatives, and client meetings",
-      "category": "productivity",
-      "tags": [
-        "myitprocess",
-        "kaseya",
-        "vcio",
-        "qbr",
-        "roadmap",
-        "msp"
-      ]
-    },
-    {
-      "name": "alga-psa",
-      "source": "./msp-claude-plugins/alga-psa/alga-psa",
-      "description": "Alga PSA - read-only ticket triage, client reviews, time sheet and invoice checks, and project status on your own Alga instance",
-      "category": "psa",
-      "tags": [
-        "alga",
-        "alga-psa",
-        "psa",
-        "ticketing",
-        "msp"
-      ]
-    },
-    {
-      "name": "dubber",
-      "source": "./msp-claude-plugins/dubber/dubber",
-      "description": "Dubber call recording - capture coverage audits, call retrieval and tagging for disputes and QA, user lifecycle, and Dub.Point and webhook health",
-      "category": "productivity",
-      "tags": [
-        "dubber",
-        "call-recording",
-        "compliance",
-        "voip",
-        "msp"
-      ]
-    },
-    {
-      "name": "mspcfo",
-      "source": "./msp-claude-plugins/mspcfo/mspcfo",
-      "description": "MSPCFO - MSP profitability from PSA data: client P&L, agreement health and pricing, and technician utilization (hosted MCP, OAuth sign-in)",
+      "name": "xero",
+      "source": "./msp-claude-plugins/xero/xero",
+      "description": "Xero accounting - contacts, invoices, payments, accounts, and financial reports",
       "category": "accounting",
       "tags": [
-        "mspcfo",
-        "profitability",
-        "finance",
-        "agreements",
+        "xero",
+        "accounting",
+        "billing",
         "msp"
       ]
     },
     {
-      "name": "marketsharp",
-      "displayName": "MarketSharp",
-      "source": "./msp-claude-plugins/marketsharp/marketsharp",
-      "description": "MarketSharp CRM for home-improvement contractors - read-only customer lookup, lead and appointment pipeline, and sold-job and balance-due reporting",
-      "category": "crm",
+      "name": "zabbix",
+      "source": "./msp-claude-plugins/zabbix/zabbix",
+      "description": "Zabbix - read-only NOC problem triage, monitoring coverage and collector health, and customer SLA/availability reporting",
+      "category": "network",
       "tags": [
-        "marketsharp",
-        "crm",
-        "leads",
-        "appointments",
-        "home-improvement",
+        "zabbix",
+        "monitoring",
+        "noc",
+        "sla",
         "msp"
       ]
     }
