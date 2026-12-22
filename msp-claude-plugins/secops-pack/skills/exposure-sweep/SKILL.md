@@ -212,7 +212,23 @@ Fill cells only from reads or operator input.
 
 | Client | Device or host | Product | Install path | Version found | Affected? | Exposed / internet-facing | Fixed build available | Compromise check | Ticket |
 |--------|----------------|---------|--------------|---------------|-----------|---------------------------|-----------------------|------------------|--------|
-| [Client] | [Name, device ID, source tool] | [Product] | [Software path, or - for non-software rows] | [Version, field it came from] | [Status from Step 3] | [Evidence, or cannot be ruled out] | [Build or none yet] | [Not run, operator result, or hit] | [PSA id or draft] |
+| [Client] | [Name, device ID, source tool] | [Product] | [Software path and `path_id` when present, or - for non-software rows] | [Version, field it came from] | [Status from Step 3] | [Evidence, or cannot be ruled out] | [Build or none yet] | [Not run, operator result, or hit] | [PSA id or draft] |
+
+Illustrative normalized row (fake data; not a discovered tool schema). Cells
+still come only from reads or operator input:
+
+```json
+{
+  "client": { "id": "cli-10042", "name": "Acme Corp" },
+  "device": { "id": "dev-7781", "name": "APP01", "source": "ncentral_get_device" },
+  "product": "OpenJDK",
+  "install_path": "/opt/apps/billing/jdk-17.0.10/bin/java",
+  "path_id": "a3f1c9e8b2d4470f9c1a6e5d4b3a2918f0e7d6c5b4a3928170615243f2e1d0c9",
+  "version_found": "17.0.10",
+  "status": "Affected, exposed",
+  "evidence": "src=proc vbmi_cpu=yes mitigation=none path_id match from EXPSWEEP-JAVA v1"
+}
+```
 
 Below the table list, per client: sources read, pages completed, devices
 or hosts that could not be read, and clients not assessed. Incomplete
@@ -228,10 +244,12 @@ treat this run as a baseline and do not produce a diff. With it, repeat
 Steps 2 and 3 and compare by client plus device identifier (serial or
 asset id for appliances, device id for hosts). For a host with more than
 one software installation, key the comparison by client, device
-identifier, and the software `path`; a removed installation is reported as
+identifier, and `path_id` when present (otherwise the full install path,
+not the truncated display `path`); a removed installation is reported as
 **Not seen**, not matched to another JVM. For a single installation, retain
-the existing device-level comparison. When `path` is `-`, compare by device
-identifier and do not infer a second installation.
+the existing device-level comparison. When `path` is `-` and `path_id` is
+`unknown`, compare by device identifier and do not infer a second
+installation.
 
 | Change | Meaning |
 |--------|---------|
