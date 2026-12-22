@@ -31,8 +31,8 @@
   },
   "totals": {
     "packs": 107,
-    "skills": 490,
-    "commands": 316,
+    "skills": 491,
+    "commands": 317,
     "agents": 173
   },
   "packs": [
@@ -1436,7 +1436,7 @@
     {
       "name": "hudu",
       "displayName": "Hudu",
-      "version": "0.2.12",
+      "version": "0.2.13",
       "description": "Hudu IT documentation - companies, assets, articles, passwords, websites",
       "category": "documentation",
       "tags": [
@@ -1590,7 +1590,7 @@
     {
       "name": "itglue",
       "displayName": "IT Glue",
-      "version": "1.2.7",
+      "version": "1.2.8",
       "description": "IT Glue - organizations, assets, passwords, flexible assets",
       "category": "documentation",
       "tags": [
@@ -4234,7 +4234,7 @@
     {
       "name": "wyre-gateway",
       "displayName": "Wyre MSP Gateway",
-      "version": "1.4.6",
+      "version": "1.4.7",
       "description": "WYRE MSP Gateway client - cross-vendor orchestration agents (client-360, QBR prep, renewal-risk analysis, security-posture scoring, technician-performance coaching, incident war-room coordination, compliance evidence packaging, onboarding QA, gateway ops). Connects to conduit.wyre.ai.",
       "category": "productivity",
       "tags": [
@@ -5345,8 +5345,8 @@
     {
       "name": "assets-pack",
       "displayName": "IT Asset Lifecycle",
-      "version": "0.1.5",
-      "description": "IT Asset Lifecycle — cross-vendor warranty tracking, end-of-life/end-of-support flagging, and hardware refresh-cycle planning across whatever RMM platforms and documentation tools you have connected.",
+      "version": "0.2.0",
+      "description": "IT Asset Lifecycle: cross-vendor warranty tracking, end-of-life/end-of-support flagging, hardware refresh-cycle planning, and recurring environment-vs-docs sync across whatever RMM platforms and documentation tools you have connected.",
       "category": "workflow-pack",
       "tags": [
         "workflow-pack",
@@ -5354,6 +5354,7 @@
         "warranty",
         "eol-eos",
         "refresh-planning",
+        "documentation-sync",
         "msp"
       ],
       "path": "msp-claude-plugins/assets-pack",
@@ -5366,6 +5367,10 @@
         }
       },
       "skills": [
+        {
+          "id": "environment-doc-sync",
+          "path": "msp-claude-plugins/assets-pack/skills/environment-doc-sync/SKILL.md"
+        },
         {
           "id": "eol-eos-flagging",
           "path": "msp-claude-plugins/assets-pack/skills/eol-eos-flagging/SKILL.md"
@@ -5384,6 +5389,10 @@
         }
       ],
       "commands": [
+        {
+          "id": "doc-sync",
+          "path": "msp-claude-plugins/assets-pack/commands/doc-sync.md"
+        },
         {
           "id": "eol-report",
           "path": "msp-claude-plugins/assets-pack/commands/eol-report.md"

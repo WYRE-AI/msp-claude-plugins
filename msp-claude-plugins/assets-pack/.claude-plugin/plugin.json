@@ -1,8 +1,8 @@
 {
   "name": "assets-pack",
   "displayName": "IT Asset Lifecycle",
-  "description": "Cross-vendor IT asset lifecycle management \u2014 warranty tracking, end-of-life/end-of-support flagging, and hardware refresh-cycle planning across whatever RMM platforms and documentation tools you have connected.",
-  "version": "0.1.5",
+  "description": "Cross-vendor IT asset lifecycle and documentation hygiene: warranty tracking, end-of-life/end-of-support flagging, hardware refresh-cycle planning, and recurring environment-vs-docs sync across whatever RMM platforms and documentation tools you have connected.",
+  "version": "0.2.0",
   "author": {
     "name": "MSP Claude Plugins Community"
   },
