@@ -103,11 +103,11 @@ status.
 | 4 | `ver` at or above the fixed build for its branch, the running build is confirmed, and `restart_pending` is not `yes` | Fixed |
 | 5 | `ver` is known and outside every affected range on the intake card (below 17.0.6, or a branch not listed such as 22 or 24), and (`src` is `disk` or `restart_pending` is `no`) | Not affected by this CVE. Do not apply this rule when `restart_pending` is `yes` or `unknown` on a running JVM: an on-disk fixed `ver` must reach rule 3 or 4 instead |
 | 6 | `src` is `disk`: the JVM was not running at scan time | Affected, not exposed (idle). Lower priority, but it can be started later. A runtime launched in-process by a service the script could not see looks idle, so confirm any idle row under a rank 1 or 2 application |
-| 7 | `src` is `proc` or `svc`, `restart_pending` is `yes` or `unknown`, the running build is not confirmed, and disk `ver` is at or above the fixed build for its branch or outside every affected range on the intake card | Version unverified. Add **(restart required)** when `restart_pending` is `yes`. Affected-range disk `ver` rows continue to rules 8–11; confirm with `jcmd <pid> VM.version` before treating a fixed or out-of-range disk `ver` as safe |
+| 7 | `src` is `proc`, `svc`, or `jsvc` (any non-`disk` row), `restart_pending` is `yes` or `unknown`, the running build is not confirmed, and disk `ver` is at or above the fixed build for its branch or outside every affected range on the intake card | Version unverified. Add **(restart required)** when `restart_pending` is `yes`. Affected-range disk `ver` rows continue to rules 8–11; confirm with `jcmd <pid> VM.version` before treating a fixed or out-of-range disk `ver` as safe. On Windows `svc` rows the script stores the Procrun service name in `pid`, so resolve the service's numeric process id first (for example `sc queryex <service>` or `(Get-CimInstance Win32_Service -Filter "Name='<service>'").ProcessId`) before running `jcmd` |
 | 8 | `vbmi_cpu` is `no` | Affected, not exposed. A virtual machine can land on a different host or cloud instance type later, so patch on the normal cycle |
 | 9 | `mitigation` is `intrinsic_off` or `avx_cap` | Affected, mitigated. Track separately and still patch |
 | 10 | `vbmi_cpu` is `yes`, `mitigation` is `none`, `unknown`, `configured_intrinsic_off` or `configured_avx_cap`, and `ver` is within the affected range | Affected, exposed (rank by the application's role) |
-| 11 | `vbmi_cpu` is `unknown` (Windows shows the CPU model only, or `/proc/cpuinfo` was unreadable) | Affected, exposed until the operator maps the model to a generation. Reached only when the running build is already confirmed (or `restart_pending` is `no`), or when disk `ver` is within an affected range; unconfirmed `proc` or `svc` rows with a fixed or out-of-range disk `ver` stop at rule 7 |
+| 11 | `vbmi_cpu` is `unknown` (Windows shows the CPU model only, or `/proc/cpuinfo` was unreadable) | Affected, exposed until the operator maps the model to a generation. Reached only when the running build is already confirmed (or `restart_pending` is `no`), or when disk `ver` is within an affected range; unconfirmed `proc`, `svc`, or `jsvc` rows with a fixed or out-of-range disk `ver` stop at rule 7 |
 
 Qualifiers:
 
@@ -115,20 +115,23 @@ Qualifiers:
   reaches rule 2 or later. The package was upgraded but the running JVM
   still holds the old build, so the version on disk is not the version
   that runs. Rule 3 catches the fixed-on-disk case; rule 7 catches other
-  unconfirmed `proc` or `svc` rows with `restart_pending` `yes` or
-  `unknown` and a fixed or out-of-range disk `ver`. Other restart-pending
-  rows keep the status of the first matching later rule with this
-  qualifier. The host is not "Fixed since last run" in Step 8 until a
-  later run shows a restarted JVM. If the old build may already have been
-  a fixed one, the operator confirms it with `jcmd <pid> VM.version`.
+  unconfirmed `proc`, `svc`, or `jsvc` rows with `restart_pending` `yes`
+  or `unknown` and a fixed or out-of-range disk `ver`. Other
+  restart-pending rows keep the status of the first matching later rule
+  with this qualifier. The host is not "Fixed since last run" in Step 8
+  until a later run shows a restarted JVM. If the old build may already
+  have been a fixed one, the operator confirms it with
+  `jcmd <pid> VM.version` (resolving a Windows `svc` service name to a
+  numeric pid first, as in rule 7).
 - Do not mark a row Fixed while `restart_pending` is `unknown` unless the
   running build is confirmed; otherwise treat it as version unverified and
   require operator confirmation before a fixed-build recommendation.
 - **(no fix available)** when the vendor has published no fixed build for
   the distribution (see Match versions). Applies to rules 6, 8, and 9 to
-  11. The ticket action is "Apply mitigation, then patch". A rule 6, 8,
-  or 9 to 11 row can carry both qualifiers: write
-  "(restart required) (no fix available)".
+  11. The ticket action "Apply mitigation, then patch" is for rules 9 to
+  11 only; rule 6 (idle) and rule 8 (CPU-unaffected) still carry the
+  qualifier but are not ticketed for interim mitigation. A row can carry
+  both qualifiers: write "(restart required) (no fix available)".
 
 `mitigation=none` means no mitigation flag was seen on the command line or
 in the JVM environment variables, and no `@argfile` was present. An
