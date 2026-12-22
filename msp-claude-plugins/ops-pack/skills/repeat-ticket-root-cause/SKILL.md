@@ -116,7 +116,7 @@ they reach every ticket:
 | Autotask | `autotask_search_tickets` | Defaults to open tickets only, and takes one `status` per call. Make one call with `status` omitted plus `createdAfter` and `companyID` (open tickets), then one call per closed status ID. Discover status IDs with `autotask_list_ticket_statuses`. Max 500 per page. Linked CI and notes need `autotask_get_ticket_details` per ticket. |
 | ConnectWise PSA | `cw_search_tickets` | Use `conditions` with a date and a client filter and no status filter, for example `dateEntered > [<today minus 90 days>] AND company/id = <id>`. Page with `page` and `pageSize` up to 1000. Configurations per ticket come from `cw_get_ticket_configurations`. |
 | HaloPSA | `halopsa_tickets_list` | Omit both `closed_only` and `open_only` (or call once with each), with `client_id` and `dateoccurred_start` / `dateoccurred_end`, paged with `page_no`. |
-| SuperOps | `superops_tickets_list` | Filters by status, priority, client and technician, but has no date filter, and defaults to Resolved and Closed. Pass the open statuses (Open, On Hold, Waiting on third party) as well as Resolved and Closed per client, and drop tickets outside the window yourself. |
+| SuperOps | `superops_tickets_list` | Filters by status, priority, client and technician, but has no date filter, and defaults to Resolved and Closed. Omit the `status` filter per client so tenant-defined custom statuses are included, drop tickets outside the window yourself, and exclude only void/cancelled/spam/merged tickets client-side if needed. |
 
 Pull per client, not account-wide, so a very large tenant does not hit page
 limits and each cluster stays inside one client. Linking tickets to assets is
