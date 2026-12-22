@@ -207,7 +207,7 @@ be read back. Fields:
 | `src` | `proc` (running `java`), `jsvc` or `svc` (a service that hosts the JVM in-process), or `disk` (found on disk, not running) |
 | `pid` | Process id. For `svc` rows on Windows, the Procrun service name |
 | `path` | Path of the `java` binary, `-` when unknown. Quoted and truncated to 200 characters for display |
-| `path_id` | SHA-256 hex digest of the exact raw (untruncated) path, for stable comparison when display `path` collides. `unknown` when the path is `-` or no hash tool is available |
+| `path_id` | SHA-256 hex digest for stable comparison when display `path` collides. Linux hashes the exact raw path; Windows hashes `Get-CanonicalPathKey` (on-disk casing when the path exists). `unknown` when the path is `-` or no hash tool is available |
 | `ver`, `runtime_ver`, `vendor` | `JAVA_VERSION`, `JAVA_RUNTIME_VERSION`, and `IMPLEMENTOR` from the `release` file, each `unknown` when not readable. Quoted |
 | `restart_pending` | `yes` when the running JVM's binary or its `libjvm.so` has been replaced on disk (Linux, including `jsvc` rows). Then `ver` is the new build on disk, not the one running, or `unknown` when the old JDK folder was removed. `unknown` on Windows |
 | `mitigation` | `intrinsic_off`, `avx_cap`, `none`, or `unknown`. `unknown` covers disk rows, any row with an `@argfile`, Linux rows whose `/proc/<pid>/environ` is unreadable, and Windows `proc` rows (the script cannot read the target process environment, so command-line-only flags are not treated as effective). Windows `svc` rows report `configured_intrinsic_off` or `configured_avx_cap` when the flag is only in the Procrun registry options: the running JVM may not have it until the service restarts, so these rows are not treated as mitigated. Confirm with `jcmd <pid> VM.flags` after a restart |
@@ -379,12 +379,65 @@ function Get-CleanText([string]$text, [int]$max) {
     $text
 }
 
-# SHA-256 of the exact raw path (not the truncated display path).
+# Case-aware Windows path identity for path_id and dedupe. Same key for C:\Foo and c:\foo on
+# case-insensitive volumes; distinct App vs app when both exist on a case-sensitive NTFS directory.
+function Get-CanonicalPathKey([string]$Path) {
+    if ([string]::IsNullOrWhiteSpace($Path) -or $Path -eq '-') { return $Path }
+    $full = $null
+    try {
+        $full = [System.IO.Path]::GetFullPath($Path.Trim())
+    } catch {
+        return $Path.ToLowerInvariant()
+    }
+    $sep = [System.IO.Path]::DirectorySeparatorChar
+    $root = [System.IO.Path]::GetPathRoot($full)
+    if ([string]::IsNullOrEmpty($root)) { return $full.ToLowerInvariant() }
+    if ($root.Length -ge 2 -and $root[1] -eq [char]':') {
+        $root = [char]::ToUpperInvariant($root[0]).ToString() + $root.Substring(1)
+    }
+    if ($full.Length -le $root.Length) { return $root }
+    $trimmed = $full.TrimEnd($sep, [System.IO.Path]::AltDirectorySeparatorChar)
+    if ($trimmed.Length -le $root.Length) { return $root }
+    $relative = $trimmed.Substring($root.Length).TrimStart($sep, [System.IO.Path]::AltDirectorySeparatorChar)
+    $segments = $relative.Split(@($sep, [System.IO.Path]::AltDirectorySeparatorChar), [System.StringSplitOptions]::RemoveEmptyEntries)
+    $cur = $root
+    $out = New-Object System.Text.StringBuilder
+    [void]$out.Append($root)
+    $fallback = $false
+    foreach ($seg in $segments) {
+        $name = $null
+        if (-not $fallback) {
+            try {
+                $infos = ([System.IO.DirectoryInfo]::new($cur)).GetFileSystemInfos($seg)
+                if ($infos -and $infos.Length -eq 1) {
+                    $name = $infos[0].Name
+                } elseif ($infos -and $infos.Length -gt 1) {
+                    $exact = $null
+                    foreach ($info in $infos) {
+                        if ($info.Name -ceq $seg) { $exact = $info; break }
+                    }
+                    if ($exact) { $name = $exact.Name } else { $name = $infos[0].Name }
+                }
+            } catch {
+                $name = $null
+            }
+            if ($null -eq $name) { $fallback = $true }
+        }
+        if ($fallback) { $name = $seg.ToLowerInvariant() }
+        if ($out[$out.Length - 1] -ne $sep) { [void]$out.Append($sep) }
+        [void]$out.Append($name)
+        $cur = $out.ToString()
+    }
+    $out.ToString()
+}
+
+# SHA-256 of the canonical path key (not the truncated display path).
 function Get-PathId([string]$rawPath) {
     if ([string]::IsNullOrWhiteSpace($rawPath) -or $rawPath -eq '-') { return 'unknown' }
+    $key = Get-CanonicalPathKey $rawPath
     $sha = [System.Security.Cryptography.SHA256]::Create()
     try {
-        $bytes = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($rawPath))
+        $bytes = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($key))
         -join ($bytes | ForEach-Object { $_.ToString('x2') })
     } finally {
         $sha.Dispose()
@@ -396,7 +449,7 @@ function Get-PathId([string]$rawPath) {
 $cpu = Get-CleanText (Get-CimInstance Win32_Processor | Select-Object -First 1).Name 120
 $vbmi = if ($arch -eq 'AMD64') { 'unknown' } else { 'no' }
 
-$seen = @{}
+$seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
 $rows = New-Object System.Collections.Generic.List[string]
 
 # The last occurrence of a flag wins. -XX:-UseBASE64Intrinsics and UseAVX=0..2 disable the intrinsic.
@@ -448,7 +501,7 @@ function Add-Jvm([string]$source, $procId, [string]$path, [string]$mitigation) {
         $ts, $hostName, $source, (Get-CleanText "$procId" 80), (Get-CleanText $path 200), (Get-PathId $path), `
         $info['JAVA_VERSION'], $info['JAVA_RUNTIME_VERSION'], $info['IMPLEMENTOR'], $mitigation, $arch, $vbmi, $cpu
     $script:rows.Add($row)
-    if ($path -ne '-') { $script:seen[$path.ToLowerInvariant()] = $true }
+    if ($path -ne '-') { [void]$script:seen.Add((Get-CanonicalPathKey $path)) }
 }
 
 # Running JVMs: Windows cannot read the target process environment, so mitigation is unknown
@@ -463,7 +516,7 @@ Get-CimInstance Win32_Process -Filter "Name='java.exe' OR Name='javaw.exe'" | Fo
 # Enumerate both Registry64 and Registry32 so a 32-bit PowerShell on x64 Windows still sees
 # native 64-bit Procrun services (HKLM:\SOFTWARE redirects to WOW6432Node under Wow64).
 $seenSvc = @{}
-foreach ($view in @([Microsoft.Win32.RegistryView]::Registry64, [Microsoft.Win32.RegistryView]::Registry32)) {
+foreach ($view in @([Microsoft.Win32.RegistryView]::Registry32, [Microsoft.Win32.RegistryView]::Registry64)) {
     $base = $null
     try {
         $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine, $view)
@@ -511,22 +564,20 @@ foreach ($view in @([Microsoft.Win32.RegistryView]::Registry64, [Microsoft.Win32
 }
 
 # Installed and bundled JVMs on disk. Extend the root list for your app paths.
-# Include ProgramW6432 so 32-bit PowerShell still scans native 64-bit Program Files; dedupe case-insensitively.
-$rootSet = @{}
+# Include ProgramW6432 so 32-bit PowerShell still scans native 64-bit Program Files; dedupe via Get-CanonicalPathKey.
+$seenRoots = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
 $roots = @()
 foreach ($candidate in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramW6432, $env:ProgramData)) {
     if (-not $candidate) { continue }
     if (-not (Test-Path -LiteralPath $candidate -PathType Container)) { continue }
     $full = [System.IO.Path]::GetFullPath($candidate)
-    $rootKey = $full.ToLowerInvariant()
-    if ($rootSet.ContainsKey($rootKey)) { continue }
-    $rootSet[$rootKey] = $true
+    if (-not $seenRoots.Add((Get-CanonicalPathKey $full))) { continue }
     $roots += $full
 }
 $scanErr = @()
 foreach ($root in $roots) {
     Get-ChildItem -LiteralPath $root -Recurse -Filter java.exe -File -ErrorVariable +scanErr | ForEach-Object {
-        if ($_.Directory.Name -eq 'bin' -and -not $seen.ContainsKey($_.FullName.ToLowerInvariant())) {
+        if ($_.Directory.Name -eq 'bin' -and -not $seen.Contains((Get-CanonicalPathKey $_.FullName))) {
             Add-Jvm 'disk' '-' $_.FullName 'unknown'
         }
     }
