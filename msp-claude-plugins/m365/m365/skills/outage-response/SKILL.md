@@ -43,6 +43,16 @@ The Conduit `m365` connector has no tools for this area. The service-health read
 | Tenant list (fleet triage) | `cipp-official`: `ListTenants`; or curated `cipp_list_tenants` | Either one gives the tenants and their `defaultDomainName`. |
 | Tenant list and domains | `cipp_list_tenants`, `cipp_get_tenant_details` | Resolve the client name to the `defaultDomainName` first; never guess a tenant identifier. |
 
+**Example** (fake tenant; confirm the live `ListGraphRequest` schema with `GetToolInfo` before calling):
+
+```json
+{
+  "Endpoint": "admin/serviceAnnouncement/issues",
+  "tenantFilter": "contoso-demo.example",
+  "graphFilter": "startswith(id,'EX')"
+}
+```
+
 Setup: `cipp-official` works only when **MCP Access Allowed** is turned on for the CIPP API client that Conduit connects with (CIPP > Integrations > CIPP-API).
 
 The curated `cipp` connector has no service-health tool. Do not invent one. If neither route is connected (or a route cannot reach a given tenant, see step 1), say so, ask the operator to paste, per tenant and per issue, the incident ID, title, service, status, classification, impact text, start and end times, last update time, and the latest posts from the Microsoft 365 admin center (Health > Service health) or the Partner Center service-health view. Mark any field the operator cannot supply as "not provided" in the table and drafts, never fill it in, and record the missing read as a gap (see Gaps).
@@ -53,7 +63,7 @@ Per tenant, collect for each issue: `id`, `title`, `service`, `status`, `classif
 
 ### 1. Triage per tenant
 
-First fix the **incident under triage**: the Microsoft incident ID the operator names, or, when they have none yet, any open (not resolved) issue on the affected service that started within the outage window the operator gives. Statuses and the triage table below refer only to that incident. Other issues in the 30-day pull (older or resolved ones) never make a tenant Affected; keep them in a separate list as possible claim evidence for workflow 3.
+First fix the **incident under triage**. If the operator names a Microsoft incident ID, use that. If they have none yet, list every open (not resolved) issue on the affected service that started within the outage window they gave, show the candidates (id, title, service, start, status), and ask them to select which incident is under triage before classifying any tenant. When only one candidate matches, confirm it with the operator once, then proceed. Do not automatically treat overlapping issues as one incident. Statuses and the triage table below refer only to the confirmed incident. Other issues in the 30-day pull (older, resolved, or not selected) never make a tenant Affected; keep them in a separate list as possible claim evidence for workflow 3.
 
 1. Fleet triage needs only `cipp-official`: `ListGraphRequest` for the health read, and `ListTenants` for the tenant list. The curated `cipp` connector is optional; when it is connected, `cipp_list_tenants` can supply the tenant list instead. Get the tenant list, then run the health read for each client the operator names (default: every tenant with the affected service licensed). Decide licensing from curated `cipp_list_licenses` when it is connected, or from `ListGraphRequest` with `Endpoint` `subscribedSkus` per tenant otherwise. If the tenant list or the licence read fails, say which, ask the operator for the tenant list or for which tenants license the affected service, record what they cannot supply as a gap, and never assume a tenant is out of scope because its licence read failed. Curated `cipp` alone cannot read service health. If `cipp-official` is not connected, say so, read the tenant you are signed in to through `microsoft-graph` (if connected) and confirm with the operator which client that tenant is. For every tenant you cannot read this way, and for any tenant whose read fails (for example a permission error, recorded as a gap), ask the operator to paste the fields listed above, as in the manual fallback.
 2. Give every tenant in scope exactly one status, from this list:

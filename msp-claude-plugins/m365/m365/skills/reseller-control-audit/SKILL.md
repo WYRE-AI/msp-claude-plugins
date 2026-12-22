@@ -48,12 +48,28 @@ Start with `conduit__search_tools` and use only the read tools it returns. Do no
 | Other partners (a reseller's delegated admin relationship) | Not readable through these tools | Visible only on the customer side: Microsoft 365 admin center > Settings > Partner relationships. Treat as an operator-supplied column, and list it under Gaps. |
 | Licence and purchase path | `cipp_list_licenses`, `cipp_list_csp_licenses`, `pax8-list-subscriptions` | For the defederate-or-migrate call. |
 
+**Example finding** (sanitized; one row per assignment for the privileged-role read above):
+
+```json
+{
+  "tenant": "contoso-demo.example",
+  "role": "User Administrator",
+  "assignmentState": "active",
+  "principalType": "user",
+  "principal": "alex@contoso-demo.example",
+  "directoryScopeId": "/administrativeUnits/au-guid-demo",
+  "scope": "administrative unit au-guid-demo"
+}
+```
+
+When `directoryScopeId` is missing from the read, set `"scope": "unverified"` (never imply tenant-wide). For an eligible PIM assignment use `"assignmentState": "eligible"` instead of `"active"`.
+
 **Groups that hold a role.** For every role-assignable group that holds a privileged role, read four paths and report each one, naming the group:
 
 | Path | Read | Report as |
 |------|------|-----------|
 | Active members | `groups/{id}/transitiveMembers` | Holding the role through the group |
-| Eligible members | PIM for Groups eligibility schedules (`identityGovernance/privilegedAccess/group/eligibilitySchedules` filtered on the group ID) with `accessId` `member` | Eligible for the role through the group |
+| Eligible members | PIM for Groups eligibility schedules (`identityGovernance/privilegedAccess/group/eligibilitySchedules` filtered on the group ID) with `accessId` `member` | Eligible for the role through the group. If the eligible principal is itself a group, also read `groups/{principalId}/transitiveMembers` and report each active user as eligible through that group, naming it. If that member read fails, mark those users "unverified". |
 | Active owners | `groups/{id}/owners` | "Group owner (can add members)", not a role holder |
 | Eligible owners | The same eligibility schedules with `accessId` `owner` | "Eligible group owner (can add members)", not a role holder |
 
@@ -79,12 +95,12 @@ For each tenant:
 
 ### 2. Privileged-role audit
 
-Repeat the role read for every privileged role the tenant shows, not just Global Administrator (Privileged Role Administrator, Privileged Authentication Administrator, User Administrator, Exchange Administrator, Application Administrator, Cloud Application Administrator, Conditional Access Administrator are the usual high-impact ones). Report every holder that is a service principal, with the app owner. This is a tenant-control security check on its own; it applies to every tenant, not just GoDaddy's. Also report tenants with fewer than two cloud-only emergency (break-glass) Global Administrators, because losing the role to a reseller leaves nothing to fall back on.
+Repeat the role read for every privileged role the tenant shows, not just Global Administrator (Privileged Role Administrator, Privileged Authentication Administrator, User Administrator, Exchange Administrator, Application Administrator, Cloud Application Administrator, Conditional Access Administrator are the usual high-impact ones). Report every holder — users, groups and service principals — with principal type, scope (`directoryScopeId` or "unverified"), and whether the assignment is active or eligible. For service principals also record the app owner. This is a tenant-control security check on its own; it applies to every tenant, not just GoDaddy's. Also report tenants with fewer than two cloud-only emergency (break-glass) Global Administrators, because losing the role to a reseller leaves nothing to fall back on.
 
 ### 3. Output table
 
-| Client | Tenant | Federated domains (IdP host) | GA holders (user / SP; active or eligible; via group) | Owners of GA groups (active / eligible) | MSP has GA? (GDAP) | Other privileged SP holders | Other partner relationships | Recommended path | Ticket |
-|--------|--------|------------------------------|-------------------------------------------------------|------------------------------------------|--------------------|-----------------------------|-----------------------------|------------------|--------|
+| Client | Tenant | Federated domains (IdP host) | GA holders (user / SP / group; active or eligible; via group) | Owners of GA groups (active / eligible) | MSP has GA? (GDAP) | Other privileged holders (user / group / SP; role; scope; active or eligible) | Other partner relationships | Recommended path | Ticket |
+|--------|--------|------------------------------|----------------------------------------------------------------|------------------------------------------|--------------------|-------------------------------------------------------------------------------|-----------------------------|------------------|--------|
 
 Finish with a list of tenants the audit could not read and why. Mark anything unverified as unverified.
 
