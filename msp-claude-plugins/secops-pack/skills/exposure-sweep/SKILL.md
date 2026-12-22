@@ -210,9 +210,9 @@ blanket approval, and never add notes, change status, or close anything.
 
 Fill cells only from reads or operator input.
 
-| Client | Device or host | Product | Version found | Affected? | Exposed / internet-facing | Fixed build available | Compromise check | Ticket |
-|--------|----------------|---------|---------------|-----------|---------------------------|-----------------------|------------------|--------|
-| [Client] | [Name, device ID, source tool] | [Product] | [Version, field it came from] | [Status from Step 3] | [Evidence, or cannot be ruled out] | [Build or none yet] | [Not run, operator result, or hit] | [PSA id or draft] |
+| Client | Device or host | Product | Install path | Version found | Affected? | Exposed / internet-facing | Fixed build available | Compromise check | Ticket |
+|--------|----------------|---------|--------------|---------------|-----------|---------------------------|-----------------------|------------------|--------|
+| [Client] | [Name, device ID, source tool] | [Product] | [Software path, or - for non-software rows] | [Version, field it came from] | [Status from Step 3] | [Evidence, or cannot be ruled out] | [Build or none yet] | [Not run, operator result, or hit] | [PSA id or draft] |
 
 Below the table list, per client: sources read, pages completed, devices
 or hosts that could not be read, and clients not assessed. Incomplete
