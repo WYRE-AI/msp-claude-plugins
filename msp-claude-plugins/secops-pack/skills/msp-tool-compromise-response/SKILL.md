@@ -181,14 +181,13 @@ ranges. Facts and sources are in
 1. Confirm whether the server is hosted (N-able upgrades it) or
    on-premises (the customer upgrades it), and whether Agents and
    Probes have been moved to the vendor's required build. The current
-   fix is HF5, build `2026.4.1.57`, which supersedes HF4. HF5 must be
-   installed before any later release, including 2026.4.2. When
-   connected, `ncentral_server_info` reports server version;
-   agent/probe versions only if they already appear on device records
-   (`ncentral_get_device` / `ncentral_get_device_assets`). Compare each
-   client's Agent and Probe versions to the HF4 build `2026.4.1.40`
-   (HF5 notes say partners already on HF4 need not re-upgrade Agents or
-   Probes); N-able says older ones are susceptible to impersonation.
+   on-premises path is HF5, build `2026.4.1.57`, then 2026.4.2, build
+   `2026.4.2.8` (HF5 is required before 2026.4.2). When connected,
+   `ncentral_server_info` reports server version; agent/probe versions
+   only if they already appear on device records (`ncentral_get_device`
+   / `ncentral_get_device_assets`). Compare each client's Agent and
+   Probe versions to build `2026.4.2.8`, including components already on
+   HF4 or HF5; N-able says older ones are susceptible to impersonation.
    Otherwise flag upgrade status as unverified in the console.
 2. Collect independent EDR, identity, inventory, and network evidence
    for each mapped client in the exposure window, starting 8 November
@@ -212,13 +211,13 @@ ranges. Facts and sources are in
    says unpatched Agents can be impersonated. Apply the same EDR,
    inventory, and identity evidence to the devices N-central manages.
 5. Produce the per-client report and a rotation plan. Recommend (do
-   not execute) following N-able's upgrade order: server to
-   `2026.4.1.57` (HF5) for on-premises before any later release such as
-   2026.4.2, then Agents and Probes to at least the HF4-required build
-   `2026.4.1.40` when they are not already there, then allow time for
-   Agents to reconnect, then review the Inactive Assets tab for any
-   Agents that need attention, and re-check the official status page for
-   any follow-up hotfix.
+   not execute) following N-able's upgrade order: on-premises server to
+   `2026.4.1.57` (HF5), then to `2026.4.2.8` (2026.4.2), then Agents to
+   `2026.4.2.8`, then Probes to `2026.4.2.8` (Agents before Probes so
+   Agent-to-Probe communication is not broken for Agents older than
+   HF2), then allow time for Agents to reconnect, then review the
+   Inactive Assets tab for any Agents that need attention, and re-check
+   the official status page for any follow-up hotfix.
 
 Apply the same pattern to ConnectWise Automate, Datto RMM, Kaseya VSA,
 NinjaOne, or another management-plane product: discover its read tools,

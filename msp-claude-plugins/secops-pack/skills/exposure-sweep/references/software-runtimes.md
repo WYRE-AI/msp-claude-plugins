@@ -97,7 +97,7 @@ status.
 
 | # | Finding | Status |
 |---|---------|--------|
-| 1 | JDK 8 or 11, or `arch` is not `x86_64` or `AMD64` (the scripts then also report `vbmi_cpu=no`) | Not affected by this CVE |
+| 1 | JDK 8 or 11, or `ver` is known and outside every affected range on the intake card (below 17.0.6, or a branch not listed such as 22 or 24), or `arch` is not `x86_64` or `AMD64` (the scripts then also report `vbmi_cpu=no`) | Not affected by this CVE |
 | 2 | `ver` is `unknown` | Version unverified. Add **(restart required)** when `restart_pending` is `yes`: on RPM-based hosts the upgrade removes the old versioned JDK folder, so a running JVM shows an unreadable `release` and a deleted binary |
 | 3 | `restart_pending` is `yes` and `ver` is at or above the fixed build for its branch | Version unverified **(restart required)**. Disk looks fixed, but the running JVM has not picked it up; confirm the running build with `jcmd <pid> VM.version` after a restart |
 | 4 | `ver` at or above the fixed build for its branch, the running build is confirmed, and `restart_pending` is not `yes` | Fixed |
@@ -295,11 +295,21 @@ for p in /proc/[0-9]*; do
 done
 
 # Installed and bundled JVMs on disk, skipping container storage. Extend the roots for your app paths.
-# find errors (unreadable directories) are counted, not hidden: paths start with "/", errors with "find:".
-found=$(find /usr/lib/jvm /usr/share /var/lib /opt /usr/local /srv \
-  \( -path /var/lib/docker -o -path /var/lib/containers -o -path /var/lib/containerd \
-     -o -path /var/lib/kubelet \) -prune -o \
-  \( -type f -o -type l \) -path '*/bin/java' -perm -u+x -print 2>&1)
+# Only search roots that exist so a missing path is not counted as a find error. Never fall back to /.
+# Real permission errors on existing directories still surface as "find:" lines and increment scan_errors.
+roots=""
+for r in /usr/lib/jvm /usr/share /var/lib /opt /usr/local /srv; do
+  [ -d "$r" ] && roots="$roots $r"
+done
+if [ -n "$roots" ]; then
+  # Word-splitting $roots is intentional: fixed literal paths with no spaces.
+  found=$(find $roots \
+    \( -path /var/lib/docker -o -path /var/lib/containers -o -path /var/lib/containerd \
+       -o -path /var/lib/kubelet \) -prune -o \
+    \( -type f -o -type l \) -path '*/bin/java' -perm -u+x -print 2>&1)
+else
+  found=""
+fi
 disk=$(printf '%s\n' "$found" | grep '^/')
 scan_errors=$(printf '%s\n' "$found" | grep -c '^find:')
 while IFS= read -r j; do
