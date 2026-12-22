@@ -215,9 +215,13 @@ ranges. Facts and sources are in
    `2026.4.1.57` (HF5), then to `2026.4.2.8` (2026.4.2), then Agents to
    `2026.4.2.8`, then Probes to `2026.4.2.8` (Agents before Probes so
    Agent-to-Probe communication is not broken for Agents older than
-   HF2), then allow time for Agents to reconnect, then review the
-   Inactive Assets tab for any Agents that need attention, and re-check
-   the official status page for any follow-up hotfix.
+   HF2), then confirm the Patch Management Engine is `2.14.4.5829` or
+   later and upgrade it if lower (versions below remain affected by
+   CVE-2026-129271, local privilege escalation;
+   [N-able advisory](https://me.n-able.com/s/security-advisory/aArVy0000002k5BKAQ/cve2026129271-ncentral-patch-management-local-privilege-escalation)),
+   then allow time for Agents to reconnect, then review the Inactive
+   Assets tab for any Agents that need attention, and re-check the
+   official status page for any follow-up hotfix.
 
 Apply the same pattern to ConnectWise Automate, Datto RMM, Kaseya VSA,
 NinjaOne, or another management-plane product: discover its read tools,

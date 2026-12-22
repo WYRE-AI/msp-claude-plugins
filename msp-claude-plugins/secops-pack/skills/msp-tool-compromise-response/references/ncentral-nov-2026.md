@@ -43,8 +43,10 @@ November 2026. It supersedes HF3.
   package used by N-central for CVE-2026-114938.
   ([HF4 release notes](https://status.n-able.com/2026/11/21/n-central-2026-4-hf4-release-notes/))
 - A public GitHub repo re-posted about 24 already-disclosed
-  vulnerabilities with exploit code just after HF4 shipped
-  ([r/msp thread](https://www.reddit.com/r/msp/comments/1xy3pg9/)),
+  vulnerabilities with exploit code just after HF3 shipped on 16
+  November
+  ([Huntress](https://www.huntress.com/blog/n-able-disables-cloud-services-following-disclosure-of-able2shell-exploit-chains),
+  [r/msp thread](https://www.reddit.com/r/msp/comments/1xy3pg9/)),
   which makes exploitation easier. The Hacker News reports that
   attackers exploited the earlier bugs to deploy crypto miners.
 - A 12 November community thread reported two further researcher repos
@@ -65,7 +67,10 @@ November 2026. See the
   missing-authentication paths in ServerMMS and ServerMMS2,
   unauthenticated Take Control audit-log tampering (CVE-2026-129278),
   XXE, SSRF, and a SIS path-traversal RCE. N-able published no CVSS
-  scores, and NVD had no records for them at the time of writing.
+  scores when HF3 shipped on 16 November 2026. On 17 November N-able
+  published CVSS 4.0 scores for all 17 CVEs (5.3 to 9.3); NVD had not
+  yet scored them
+  ([Huntress](https://www.huntress.com/blog/n-able-disables-cloud-services-following-disclosure-of-able2shell-exploit-chains)).
 - It removes the Legacy API configuration option, which permanently
   blocks legacy APIs and stops the "4EverAble2Shell" chain (Apache Axis
   CVE-2026-90436 plus legacy APIs) published on GitHub on 12 November.
@@ -73,8 +78,9 @@ November 2026. See the
   [The Hacker News](https://thehackernews.com/2026/11/n-able-patches-17-n-central-flaws-as.html))
 - Known limitations in HF3: remote control other than Take Control, and
   the Intune integration, were blocked until HF4 restored them.
-- As of its 21 November update, Huntress had seen no in-the-wild
-  exploitation of these 17 CVEs.
+- As of its 17 November update, Huntress had seen no in-the-wild
+  exploitation of these 17 CVEs
+  ([Huntress](https://www.huntress.com/blog/n-able-disables-cloud-services-following-disclosure-of-able2shell-exploit-chains)).
 
 ## HF2 history
 
