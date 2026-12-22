@@ -48,7 +48,7 @@ Start with `conduit__search_tools` and use only discovered read tools. No curate
 | Registration and policy changes | Primary: `ListGraphRequest` / `microsoft_graph_get` on `auditLogs/directoryAudits`. Secondary: `cipp_list_audit_logs` | Admin tier. In `directoryAudits` use category UserManagement for activities such as "User registered security info", "User deleted security info" and "Admin updated security info". Match authentication-methods policy updates by activity display name `Authentication Methods Policy Update`, not by category; Microsoft lists that activity under `ApplicationManagement`, and exports can show `PolicyManagement`. `cipp_list_audit_logs` returns only what CIPP's audit-log alerting ingests and can be empty when no matching alert rule exists. If only the CIPP route returned nothing, record "not checked", not "clean". |
 | Privileged accounts | `cipp-official` role-assignment read (see [Reseller Control Audit](../reseller-control-audit/SKILL.md)) joined to the registration report | Match `isAdmin` or role holders to SMS or voice registered. |
 
-**Example** (fake tenant; confirm the live `ListGraphRequest` schema with `GetToolInfo` before calling):
+**Example** (fake tenant; confirm the live `ListGraphRequest` schema before calling):
 
 ```json
 {

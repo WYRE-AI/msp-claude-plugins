@@ -43,13 +43,12 @@ The Conduit `m365` connector has no tools for this area. The service-health read
 | Tenant list (fleet triage) | `cipp-official`: `ListTenants`; or curated `cipp_list_tenants` | Either one gives the tenants and their `defaultDomainName`. |
 | Tenant list and domains | `cipp_list_tenants`, `cipp_get_tenant_details` | Resolve the client name to the `defaultDomainName` first; never guess a tenant identifier. |
 
-**Example** (fake tenant; confirm the live `ListGraphRequest` schema with `GetToolInfo` before calling):
+**Example** (fake tenant; confirm the live `ListGraphRequest` schema before calling). Keep the general health read unfiltered so `MO`-prefixed and other incident IDs are included; add an optional `graphFilter` such as `startswith(id,'EX')` only when deliberately narrowing to Exchange-only issues:
 
 ```json
 {
   "Endpoint": "admin/serviceAnnouncement/issues",
-  "tenantFilter": "contoso-demo.example",
-  "graphFilter": "startswith(id,'EX')"
+  "tenantFilter": "contoso-demo.example"
 }
 ```
 
@@ -63,7 +62,7 @@ Per tenant, collect for each issue: `id`, `title`, `service`, `status`, `classif
 
 ### 1. Triage per tenant
 
-First fix the **incident under triage**. If the operator names a Microsoft incident ID, use that. If they have none yet, list every open (not resolved) issue on the affected service that started within the outage window they gave, show the candidates (id, title, service, start, status), and ask them to select which incident is under triage before classifying any tenant. When only one candidate matches, confirm it with the operator once, then proceed. Do not automatically treat overlapping issues as one incident. Statuses and the triage table below refer only to the confirmed incident. Other issues in the 30-day pull (older, resolved, or not selected) never make a tenant Affected; keep them in a separate list as possible claim evidence for workflow 3.
+First fix the **incident under triage**. If the operator names a Microsoft incident ID, use that. If they have none yet, list every open (not resolved) issue on the affected service that started within the outage window they gave, show the candidates (id, title, service, start, status), and ask them to select which incident is under triage before classifying any tenant. When only one candidate matches, confirm it with the operator once, then proceed. Do not automatically treat overlapping issues as one incident. If no open issue matches that service and window, report which Microsoft health reads completed and state that no incident has been confirmed; do not classify tenants as unaffected or fill the triage status table. Statuses and the triage table below refer only to a confirmed incident. Other issues in the 30-day pull (older, resolved, or not selected) never make a tenant Affected; keep them in a separate list as possible claim evidence for workflow 3.
 
 1. Fleet triage needs only `cipp-official`: `ListGraphRequest` for the health read, and `ListTenants` for the tenant list. The curated `cipp` connector is optional; when it is connected, `cipp_list_tenants` can supply the tenant list instead. Get the tenant list, then run the health read for each client the operator names (default: every tenant with the affected service licensed). Decide licensing from curated `cipp_list_licenses` when it is connected, or from `ListGraphRequest` with `Endpoint` `subscribedSkus` per tenant otherwise. If the tenant list or the licence read fails, say which, ask the operator for the tenant list or for which tenants license the affected service, record what they cannot supply as a gap, and never assume a tenant is out of scope because its licence read failed. Curated `cipp` alone cannot read service health. If `cipp-official` is not connected, say so, read the tenant you are signed in to through `microsoft-graph` (if connected) and confirm with the operator which client that tenant is. For every tenant you cannot read this way, and for any tenant whose read fails (for example a permission error, recorded as a gap), ask the operator to paste the fields listed above, as in the manual fallback.
 2. Give every tenant in scope exactly one status, from this list:
