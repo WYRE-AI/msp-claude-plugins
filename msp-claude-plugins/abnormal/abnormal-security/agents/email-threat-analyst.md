@@ -7,7 +7,6 @@ description: >-
   case, abnormal remediation, user reported phishing abnormal, abuse report review. Examples:
   "Investigate this Abnormal threat ID", "Show me recent BEC threats for Acme Corp", "List the
   messages in this threat and remediate them", "Review today's abuse reports"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

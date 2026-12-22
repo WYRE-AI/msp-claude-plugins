@@ -7,7 +7,6 @@ description: >-
   Alerts queue, what happened in M365, suspicious login alert, prioritize SaaS Alerts. Examples:
   "Triage today's SaaS Alerts queue and tell me what to escalate", "Investigate this
   impossible-travel alert on the Acme tenant".
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

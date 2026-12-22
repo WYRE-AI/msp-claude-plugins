@@ -8,7 +8,6 @@ description: >-
   monitor failures across customers, N-central inventory report. Examples: "Audit ACME's devices
   before the QBR", "Which servers across all customers are out of warranty?", "Find devices with
   failed service monitors", "Give me hardware refresh candidates for next quarter"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

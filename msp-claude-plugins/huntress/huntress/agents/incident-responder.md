@@ -9,7 +9,6 @@ description: >-
   open Huntress incidents", "Review and approve remediations for this critical incident", "The SOC
   has escalated an active ransomware event — what do I need to do?", "Check agent coverage across
   all client organizations"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

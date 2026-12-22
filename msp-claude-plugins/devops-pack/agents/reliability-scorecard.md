@@ -10,7 +10,6 @@ description: >-
   scorecard across everything we've got connected", "Are we meeting our SLOs
   this month?", "Which service is burning its error budget fastest?", "Uptime
   review for the platform services"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -8,7 +8,6 @@ description: >-
   ControlMap, compliance health. Examples: "Audit Acme's compliance posture in ControlMap", "Which
   controls are failing and what evidence is missing?", "Open remediation action items for the top 5
   risks", "Answer the outstanding assessment questions for this client"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

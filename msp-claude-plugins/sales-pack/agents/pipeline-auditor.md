@@ -7,7 +7,6 @@ description: >-
   activity alone. Trigger for: pipeline health, pipeline review, stalled deals, deal velocity,
   sales pipeline audit. Examples: "audit the pipeline", "which deals are stalled", "how healthy is
   our pipeline right now", "run a pipeline health check", "what's stuck in the sales process"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

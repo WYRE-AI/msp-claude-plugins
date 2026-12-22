@@ -8,7 +8,6 @@ description: >-
   Pax8, renewal seat review, Pax8 renewal planning, annual commitment Pax8. Examples: "what Pax8
   subscriptions are renewing in the next 90 days", "find clients on month-to-month who would save
   money going annual", "which annual renewals need a seat count review before they auto-renew"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

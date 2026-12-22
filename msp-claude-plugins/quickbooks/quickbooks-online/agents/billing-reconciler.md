@@ -7,7 +7,6 @@ description: >-
   audit, accounts receivable review, monthly billing check, revenue reconciliation. Examples:
   "which clients have overdue invoices in QuickBooks", "find any unbilled managed services for
   this month", "reconcile our billing against contracts"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

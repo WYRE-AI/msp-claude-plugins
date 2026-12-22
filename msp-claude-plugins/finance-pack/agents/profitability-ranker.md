@@ -7,7 +7,6 @@ description: >-
   unprofitable clients, which clients make us money, cost to serve, profitability audit. Examples:
   "Which clients are most profitable right now?", "Rank the whole portfolio by margin and show me
   who's losing money", "Are we actually making money on Acme Corp?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -8,7 +8,6 @@ description: >-
   true-up, endpoint coverage audit, asset discrepancy. Examples: "Reconcile all assets for
   Riverdale Healthcare — find anything we manage but don't bill for", "Show me which endpoints
   have no security agent across the portfolio", "Run an asset audit and find our revenue leakage"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

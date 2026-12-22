@@ -8,7 +8,6 @@ description: >-
   resources, quota check. Examples: "Are we going to run out of database
   storage this quarter?", "Run a capacity forecast across our DigitalOcean
   Droplets", "Which Azure resources are over-provisioned right now?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

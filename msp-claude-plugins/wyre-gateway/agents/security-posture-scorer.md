@@ -7,7 +7,6 @@ description: >-
   report, security assessment, how secure is this client, security gaps, security audit, security
   report card. Examples: "Run a security posture assessment for Riverdale Healthcare", "What's the
   security score for Acme Corp?", "Give me a vCISO health check on Lakeside Medical"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

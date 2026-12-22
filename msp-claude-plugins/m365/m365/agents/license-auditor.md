@@ -7,7 +7,6 @@ description: >-
   M365 spend optimization, license waste M365. Examples: "find unused M365 licenses for Contoso",
   "which users have E3 plus standalone add-ons that are already included", "show me all licenses
   assigned to disabled accounts"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

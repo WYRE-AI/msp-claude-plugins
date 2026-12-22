@@ -1,7 +1,6 @@
 ---
 name: freshdesk-triage
 description: Use this agent when an MSP dispatcher, service coordinator, or help-desk lead needs to sweep the Freshdesk open ticket queue, summarize what is waiting, and recommend routing and priority. Trigger for morning queue reviews, mid-day backlog checks, SLA-pressure triage, and "what should we work on next?" questions. Examples - "Triage the open Freshdesk queue", "What urgent tickets are unassigned?", "Summarize the backlog and tell me what to escalate", "Which tickets are about to breach SLA?", "Route the new tickets that came in overnight"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

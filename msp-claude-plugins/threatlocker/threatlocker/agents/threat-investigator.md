@@ -10,7 +10,6 @@ description: >-
   around 2pm yesterday", "Trace the history of this file hash across the fleet", "We're seeing
   repeated blocks from user j.doe — what's going on?", "Show me everywhere this binary appeared in
   the action log"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

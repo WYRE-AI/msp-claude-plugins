@@ -1,7 +1,6 @@
 ---
 name: access-reviewer
 description: Use this agent when an MSP technician or security lead needs a complete, read-only access review of one client's 1Password Business or Enterprise account. Trigger for 1Password access review, quarterly 1Password review, leaver sweep, password manager audit before a renewal, or a security check after an incident at the client. Examples - "Run a 1Password access review for Contoso", "Check whether anyone who left Fabrikam still has 1Password access", "Give me the 1Password findings for the Northwind QBR", "Anything suspicious in Acme's 1Password this month?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

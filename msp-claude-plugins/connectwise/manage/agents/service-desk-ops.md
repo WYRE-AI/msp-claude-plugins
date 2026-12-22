@@ -7,7 +7,6 @@ description: >-
   board review. Examples: "What tickets are at risk of breaching SLA?", "Who has the most open
   tickets right now?", "Show me all Priority 1 tickets opened today", "Which tickets have been
   sitting in New status for more than 2 hours?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

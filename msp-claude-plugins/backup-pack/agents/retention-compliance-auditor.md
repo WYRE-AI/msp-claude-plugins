@@ -9,7 +9,6 @@ description: >-
   compliance for the portfolio", "is Acme Corp's backup retention meeting their
   contract", "check RPO compliance across all clients", "which clients have a
   retention gap"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

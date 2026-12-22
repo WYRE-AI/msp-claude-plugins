@@ -11,7 +11,6 @@ description: >-
   this month?", "Generate a VAP report for the executive team at Acme Corp", "Which CFOs in our
   portfolio are receiving the most sophisticated attacks?", "Identify the highest-risk users in
   Proofpoint and recommend enhanced protections"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

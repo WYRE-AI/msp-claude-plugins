@@ -10,7 +10,6 @@ description: >-
   alignment. Examples: "Find all the licenses we're paying for that aren't assigned to anyone",
   "Do a license true-up across all clients and tell me what we can reclaim or start billing",
   "Which clients are we paying for more seats than we've contracted or invoiced?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

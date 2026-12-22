@@ -1,7 +1,6 @@
 ---
 name: agent-name
 description: Use this agent when [MSP role — technician, dispatcher, security lead, etc.] needs to [primary outcome]. Trigger for [list of scenarios that should invoke this agent]. Examples - "[example user prompt 1]", "[example user prompt 2]", "[example user prompt 3]", "[example user prompt 4]"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

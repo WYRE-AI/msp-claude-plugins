@@ -9,7 +9,6 @@ description: >-
   Examples: "Run a billing drift sweep across the whole portfolio", "Are we billing Acme Corp
   correctly against their contract?", "Find every client where our invoices don't match their
   agreement"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

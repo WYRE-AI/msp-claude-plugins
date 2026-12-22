@@ -10,7 +10,6 @@ description: >-
   we seeing over and over that we could just automate away?", "Show me how many hours we're losing
   to tickets that shouldn't exist", "Find the biggest ticket deflection wins across our whole
   portfolio"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -9,7 +9,6 @@ description: >-
   review, transaction-to-invoice matching, deposit reconciliation. Examples: "reconcile this
   Alternative Payments payout against our invoices", "which customers have overdue invoices in
   Alternative Payments", "show me failed card transactions this month and who to follow up with"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

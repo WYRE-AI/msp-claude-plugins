@@ -7,7 +7,6 @@ description: >-
   issues, N-central alerts, which customers have problems, group alerts by cause. Examples:
   "What's broken across our clients this morning?", "Triage ACME's active issues", "Sweep all
   customers and tell me what to fix first", "Are last night's backup failures related?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

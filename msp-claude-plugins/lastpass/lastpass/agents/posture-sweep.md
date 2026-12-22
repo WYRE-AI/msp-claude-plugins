@@ -1,7 +1,6 @@
 ---
 name: posture-sweep
 description: Use this agent when an MSP security lead or vCIO needs a LastPass posture review across every managed client in one pass - admins, MFA coverage, weak scores, dormant accounts and unconverted invites - ranked so the worst clients surface first. Trigger for lastpass portfolio review, lastpass posture across all clients, lastpass quarterly access review, lastpass security sweep, which clients have lastpass admins without mfa. Examples - "Run a LastPass posture sweep across all our clients", "Which clients have LastPass admins without MFA?", "Give me the quarterly LastPass access review for the whole book", "Rank our clients by LastPass risk"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

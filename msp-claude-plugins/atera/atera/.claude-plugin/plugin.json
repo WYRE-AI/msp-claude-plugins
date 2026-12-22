@@ -1,6 +1,6 @@
 {
   "name": "atera",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "description": "Claude Code plugin for Atera RMM/PSA - tickets, agents, customers, alerts",
   "author": {
     "name": "WYRE Technology"

@@ -9,7 +9,6 @@ description: >-
   ThreatLocker fleet health. Examples: "Generate a ThreatLocker fleet health report", "Which
   agents haven't checked in for over 7 days?", "Show me the computer inventory broken down by OS
   and organization", "Audit our computer groups for orphans and oversized groups"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

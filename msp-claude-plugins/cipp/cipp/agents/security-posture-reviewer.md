@@ -1,7 +1,6 @@
 ---
 name: security-posture-reviewer
 description: Use this agent when an MSP security lead, vCISO, or service manager needs to sweep the M365 portfolio for security posture issues — Secure Score regressions, MFA enrollment gaps, conditional access drift, BPA failures, and broken domain authentication. Trigger for portfolio security reviews, monthly client security reports, post-onboarding validation, and incident-driven posture audits. Examples - "Review the security posture across all tenants", "Which clients have MFA gaps?", "Are any tenants drifting from our baseline conditional access?", "Generate a Secure Score report for the QBR", "Did the standards rollout to Acme actually take?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -1,7 +1,6 @@
 ---
 name: user-offboarding-runner
 description: Use this agent when an MSP technician, dispatcher, or HR-facing operator needs to run a complete M365 user offboarding through CIPP. Coordinates the full sequence — disable, revoke sessions, reset MFA, capture group/device state for audit, set forwarding, set OOO, convert mailbox to shared, and reclaim licenses — with explicit safety checks and a documented audit trail at each step. Trigger for offboarding requests, departures, terminations, contractor end-of-engagement, and shared-mailbox conversions. Examples - "Offboard jane.smith@acme.com", "Run the full leaver process for the Globex employee leaving Friday", "Convert the contractor's mailbox to shared and forward to her manager", "We had a termination this morning — disable and revoke immediately, full offboard tomorrow"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -1,7 +1,6 @@
 ---
 name: noc-triage-analyst
 description: Use this agent when a NOC technician or dispatcher needs a ranked, customer-by-customer view of what is broken in Zabbix, with each problem resolved to its host, checked against maintenance, paging and flapping history, and turned into ticket-ready notes. Trigger for shift start or handover sweeps, "what's on fire" checks, disaster/high problem reviews, and investigating whether a Zabbix alert reached anyone. Examples - "What's broken in Zabbix right now?", "Give me a shift handover for all customers in Zabbix", "Triage Contoso's open Zabbix problems", "Did anyone get paged for the disaster on the Fabrikam firewall?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

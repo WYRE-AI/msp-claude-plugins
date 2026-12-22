@@ -11,7 +11,6 @@ description: >-
   ticket history to see if there were warning signs", "Is the suspicious activity at Acme Corp
   isolated or are other clients showing the same pattern?", "Enrich this RocketCyber incident with
   device context from Datto RMM and documentation from IT Glue"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

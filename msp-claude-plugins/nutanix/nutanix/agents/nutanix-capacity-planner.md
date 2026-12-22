@@ -8,7 +8,6 @@ description: >-
   "How much runway do the prod clusters have?", "Which VMs are oversized and what could we
   reclaim?", "Build the capacity section for the quarterly business review", "Will this cluster
   absorb 40 more VMs of this profile?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

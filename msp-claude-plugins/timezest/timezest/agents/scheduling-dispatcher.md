@@ -9,7 +9,6 @@ description: >-
   session for the customer on ConnectWise ticket 88421", "Send a TimeZest link to the customer on
   Autotask ticket T20240199", "Schedule an onsite visit with Maria for Halo ticket 5567", "Get the
   customer on this ticket scheduled with whoever's available on the network team"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

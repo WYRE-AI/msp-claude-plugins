@@ -9,7 +9,6 @@ description: >-
   quarantine check. Examples: "Review today's quarantine for Acme and release
   anything legitimate", "A vendor's invoices keep getting quarantined — fix
   it", "Is john@acme.com missing any held mail this week?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

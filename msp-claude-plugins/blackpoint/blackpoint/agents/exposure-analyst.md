@@ -10,7 +10,6 @@ description: >-
   report for the Acme tenant", "What dark-web leaks are showing for our CompassOne clients?",
   "Roll up the vulnerability posture across all tenants for the QBR", "Which tenants have
   unpatched internet-facing services?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -8,7 +8,6 @@ description: >-
   "Show me devices that are offline or have critical alerts", "Which clients have both open
   tickets and active RMM alerts?", "What's the overall health of my service desk and endpoints
   today?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

@@ -10,7 +10,6 @@ description: >-
   outstanding receivables", "Which customers owe us money and how much", "Give me a portfolio
   health report across every Sherweb account", "Find customers with no active subscriptions or an
   unhealthy AR balance"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

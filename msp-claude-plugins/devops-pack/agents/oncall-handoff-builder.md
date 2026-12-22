@@ -10,7 +10,6 @@ description: >-
   "Build my on-call handoff before I go off shift", "What's currently open
   that I need to know about taking over the pager", "Give me the shift
   summary for the last 12 hours"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

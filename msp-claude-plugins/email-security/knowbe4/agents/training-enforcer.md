@@ -11,7 +11,6 @@ description: >-
   for Acme Corp?", "Find all users who clicked on two or more phishing simulations this quarter",
   "Generate the training completion report for our HIPAA client", "Draft a re-training campaign
   for the repeat phishing clickers"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

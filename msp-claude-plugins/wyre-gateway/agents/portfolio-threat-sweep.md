@@ -9,7 +9,6 @@ description: >-
   IOCs. Examples: "Hunt this ransomware IOC set across all our clients", "Check if the campaign
   that hit Acme Corp has reached any of our other tenants", "Run a portfolio sweep for
   CVE-2024-1234 exposure"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

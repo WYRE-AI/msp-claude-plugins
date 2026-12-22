@@ -10,7 +10,6 @@ description: >-
   Mimecast continuity status for all clients", "Verify that email archiving is capturing the
   expected volume for Acme Corp", "Is Mimecast continuity mode active for any of our clients?",
   "Audit the archive health across the Mimecast fleet"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

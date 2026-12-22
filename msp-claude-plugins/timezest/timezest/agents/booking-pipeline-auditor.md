@@ -9,7 +9,6 @@ description: >-
   scheduling pipeline for today", "Which scheduling links have been sent but not booked?", "What's
   our booking conversion rate this week?", "Audit stale TimeZest requests and tell dispatch who to
   chase"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

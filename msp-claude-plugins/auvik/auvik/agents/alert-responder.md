@@ -6,7 +6,6 @@ description: >-
   Auvik, dismiss noise, alert storm, NOC queue Auvik, what's wrong right now. Examples: "Triage
   the overnight Auvik queue", "What's critical across all tenants right now?", "ACME has 40 open
   alerts - tell me which to actually look at", "Can I dismiss these flap alerts safely?"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

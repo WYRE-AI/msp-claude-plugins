@@ -7,7 +7,6 @@ description: >-
   Examples: "What tickets need attention right now?", "Which devices are offline or have alerts?",
   "Are there any uninvoiced tickets from this month?", "Show me all high priority open tickets
   across my customers"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 

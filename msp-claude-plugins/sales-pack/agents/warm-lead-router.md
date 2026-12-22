@@ -6,7 +6,6 @@ description: >-
   should follow up on this lead, lead routing. Examples: "who are our warm leads right now", "which
   leads should reps be calling today", "route the leads that booked a demo this week", "any hot
   leads we're sitting on"
-tools: ["Bash", "Read", "Write", "Glob", "Grep"]
 model: inherit
 ---
 
