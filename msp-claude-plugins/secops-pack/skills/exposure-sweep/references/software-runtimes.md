@@ -99,34 +99,40 @@ status.
 |---|---------|--------|
 | 1 | JDK 8 or 11, or `arch` is not `x86_64` or `AMD64` (the scripts then also report `vbmi_cpu=no`) | Not affected by this CVE |
 | 2 | `ver` is `unknown` | Version unverified. Add **(restart required)** when `restart_pending` is `yes`: on RPM-based hosts the upgrade removes the old versioned JDK folder, so a running JVM shows an unreadable `release` and a deleted binary |
-| 3 | `ver` at or above the fixed build for its branch, the running build is confirmed, and `restart_pending` is not `yes` | Fixed |
-| 4 | `src` is `disk`: the JVM was not running at scan time | Affected, not exposed (idle). Lower priority, but it can be started later. A runtime launched in-process by a service the script could not see looks idle, so confirm any idle row under a rank 1 or 2 application |
-| 5 | `vbmi_cpu` is `no` | Affected, not exposed. A virtual machine can land on a different host or cloud instance type later, so patch on the normal cycle |
-| 6 | `mitigation` is `intrinsic_off` or `avx_cap` | Affected, mitigated. Track separately and still patch |
-| 7 | `vbmi_cpu` is `yes`, `mitigation` is `none`, `unknown`, `configured_intrinsic_off` or `configured_avx_cap`, and `ver` is within the affected range | Affected, exposed (rank by the application's role) |
-| 8 | `vbmi_cpu` is `unknown` (Windows shows the CPU model only, or `/proc/cpuinfo` was unreadable) | Affected, exposed until the operator maps the model to a generation |
+| 3 | `restart_pending` is `yes` and `ver` is at or above the fixed build for its branch | Version unverified **(restart required)**. Disk looks fixed, but the running JVM has not picked it up; confirm the running build with `jcmd <pid> VM.version` after a restart |
+| 4 | `ver` at or above the fixed build for its branch, the running build is confirmed, and `restart_pending` is not `yes` | Fixed |
+| 5 | `src` is `disk`: the JVM was not running at scan time | Affected, not exposed (idle). Lower priority, but it can be started later. A runtime launched in-process by a service the script could not see looks idle, so confirm any idle row under a rank 1 or 2 application |
+| 6 | `vbmi_cpu` is `no` | Affected, not exposed. A virtual machine can land on a different host or cloud instance type later, so patch on the normal cycle |
+| 7 | `mitigation` is `intrinsic_off` or `avx_cap` | Affected, mitigated. Track separately and still patch |
+| 8 | `vbmi_cpu` is `yes`, `mitigation` is `none`, `unknown`, `configured_intrinsic_off` or `configured_avx_cap`, and `ver` is within the affected range | Affected, exposed (rank by the application's role) |
+| 9 | `vbmi_cpu` is `unknown` (Windows shows the CPU model only, or `/proc/cpuinfo` was unreadable) | Affected, exposed until the operator maps the model to a generation |
 
 Qualifiers:
 
 - **(restart required)** when `restart_pending` is `yes` on a row that
   reaches rule 2 or later. The package was upgraded but the running JVM
   still holds the old build, so the version on disk is not the version
-  that runs. Such a row never reaches rule 3, so the host is not "Fixed
-  since last run" in Step 8 until a later run shows a restarted JVM. If
-  the old build may already have been a fixed one, the operator confirms
-  it with `jcmd <pid> VM.version`.
+  that runs. Rule 3 catches the fixed-on-disk case; other restart-pending
+  rows keep the status of the first matching later rule with this
+  qualifier. The host is not "Fixed since last run" in Step 8 until a
+  later run shows a restarted JVM. If the old build may already have been
+  a fixed one, the operator confirms it with `jcmd <pid> VM.version`.
 - Do not mark a row Fixed while `restart_pending` is `unknown` unless the
   running build is confirmed; otherwise treat it as version unverified and
   require operator confirmation before a fixed-build recommendation.
 - **(no fix available)** when the vendor has published no fixed build for
-  the distribution (see Match versions). Applies to rules 6 to 8. The
-  ticket action is "Apply mitigation, then patch". A rule 6 to 8 row can
+  the distribution (see Match versions). Applies to rules 7 to 9. The
+  ticket action is "Apply mitigation, then patch". A rule 7 to 9 row can
   carry both qualifiers: write "(restart required) (no fix available)".
 
 `mitigation=none` means no mitigation flag was seen on the command line or
-in the JVM environment variables. Flags set in an `@argfile` or a JVM
-options file are not read, so confirm those with the application owner
-before ranking a host as exposed.
+in the JVM environment variables, and no `@argfile` was present. An
+`@argfile` can override earlier flags, and JVM options files are not
+read, so when an `@argfile` appears (or `/proc/<pid>/environ` is
+unreadable, or Windows cannot verify the target process environment)
+report `mitigation=unknown` until the effective options are confirmed.
+Do not treat a command-line-only `intrinsic_off` as mitigated in those
+cases.
 
 ### Rank
 
@@ -189,7 +195,7 @@ be read back. Fields:
 | `path` | Path of the `java` binary, `-` when unknown. Quoted |
 | `ver`, `runtime_ver`, `vendor` | `JAVA_VERSION`, `JAVA_RUNTIME_VERSION`, and `IMPLEMENTOR` from the `release` file, each `unknown` when not readable. Quoted |
 | `restart_pending` | `yes` when the running JVM's binary or its `libjvm.so` has been replaced on disk (Linux, including `jsvc` rows). Then `ver` is the new build on disk, not the one running, or `unknown` when the old JDK folder was removed. `unknown` on Windows |
-| `mitigation` | `intrinsic_off`, `avx_cap`, `none`, or `unknown` for disk rows and for Windows rows whose effective options could not be determined. Windows `svc` rows report `configured_intrinsic_off` or `configured_avx_cap` when the flag is only in the Procrun registry options: the running JVM may not have it until the service restarts, so these rows are not treated as mitigated. Confirm with `jcmd <pid> VM.flags` after a restart |
+| `mitigation` | `intrinsic_off`, `avx_cap`, `none`, or `unknown`. `unknown` covers disk rows, any row with an `@argfile`, Linux rows whose `/proc/<pid>/environ` is unreadable, and Windows `proc` rows (the script cannot read the target process environment, so command-line-only flags are not treated as effective). Windows `svc` rows report `configured_intrinsic_off` or `configured_avx_cap` when the flag is only in the Procrun registry options: the running JVM may not have it until the service restarts, so these rows are not treated as mitigated. Confirm with `jcmd <pid> VM.flags` after a restart |
 | `arch`, `vbmi_cpu` | Machine architecture, and whether the CPU has the four required flags. Not `x86_64` or `AMD64` gives `no`. The Linux script reads the flags; the Windows script reports the CPU model in `cpu` and leaves `vbmi_cpu` at `unknown` on AMD64 |
 
 ### Linux (POSIX sh)
@@ -225,12 +231,18 @@ clean() { tr -d '|"[:cntrl:]' | cut -c1-"$1"; }
 # as <JAVA_HOME>/release would otherwise hang or exhaust memory in a root job.
 release() { [ -f "$2/release" ] || return 0; head -c 8192 "$2/release" 2>/dev/null | sed -n "s/^$1=//p" | head -n 1 | clean 80; }
 # One environment variable of a process, for example: envvar /proc/123 JAVA_TOOL_OPTIONS
-envvar() { tr '\0' '\n' <"$1/environ" 2>/dev/null | grep "^$2=" | cut -d= -f2-; }
+# Prints the value when readable. Exit 1 when /proc/<pid>/environ cannot be read.
+envvar() {
+  [ -r "$1/environ" ] || return 1
+  tr '\0' '\n' <"$1/environ" 2>/dev/null | grep "^$2=" | cut -d= -f2-
+}
 
 # The last occurrence of a flag wins. -XX:-UseBASE64Intrinsics and UseAVX=0..2 disable the intrinsic.
 # Match whole options only, so -Dnote=-XX:-UseBASE64Intrinsics does not count.
+# An @argfile can override earlier flags; treat mitigation as unknown until its contents are confirmed.
 mitigation() {
   toks=$(printf '%s\n' "$1" | tr ' \t' '\n\n')
+  if printf '%s\n' "$toks" | grep -q '^@'; then echo unknown; return; fi
   last=$(printf '%s\n' "$toks" | grep -E '^-XX:[-+]UseBASE64Intrinsics$' | tail -n 1)
   avx=$(printf '%s\n' "$toks" | grep -E '^-XX:UseAVX=[0-9]+$' | tail -n 1 | cut -d= -f2)
   if [ "$last" = "-XX:-UseBASE64Intrinsics" ]; then echo intrinsic_off
@@ -270,9 +282,16 @@ for p in /proc/[0-9]*; do
   if grep -q 'libjvm\.so (deleted)' "$p/maps" 2>/dev/null; then pending=yes; fi
   # HotSpot reads JAVA_TOOL_OPTIONS, then JDK_JAVA_OPTIONS and the command line, then
   # _JAVA_OPTIONS last, and the last flag wins, so build the text in that order. envvar
-  # returns only the value, without the variable name.
-  opts="$(envvar "$p" JAVA_TOOL_OPTIONS) $(envvar "$p" JDK_JAVA_OPTIONS) $(tr '\0' ' ' <"$p/cmdline" 2>/dev/null) $(envvar "$p" _JAVA_OPTIONS)"
-  report "$src" "${p#/proc/}" "$path" "$(mitigation "$opts")" "$pending"
+  # returns only the value, without the variable name. An unreadable environ can hide a
+  # later-enabling _JAVA_OPTIONS, so do not infer mitigation from the command line alone.
+  cmdline=$(tr '\0' ' ' <"$p/cmdline" 2>/dev/null)
+  if ! [ -r "$p/environ" ]; then
+    mit=unknown
+  else
+    opts="$(envvar "$p" JAVA_TOOL_OPTIONS) $(envvar "$p" JDK_JAVA_OPTIONS) $cmdline $(envvar "$p" _JAVA_OPTIONS)"
+    mit=$(mitigation "$opts")
+  fi
+  report "$src" "${p#/proc/}" "$path" "$mit" "$pending"
 done
 
 # Installed and bundled JVMs on disk, skipping container storage. Extend the roots for your app paths.
@@ -329,12 +348,17 @@ $seen = @{}
 $rows = New-Object System.Collections.Generic.List[string]
 
 # The last occurrence of a flag wins. -XX:-UseBASE64Intrinsics and UseAVX=0..2 disable the intrinsic.
-function Get-Mitigation([string]$options) {
-    $effectiveOptions = $options
-    if ($env:_JAVA_OPTIONS) { $effectiveOptions = "$options $($env:_JAVA_OPTIONS)" }
-    if ([string]::IsNullOrWhiteSpace($effectiveOptions)) { return 'unknown' }
+# $optionsVerified means the caller supplied the target process's effective options (command
+# line plus its JAVA_TOOL_OPTIONS / JDK_JAVA_OPTIONS / _JAVA_OPTIONS). Windows cannot read
+# another process's environment here, so proc rows pass $false and report unknown rather than
+# trusting the script's own environment or a command-line-only view.
+function Get-Mitigation([string]$options, [bool]$optionsVerified = $false) {
+    if (-not $optionsVerified) { return 'unknown' }
+    if ([string]::IsNullOrWhiteSpace($options)) { return 'unknown' }
     # Match whole options only, so -Dnote=-XX:-UseBASE64Intrinsics does not count.
-    $tokens = @($effectiveOptions -split '\s+' | ForEach-Object { $_.Trim('"') })
+    $tokens = @($options -split '\s+' | ForEach-Object { $_.Trim('"') })
+    # An @argfile can override earlier flags; treat mitigation as unknown until confirmed.
+    if ($tokens | Where-Object { $_ -like '@*' }) { return 'unknown' }
     $intrinsic = $tokens | Where-Object { $_ -cmatch '^-XX:[-+]UseBASE64Intrinsics$' } | Select-Object -Last 1
     $avx = $tokens | Where-Object { $_ -cmatch '^-XX:UseAVX=\d+$' } | Select-Object -Last 1
     if ($intrinsic -eq '-XX:-UseBASE64Intrinsics') { return 'intrinsic_off' }
@@ -375,10 +399,11 @@ function Add-Jvm([string]$source, $procId, [string]$path, [string]$mitigation) {
     if ($path -ne '-') { $script:seen[$path.ToLowerInvariant()] = $true }
 }
 
-# Running JVMs first: the command line shows whether the intrinsic was switched off.
+# Running JVMs: Windows cannot read the target process environment, so mitigation is unknown
+# rather than inferred from the command line or this script's own _JAVA_OPTIONS.
 Get-CimInstance Win32_Process -Filter "Name='java.exe' OR Name='javaw.exe'" | ForEach-Object {
     $exe = if ($_.ExecutablePath) { $_.ExecutablePath } else { '-' }
-    Add-Jvm 'proc' $_.ProcessId $exe (Get-Mitigation $_.CommandLine)
+    Add-Jvm 'proc' $_.ProcessId $exe (Get-Mitigation $_.CommandLine $false)
 }
 
 # Commons Daemon (procrun) services such as Tomcat, Jira, and Confluence load jvm.dll inside
@@ -393,7 +418,9 @@ foreach ($key in $procrun) {
         if (-not $javaHome -and $java.Jvm -match '^(.+)\\bin\\(server|client)\\jvm\.dll$') { $javaHome = $Matches[1] }
         $exe = if ($javaHome) { Join-Path $javaHome 'bin\java.exe' } else { '-' }
         # Registry options are configuration, not proof the running JVM has them (it may need a restart).
-        $m = Get-Mitigation ((@($java.Options) + @($java.Options9)) -join ' ')
+        # Pass verified=$true only for parsing the configured tokens (including @argfile → unknown);
+        # then map intrinsic_off/avx_cap to configured_* so rule 7 does not treat them as mitigated.
+        $m = Get-Mitigation ((@($java.Options) + @($java.Options9)) -join ' ') $true
         if ($m -in 'intrinsic_off', 'avx_cap') { $m = "configured_$m" }
         Add-Jvm 'svc' $svc.PSChildName $exe $m
     }
@@ -437,8 +464,9 @@ Known limits:
 - Windows `svc` rows come from the registry and do not check that the
   service is running, so a stopped or disabled service is reported like a
   running one (it is over-reported, never missed).
-- On Windows, a system-wide `JAVA_TOOL_OPTIONS` is not read, and
-  `restart_pending` is always `unknown`.
+- On Windows, the target process environment cannot be read, so `proc`
+  rows report `mitigation=unknown`, and `restart_pending` is always
+  `unknown`.
 
 To check a single running JVM by hand, `jcmd <pid> VM.version` reports the
 exact build, and `java -XX:+PrintFlagsFinal -version | grep UseBASE64Intrinsics`

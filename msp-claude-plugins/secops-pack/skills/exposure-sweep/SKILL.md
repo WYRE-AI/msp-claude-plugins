@@ -221,10 +221,13 @@ coverage is not a finding of no exposure.
 ## Step 8: Re-run and diff
 
 Remediation tracking is a re-run, not a stored state. Ask the operator for
-the previous table, or for the ticket ids and the date of the last run,
-then repeat Steps 2 and 3 and compare by client plus device identifier
-(serial or asset id for appliances, device id for hosts). For a host with
-more than one software installation, key the comparison by client, device
+the previous sweep table or another complete inventory snapshot from the
+last run. Ticket ids and a date alone are not enough: devices that had no
+ticket would never appear as **Not seen**. Without that prior inventory,
+treat this run as a baseline and do not produce a diff. With it, repeat
+Steps 2 and 3 and compare by client plus device identifier (serial or
+asset id for appliances, device id for hosts). For a host with more than
+one software installation, key the comparison by client, device
 identifier, and the software `path`; a removed installation is reported as
 **Not seen**, not matched to another JVM. For a single installation, retain
 the existing device-level comparison. When `path` is `-`, compare by device

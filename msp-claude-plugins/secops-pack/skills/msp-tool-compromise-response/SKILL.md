@@ -181,13 +181,15 @@ ranges. Facts and sources are in
 1. Confirm whether the server is hosted (N-able upgrades it) or
    on-premises (the customer upgrades it), and whether Agents and
    Probes have been moved to the vendor's required build. The current
-   fix is HF4, build `2026.4.1.40`, which supersedes HF3. When
+   fix is HF5, build `2026.4.1.57`, which supersedes HF4. HF5 must be
+   installed before any later release, including 2026.4.2. When
    connected, `ncentral_server_info` reports server version;
    agent/probe versions only if they already appear on device records
    (`ncentral_get_device` / `ncentral_get_device_assets`). Compare each
-   client's Agent and Probe versions to the HF4 build; N-able says older
-   ones are susceptible to impersonation. Otherwise flag upgrade status
-   as unverified in the console.
+   client's Agent and Probe versions to the HF4 build `2026.4.1.40`
+   (HF5 notes say partners already on HF4 need not re-upgrade Agents or
+   Probes); N-able says older ones are susceptible to impersonation.
+   Otherwise flag upgrade status as unverified in the console.
 2. Collect independent EDR, identity, inventory, and network evidence
    for each mapped client in the exposure window, starting 8 November
    2026 unless the operator sets a different bound (Huntress advised
@@ -200,9 +202,10 @@ ranges. Facts and sources are in
    `ncentral_list_access_groups`, and `ncentral_get_access_group`. There
    is no verified tool for a complete script-library comparison or a
    remote-control session audit. Do not treat those records as
-   sufficient. N-able's HF4 notes list unauthenticated Take Control
-   audit-log tampering (CVE-2026-129278) among the fixes, so audit
-   history from an unpatched server can be altered.
+   sufficient. N-able's CVE record lists 2026.4.1 HF3 as the fixed
+   version for unauthenticated Take Control audit-log tampering
+   (CVE-2026-129278), so audit history from an unpatched server can be
+   altered.
 4. Treat the managed Windows endpoints as in scope, not just the
    appliance. A community-reported research repo ("Agent2Shell") claimed
    code execution on agents, which N-able had not confirmed, and N-able
@@ -210,10 +213,12 @@ ranges. Facts and sources are in
    inventory, and identity evidence to the devices N-central manages.
 5. Produce the per-client report and a rotation plan. Recommend (do
    not execute) following N-able's upgrade order: server to
-   `2026.4.1.40` for on-premises, then Agents, then Probes, then allow
-   time for Agents to reconnect, then review the Inactive Assets tab for
-   any Agents that need attention, and re-check the official status page
-   for any follow-up hotfix.
+   `2026.4.1.57` (HF5) for on-premises before any later release such as
+   2026.4.2, then Agents and Probes to at least the HF4-required build
+   `2026.4.1.40` when they are not already there, then allow time for
+   Agents to reconnect, then review the Inactive Assets tab for any
+   Agents that need attention, and re-check the official status page for
+   any follow-up hotfix.
 
 Apply the same pattern to ConnectWise Automate, Datto RMM, Kaseya VSA,
 NinjaOne, or another management-plane product: discover its read tools,

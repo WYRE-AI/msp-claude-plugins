@@ -5,29 +5,48 @@ status page before relying on patch or exposure-window details; N-able
 has already shipped more than one follow-up hotfix. Do not invent IOCs or
 a complete affected-version range.
 
-## Current remediation: HF4
+## Current remediation: HF5
+
+N-able released N-central 2026.4 HF5, build `2026.4.1.57`, on 7
+December 2026 and calls it a required critical security update. It
+supersedes HF4. HF5 must be installed before any later release,
+including 2026.4.2. See the
+[N-able release notes](https://status.n-able.com/release-notes/).
+
+- HF5 adds further server hardening on top of HF4, including stronger
+  upgrade-package validation (CVE-2026-125958 and related paths). Hosted
+  servers are upgraded by N-able; on-premises customers upgrade their
+  own servers.
+- Partners already on HF4 do not need to re-upgrade Agents or Probes for
+  HF5. All other partners must still bring Agents and Probes to the
+  HF4-required build `2026.4.1.40`. N-able says older Agents and Probes
+  are susceptible to impersonation. After upgrading, allow time for
+  Agents to reconnect, then review the Inactive Assets tab for any that
+  need attention. The tab can be empty at first.
+
+## HF4 history
 
 N-able released N-central 2026.4 HF4, build `2026.4.1.40`, on 21
-November 2026 and calls it a critical security update. It supersedes
-HF3. See the [N-able release notes](https://status.n-able.com/release-notes/).
+November 2026. It supersedes HF3.
 
 - It fixes 17 more CVEs, CVE-2026-129271 through CVE-2026-129287. They
   include an MMS3 appliance authentication bypass, several
-  missing-authentication paths in ServerMMS and ServerMMS2,
-  unauthenticated Take Control audit-log tampering (CVE-2026-129278),
-  XXE, SSRF, and a SIS path-traversal RCE. N-able published no CVSS
-  scores, and NVD had no records for them at the time of writing.
+  missing-authentication paths in ServerMMS and ServerMMS2, XXE, SSRF,
+  and a SIS path-traversal RCE. Unauthenticated Take Control audit-log
+  tampering (CVE-2026-129278) was fixed earlier in HF3 (build
+  `2026.4.1.39`); HF4 includes that fix because it supersedes HF3.
+  N-able published no CVSS scores, and NVD had no records for them at
+  the time of writing.
 - It removes the Legacy API configuration option, which blocks the
   "4EverAble2Shell" chain (Apache Axis CVE-2026-90436 plus legacy APIs)
   published on GitHub on 12 November. Remote control other than Take
-  Control, and the Intune integration, remain blocked.
+  Control, and the Intune integration, were blocked under HF3; HF4
+  restored both.
   ([SecurityWeek](https://www.securityweek.com/n-able-kills-legacy-apis-patches-17-n-central-zero-days/),
-  [The Hacker News](https://thehackernews.com/2026/11/n-able-patches-17-n-central-flaws-as.html))
+  [The Hacker News](https://thehackernews.com/2026/11/n-able-patches-17-n-central-flaws-as.html),
+  [HF4 release notes](https://status.n-able.com/2026/11/21/n-central-2026-4-hf4-release-notes/))
 - Every customer, hosted and on-premises, must upgrade Agents and
-  Probes. N-able says older ones are susceptible to impersonation.
-  After upgrading, allow time for Agents to reconnect, then review the
-  new Inactive Assets tab for any Agents that need attention. The tab can
-  be empty at first.
+  Probes to build `2026.4.1.40`.
 - As of its 21 November update, Huntress had seen no in-the-wild
   exploitation of the 17 HF4 CVEs. A public GitHub repo re-posted about
   24 already-disclosed vulnerabilities with exploit code just after HF4
