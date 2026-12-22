@@ -103,27 +103,30 @@ status.
 | 4 | `ver` at or above the fixed build for its branch, the running build is confirmed, and `restart_pending` is not `yes` | Fixed |
 | 5 | `ver` is known and outside every affected range on the intake card (below 17.0.6, or a branch not listed such as 22 or 24), and (`src` is `disk` or `restart_pending` is `no`) | Not affected by this CVE. Do not apply this rule when `restart_pending` is `yes` or `unknown` on a running JVM: an on-disk fixed `ver` must reach rule 3 or 4 instead |
 | 6 | `src` is `disk`: the JVM was not running at scan time | Affected, not exposed (idle). Lower priority, but it can be started later. A runtime launched in-process by a service the script could not see looks idle, so confirm any idle row under a rank 1 or 2 application |
-| 7 | `vbmi_cpu` is `no` | Affected, not exposed. A virtual machine can land on a different host or cloud instance type later, so patch on the normal cycle |
-| 8 | `mitigation` is `intrinsic_off` or `avx_cap` | Affected, mitigated. Track separately and still patch |
-| 9 | `vbmi_cpu` is `yes`, `mitigation` is `none`, `unknown`, `configured_intrinsic_off` or `configured_avx_cap`, and `ver` is within the affected range | Affected, exposed (rank by the application's role) |
-| 10 | `vbmi_cpu` is `unknown` (Windows shows the CPU model only, or `/proc/cpuinfo` was unreadable) | Affected, exposed until the operator maps the model to a generation |
+| 7 | `src` is `proc`, `restart_pending` is `yes` or `unknown`, and the running build is not confirmed | Version unverified. Add **(restart required)** when `restart_pending` is `yes`. Applies whether disk `ver` looks fixed or out of range, and regardless of `vbmi_cpu`; confirm with `jcmd <pid> VM.version` before ranking exposure |
+| 8 | `vbmi_cpu` is `no` | Affected, not exposed. A virtual machine can land on a different host or cloud instance type later, so patch on the normal cycle |
+| 9 | `mitigation` is `intrinsic_off` or `avx_cap` | Affected, mitigated. Track separately and still patch |
+| 10 | `vbmi_cpu` is `yes`, `mitigation` is `none`, `unknown`, `configured_intrinsic_off` or `configured_avx_cap`, and `ver` is within the affected range | Affected, exposed (rank by the application's role) |
+| 11 | `vbmi_cpu` is `unknown` (Windows shows the CPU model only, or `/proc/cpuinfo` was unreadable) | Affected, exposed until the operator maps the model to a generation. Reached only when the running build is already confirmed (or `restart_pending` is `no`); unconfirmed `proc` rows stop at rule 7 |
 
 Qualifiers:
 
 - **(restart required)** when `restart_pending` is `yes` on a row that
   reaches rule 2 or later. The package was upgraded but the running JVM
   still holds the old build, so the version on disk is not the version
-  that runs. Rule 3 catches the fixed-on-disk case; other restart-pending
-  rows keep the status of the first matching later rule with this
-  qualifier. The host is not "Fixed since last run" in Step 8 until a
-  later run shows a restarted JVM. If the old build may already have been
-  a fixed one, the operator confirms it with `jcmd <pid> VM.version`.
+  that runs. Rule 3 catches the fixed-on-disk case; rule 7 catches other
+  unconfirmed running JVMs with `restart_pending` `yes` or `unknown`.
+  Other restart-pending rows keep the status of the first matching later
+  rule with this qualifier. The host is not "Fixed since last run" in
+  Step 8 until a later run shows a restarted JVM. If the old build may
+  already have been a fixed one, the operator confirms it with
+  `jcmd <pid> VM.version`.
 - Do not mark a row Fixed while `restart_pending` is `unknown` unless the
   running build is confirmed; otherwise treat it as version unverified and
   require operator confirmation before a fixed-build recommendation.
 - **(no fix available)** when the vendor has published no fixed build for
-  the distribution (see Match versions). Applies to rules 8 to 10. The
-  ticket action is "Apply mitigation, then patch". A rule 8 to 10 row can
+  the distribution (see Match versions). Applies to rules 9 to 11. The
+  ticket action is "Apply mitigation, then patch". A rule 9 to 11 row can
   carry both qualifiers: write "(restart required) (no fix available)".
 
 `mitigation=none` means no mitigation flag was seen on the command line or
@@ -430,7 +433,7 @@ foreach ($key in $procrun) {
         $exe = if ($javaHome) { Join-Path $javaHome 'bin\java.exe' } else { '-' }
         # Registry options are configuration, not proof the running JVM has them (it may need a restart).
         # Pass verified=$true only for parsing the configured tokens (including @argfile → unknown);
-        # then map intrinsic_off/avx_cap to configured_* so rule 8 does not treat them as mitigated.
+        # then map intrinsic_off/avx_cap to configured_* so rule 9 does not treat them as mitigated.
         $m = Get-Mitigation ((@($java.Options) + @($java.Options9)) -join ' ') $true
         if ($m -in 'intrinsic_off', 'avx_cap') { $m = "configured_$m" }
         Add-Jvm 'svc' $svc.PSChildName $exe $m
