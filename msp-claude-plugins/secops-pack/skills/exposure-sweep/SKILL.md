@@ -244,19 +244,34 @@ ticket would never appear as **Not seen**. Without that prior inventory,
 treat this run as a baseline and do not produce a diff. With it, repeat
 Steps 2 and 3 and compare by client plus device identifier (serial or
 asset id for appliances, device id for hosts). For a host with more than
-one software installation, key the comparison by client, device
-identifier, and installation identity with a strictly one-to-one pairing
-(each prior row and each current row belong to at most one pair). Match
-in this fixed order, never matching `unknown`: (1) exact `path_id`
-equals `path_id`; (2) `fs_path_id` equals the other row's `path_id` or
-`fs_path_id`, preferring exact `fs_path_id` = `fs_path_id` before
-cross-field matches, then breaking remaining ties by display `path`, then
-by row order. When neither id is usable, fall back to the full install
-path (not the truncated display `path`). A removed installation is
-reported as **Not seen**, not matched to another JVM. For a single
-installation, retain the existing device-level comparison. When `path`
-is `-` and both `path_id` and `fs_path_id` are `unknown`, compare by
-device identifier and do not infer a second installation.
+one software installation, compare installations, not individual process
+rows. Before pairing, group prior and current `proc` rows that share an
+installation identity on the same device: use `fs_path_id` when it is
+present and not `unknown`; otherwise use `path_id` when it is present and
+not `unknown`. Do not merge rows whose usable identity is `unknown` (or
+absent): each such `proc` row stays its own unit so multiple unresolved
+processes never collapse into one fake installation. Non-`proc` rows
+(`jsvc`, `svc`, `disk`) are already one row per installation and need no
+process grouping. Keep every process's evidence and status inside the
+grouped installation record (pids, mitigation, restart_pending, and
+Step 3 status per process). The installation's diff status is the
+worst-case status among its current processes (for example any
+Affected, exposed process makes the installation Affected, exposed);
+list per-process evidence and status under that installation so a stopped
+process is not reported as **Not seen** while another process still uses
+the same install. Pair prior and current installation records with a
+strictly one-to-one pairing (each prior installation and each current
+installation belong to at most one pair). Match in this fixed order,
+never matching `unknown`: (1) exact `path_id` equals `path_id`; (2)
+`fs_path_id` equals the other record's `path_id` or `fs_path_id`,
+preferring exact `fs_path_id` = `fs_path_id` before cross-field matches,
+then breaking remaining ties by display `path`, then by row order. When
+neither id is usable, fall back to the full install path (not the
+truncated display `path`). A removed installation is reported as **Not
+seen**, not matched to another JVM. For a single installation, retain
+the existing device-level comparison. When `path` is `-` and both
+`path_id` and `fs_path_id` are `unknown`, compare by device identifier
+and do not infer a second installation.
 
 | Change | Meaning |
 |--------|---------|
