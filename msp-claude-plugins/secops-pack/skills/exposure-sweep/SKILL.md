@@ -389,12 +389,12 @@ infer a second installation.
 
 | Change | Meaning |
 |--------|---------|
-| Fixed since last run | Recorded prior status was not Fixed, and current status is Fixed: `running_build_confirmed=yes`, at or above the fixed build, with no restart pending on software runtimes, and no current unknown-identity row on the same device may still use that installation. Blank/`-`/non-`yes`/`no` confirmation never yields Fixed. If prior was already Fixed and remains Fixed, treat it as unchanged (do not report under **Fixed since last run** or **Still affected**) |
-| Still affected | Same non-Fixed status as the recorded prior; report age and the open ticket |
-| Newly affected | First appears as Affected this run (no prior row), or an advisory update newly puts an existing row in range |
+| Fixed since last run | Recorded prior status was not `Fixed`, and current status is `Fixed`: `running_build_confirmed=yes`, at or above the fixed build, with no restart pending on software runtimes, and no current unknown-identity row on the same device may still use that installation. Blank/`-`/non-`yes`/`no` confirmation never yields `Fixed`. If prior was already `Fixed` and remains `Fixed`, treat it as unchanged (do not report under **Fixed since last run** or **Still affected**) |
+| Still affected | Recorded prior and current status both match and are one of `Affected, exposed`, `Affected, mitigated`, or `Affected, not exposed`; report age and the open ticket. Unchanged `Not affected`, `Version unverified`, or `Not assessed` rows are not **Still affected** |
+| Newly affected | First appears this run as `Affected, exposed`, `Affected, mitigated`, or `Affected, not exposed` (no prior row), or an advisory update newly puts an existing row into one of those affected statuses |
 | Not seen | Software runtimes: absent this run, with an established filesystem identity, no current match, no current unknown-filesystem-identity row on that device that could still represent it (paired or not), and confirmed scan coverage of the prior location under a searched root with no errors there. Edge appliances: absent this run, keyed by source-qualified device id, with coverage confirming the device or its source/tenant/management scope was queried and in scope without collection/connector errors. Never remediated. A Procrun service `path_id` or truncated display path alone is not enough |
 | Unresolved | Software runtimes: filesystem identity cannot be established (including Procrun with `fs_path_id=unknown` and only a truncated path), a current unknown-identity row may still use the installation, or scan coverage of the prior location is incomplete or unconfirmed. Edge appliances: coverage of the device or its source/tenant/management scope is incomplete or blocked. Do not report as **Not seen** or **Fixed since last run** |
-| Status regressed | For example a mitigation flag no longer confirmed |
+| Status regressed | Current Step 3 status is worse than the recorded prior (for example prior `Affected, mitigated` or `Fixed` becomes `Affected, exposed`, or a confirmed mitigation is no longer confirmed) |
 
 Check each open ticket id against the PSA with a discovered ticket read
 tool so the table shows whether the work is waiting, in progress, or closed
