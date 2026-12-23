@@ -140,7 +140,7 @@ Give each device exactly one status:
 | Affected, exposed | Version in range and the exposure precondition is met or cannot be ruled out |
 | Affected, mitigated | Version in range, interim mitigation confirmed by evidence |
 | Affected, not exposed | Version in range, precondition ruled out by evidence (feature off, not reachable) |
-| Fixed | At or above the fixed build for its own branch, with the running build confirmed |
+| Fixed | At or above the fixed build for its own branch, with the running build confirmed (`running_build_confirmed=yes`: for software runtimes, the operator confirmed the running JVM/build and restart state; for edge appliances, the operator confirmed the running firmware/build after upgrade or reboot) |
 | Not affected | Product, branch, or platform outside the advisory |
 | Version unverified | Product present, version missing or conflicting |
 | Not assessed | No readable source for the client |
@@ -210,35 +210,42 @@ blanket approval, and never add notes, change status, or close anything.
 
 Fill cells only from reads or operator input.
 
-For software runtime rows that Step 8 will regroup, retain the same
-required fields whether you keep a sweep table or a raw snapshot: source-
-qualified client and device IDs; `src`; `path_id`; `fs_path_id`;
-per-process or per-service evidence (`pid`, `mitigation`,
-`restart_pending`); that row's Step 3 status; the operator's
-running-build confirmation (`running_build_confirmed`, `yes`/`no`);
-host-level scan coverage (`scan_errors` from the EXPSWEEP-JAVA summary
-line, plus which roots were searched or other evidence that a prior
-location was actually under a scanned root); and when available an
-untruncated install path recorded from another source (the EXPSWEEP-JAVA
-display `path` is truncated to 200 characters and is not a full install
-path). Either (a) keep those fields in the sweep table, or (b) keep a
-complete raw inventory snapshot from the same run that retains them
-alongside the raw script lines (for example the full EXPSWEEP-JAVA v1
-JVM lines plus the summary line with `scan_errors`, each tagged with
-client id/name, device id/name/source tool, `status`, and
-`running_build_confirmed`). Later runs must use that recorded historical
-classification and confirmation directly rather than inferring them from
-raw script lines alone. If the prior sweep table or raw snapshot is
-missing `running_build_confirmed` or any other required Step 8 field,
-treat the next run as a baseline and do not produce a Step 8 diff. A
-Procrun row with `fs_path_id=unknown` and only the truncated display path
-must not be paired later by its `procrun:<service-name>` `path_id` alone;
-record an untruncated path from another source if one exists, otherwise
-Step 8 reports that row as **Unresolved**.
+Retain the same required fields for every row type whether you keep a
+sweep table or a raw snapshot. Common to all rows (edge appliance and
+software runtime): source-qualified client and device IDs; that row's
+Step 3 status; and the operator's running-build confirmation
+(`running_build_confirmed`, `yes`/`no`). On software runtime rows this
+confirms the running JVM/build and restart state; on edge-device rows it
+confirms the running firmware/build after upgrade or reboot. Software
+runtime rows that Step 8 will regroup also require: `src`; `path_id`;
+`fs_path_id`; per-process or per-service evidence (`pid`, `mitigation`,
+`restart_pending`); host-level scan coverage (`scan_errors` from the
+EXPSWEEP-JAVA summary line, plus which roots were searched or other
+evidence that a prior location was actually under a scanned root); and
+when available an untruncated install path recorded from another source
+(the EXPSWEEP-JAVA display `path` is truncated to 200 characters and is
+not a full install path). Those runtime-only fields do not apply to
+edge-device rows. Either (a) keep the applicable fields in the sweep
+table, or (b) keep a complete raw inventory snapshot from the same run
+that retains them alongside any raw script lines (for software runtimes,
+for example the full EXPSWEEP-JAVA v1 JVM lines plus the summary line
+with `scan_errors`, each tagged with client id/name, device
+id/name/source tool, `status`, and `running_build_confirmed`). Later
+runs must use that recorded historical classification and confirmation
+directly rather than inferring them from raw script lines alone. If the
+prior sweep table or raw snapshot is missing a field required for that
+row type (`running_build_confirmed` on every row; runtime-only fields
+only on software runtime rows), treat the next run as a baseline and do
+not produce a Step 8 diff. Missing runtime-only fields on a complete
+edge-device sweep do not force a baseline. A Procrun row with
+`fs_path_id=unknown` and only the truncated display path must not be
+paired later by its `procrun:<service-name>` `path_id` alone; record an
+untruncated path from another source if one exists, otherwise Step 8
+reports that row as **Unresolved**.
 
-| Client | Device or host | Product | Install path | Source | Version found | Affected? | Exposed / internet-facing | Fixed build available | Compromise check | Ticket |
-|--------|----------------|---------|--------------|--------|---------------|-----------|---------------------------|-----------------------|------------------|--------|
-| [Client] | [Name, device ID, source tool] | [Product] | [Software path and `path_id`/`fs_path_id` when present, or - for non-software rows] | [`src`: `proc`/`jsvc`/`svc`/`disk`, or -] | [Version, field it came from] | [Status from Step 3] | [Evidence including pid/service, mitigation, restart_pending when present, or cannot be ruled out] | [Build or none yet] | [Not run, operator result, or hit] | [PSA id or draft] |
+| Client | Device or host | Product | Install path | Source | Version found | Affected? | Running build confirmed | Exposed / internet-facing | Fixed build available | Compromise check | Ticket |
+|--------|----------------|---------|--------------|--------|---------------|-----------|-------------------------|---------------------------|-----------------------|------------------|--------|
+| [Client] | [Name, device ID, source tool] | [Product] | [Software path and `path_id`/`fs_path_id` when present, or - for edge-device rows] | [`src`: `proc`/`jsvc`/`svc`/`disk` for software runtimes, or - for edge devices] | [Version, field it came from] | [Status from Step 3] | [`running_build_confirmed`: `yes`/`no`] | [Evidence including pid/service, mitigation, restart_pending when present, or cannot be ruled out] | [Build or none yet] | [Not run, operator result, or hit] | [PSA id or draft] |
 
 Illustrative normalized row (fake data; not a discovered tool schema). Cells
 still come only from reads or operator input:
@@ -263,15 +270,22 @@ still come only from reads or operator input:
 }
 ```
 
-Illustrative raw inventory snapshot fragment (fake data). Duplicate hostnames
-across clients need the source-qualified ids, not the hostname alone. Each
-row keeps its Step 3 status and any running-build confirmation for later
-diffs:
+Illustrative raw inventory snapshot fragment for a software runtime (fake
+data). Duplicate hostnames across clients need the source-qualified ids,
+not the hostname alone. Each row keeps its Step 3 status and
+`running_build_confirmed` for later diffs:
 
 ```text
 client_id=cli-10042 client_name="Acme Corp" device_id=dev-7781 device_name=APP01 device_source=ncentral_get_device status="Affected, exposed" running_build_confirmed=no
 EXPSWEEP-JAVA v1 ts=2026-12-23T04:00:00Z host=APP01 src=proc pid=4217 path="/opt/apps/billing/jdk-17.0.10/bin/java" path_id=a3f1c9e8... fs_path_id=a3f1c9e8... ver="17.0.10" runtime_ver="17.0.10+7" vendor="Eclipse Adoptium" restart_pending=no mitigation=none arch=x86_64 vbmi_cpu=yes
 EXPSWEEP-JAVA v1 ts=2026-12-23T04:00:00Z host=APP01 summary jvms=1 scan_errors=0 arch=x86_64 vbmi_cpu=yes
+```
+
+Illustrative edge-device row fragment (fake data). Edge rows keep the
+common fields only; runtime-only fields are omitted:
+
+```text
+client_id=cli-10042 client_name="Acme Corp" device_id=dev-9001 device_name=FW01 device_source=ncentral_get_device status="Fixed" running_build_confirmed=yes product="Example Firewall" version_found="7.2.4"
 ```
 
 Below the table list, per client: sources read, pages completed, devices
@@ -282,22 +296,23 @@ Incomplete coverage is not a finding of no exposure.
 ## Step 8: Re-run and diff
 
 Remediation tracking is a re-run, not a stored state. Ask the operator for
-the previous sweep table (with the Step 7 required fields, including
-`running_build_confirmed`) or another complete raw inventory snapshot
-from the last run that retains the same required fields
-(source-qualified client and device IDs, each row's recorded Step 3
-status, and `running_build_confirmed`). Ticket ids and a date alone are
+the previous sweep table (with the Step 7 fields required for each row
+type, including `running_build_confirmed` on every row) or another
+complete raw inventory snapshot from the last run that retains those
+same fields (source-qualified client and device IDs, each row's recorded
+Step 3 status, and `running_build_confirmed`; plus software-runtime-only
+fields only on software runtime rows). Ticket ids and a date alone are
 not enough: devices that had no ticket would never appear as **Not
-seen**. Without that prior inventory, or if it lacks
-`running_build_confirmed` or any other required Step 8 field, treat this
-run as a baseline and do not produce a diff. With a complete prior
-inventory, use the recorded historical classification and confirmation
-directly for prior rows; do not re-infer prior Step 3 status from raw
-script lines alone.
+seen**. Without that prior inventory, or if a prior row is missing a
+field required for its row type, treat this run as a baseline and do not
+produce a diff. Missing software-runtime-only fields on edge-device rows
+must not force a baseline. With a complete prior inventory, use the
+recorded historical classification and confirmation directly for prior
+rows; do not re-infer prior Step 3 status from raw script lines alone.
 Then repeat Steps 2 and 3 for the current run and compare by client plus
 device identifier (serial or asset id for appliances, device id for
-hosts). Compare installations, not individual process or service
-rows. Before pairing, group prior and current `proc`, `jsvc`, and `svc`
+hosts). For software runtime hosts with more than one installation,
+compare installations, not individual process or service rows. Before pairing, group prior and current `proc`, `jsvc`, and `svc`
 rows that share an identity on the same device: use `fs_path_id` when it
 is present and not `unknown`; otherwise use `path_id` when it is present
 and not `unknown` (a Procrun `procrun:<service-name>` `path_id` groups
