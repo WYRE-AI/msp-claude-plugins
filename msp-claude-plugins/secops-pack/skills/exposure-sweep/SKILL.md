@@ -260,21 +260,22 @@ and do not produce a diff. With it, repeat Steps 2 and 3 and compare by
 client plus device identifier (serial or asset id for appliances, device
 id for hosts). Compare installations, not individual process or service
 rows. Before pairing, group prior and current `proc`, `jsvc`, and `svc`
-rows that share an installation identity on the same device: use
-`fs_path_id` when it is present and not `unknown`; otherwise use
-`path_id` when it is present and not `unknown`. Do not merge rows whose
-`fs_path_id` and `path_id` are both `unknown` (or absent): each such row
-stays its own unit so multiple unresolved processes or services never
-collapse into one fake installation. Leave `disk` rows as one row per
-path; do not fold them into a process or service group. Keep every
-process's or service's evidence and status inside the grouped
-installation record (pids or service names, mitigation,
-restart_pending, and Step 3 status per member). The installation's diff
-status is the worst-case status among its current members (for example
-any Affected, exposed member makes the installation Affected, exposed);
-list per-member evidence and status under that installation so a stopped
-process or removed service is not reported as **Not seen** while another
-member still uses the same install. Pair prior and current installation
+rows that share an identity on the same device: use `fs_path_id` when it
+is present and not `unknown`; otherwise use `path_id` when it is present
+and not `unknown` (a Procrun `procrun:<service-name>` `path_id` groups
+members of that unresolved service only; it is not a filesystem
+installation identity). Do not merge rows whose `fs_path_id` and
+`path_id` are both `unknown` (or absent): each such row stays its own
+unit so multiple unresolved processes or services never collapse into
+one fake installation. Leave `disk` rows as one row per path; do not
+fold them into a process or service group. Keep every process's or
+service's evidence and status inside the grouped record (pids or service
+names, mitigation, restart_pending, and Step 3 status per member). The
+record's diff status is the worst-case status among its current members
+(for example any Affected, exposed member makes the group Affected,
+exposed); list per-member evidence and status under that record so a
+stopped process or removed service is not reported as **Not seen** while
+another member still uses the same install. Pair prior and current installation
 records with a strictly one-to-one pairing (each prior installation and
 each current installation belong to at most one pair). Match filesystem
 identity first, never matching `unknown`: (1) exact non-unknown
@@ -284,19 +285,29 @@ display `path`, then row order; (2) exact non-unknown `path_id` equals
 `unknown` or absent (so a Procrun service whose `JavaHome` cannot be
 resolved still pairs on its service `path_id`), then display `path`, then
 row order. When both sides have known `fs_path_id` values that differ,
-do not pair them by service `path_id`; report the replacement without
-pairing those installations. When neither id is usable, fall back to the
-full install path (not the truncated display `path`). Report an unpaired
-prior installation as **Not seen** only when its installation identity
-is established (usable `fs_path_id` or `path_id`, or a usable full
-install path) and no current installation matches it; never report it as
-fixed or remediated, and never match it to a different JVM. When
-installation identity cannot be established (for example an unmatched
-prior row has unknown ids, or an unmatched current process on the same
-device also has an unknown id so it could still be that prior
-installation), report the observation as unresolved rather than **Not
-seen**. Apply device-level pairing only when each run has exactly one
-installation on the device. When that pair has different known
+do not pair them by service `path_id`. Exception: if each run has exactly
+one installation on the device and those known `fs_path_id` values
+differ, pair them at the device level and report a path change (not an
+in-place patch); that is the only case where differing known filesystem
+identities are paired. When neither id is usable, fall back to the full
+install path (not the truncated display `path`). Treat a Procrun service
+`path_id` (`procrun:<service-name>`) as a service identity, not an
+installation identity: it may still be used in the `path_id` fallback
+above to keep the same unresolved service paired across runs, but it
+does not establish that an installation disappeared. Report an unpaired
+prior installation as **Not seen** only when its filesystem identity is
+established (usable non-unknown `fs_path_id`, or a usable full install
+path when `fs_path_id` is `unknown`), no current installation matches
+it, and the device has no unmatched current rows with unknown filesystem
+identity; never report it as fixed or remediated, and never match it to
+a different JVM. When filesystem identity cannot be established (for
+example an unmatched prior Procrun row has `fs_path_id=unknown` and no
+usable full install path, or an unmatched current process on the same
+device also has unknown filesystem identity so it could still be that
+prior installation), report the observation as unresolved rather than
+**Not seen**. Apply device-level pairing only when each run has exactly
+one installation on the device (including the single-installation
+replacement exception above). When that pair has different known
 identifiers, report the prior and current paths as a path change; do not
 describe the prior installation as patched in place. When `path` is `-`
 and both `path_id` and `fs_path_id` are `unknown`, compare by device
@@ -307,8 +318,8 @@ identifier and do not infer a second installation.
 | Fixed since last run | Status is now Fixed: running build confirmed at or above the fixed build, with no restart pending |
 | Still affected | Same status; report age and the open ticket |
 | Newly affected | New device, or an advisory update widened the range |
-| Not seen | Absent this run, with an established installation identity and no current match. Report as not seen, never as remediated |
-| Unresolved | Installation identity cannot be established (unknown ids, or an unmatched unknown current process on the same device could still be the prior installation). Do not report as **Not seen** |
+| Not seen | Absent this run, with an established filesystem identity and no current match (and no unmatched current unknown-filesystem rows on that device). Report as not seen, never as remediated. A Procrun service `path_id` alone is not enough |
+| Unresolved | Filesystem identity cannot be established (unknown `fs_path_id` without a usable full install path, including unmatched Procrun service rows, or an unmatched unknown current process on the same device could still be the prior installation). Do not report as **Not seen** |
 | Status regressed | For example a mitigation flag no longer confirmed |
 
 Check each open ticket id against the PSA with a discovered ticket read
