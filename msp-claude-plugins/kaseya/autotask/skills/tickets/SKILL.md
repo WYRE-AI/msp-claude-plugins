@@ -177,6 +177,21 @@ Args: {
 | Change due date | `dueDateTime` (ISO 8601 format) |
 | Reassign contact | `contactID` |
 
+### Update Ticket SLA
+
+```
+Tool: autotask_update_ticket
+Args: {
+  "ticketId": 54321,
+  "serviceLevelAgreementID": 98765,
+  "dueDateTime": "2024-02-15T17:00:00Z"
+}
+```
+
+**Required:** `ticketId`.
+
+Pass `serviceLevelAgreementID: null` to clear the SLA before setting a new `dueDateTime`. While an SLA remains assigned, Autotask recomputes the due date from the SLA, so a manually supplied `dueDateTime` can be overwritten; clearing the SLA first prevents that.
+
 ### Search Tickets
 
 `searchTerm` is a **ticket-number prefix**, not free-text title search. Title words such as `"email"` return 0 results; prefixes such as `"T20260917"` match ticket numbers that start with that string.
