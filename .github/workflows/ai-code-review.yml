@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Run OpenCodeReview
-        uses: alibaba/open-code-review@182898cf522da3d04157b422752d028417974e19  # v1.12.12 (v1.13.3 install path is broken: /usr/local/bin/ocr not found)
+        uses: alibaba/open-code-review@0ec4f613d66e1d291b7d424f154235bebafc58bb  # v1.12.12 (v1.13.3 install path is broken: /usr/local/bin/ocr not found)
         with:
           llm_url: https://wyre-foundry-ocr.cognitiveservices.azure.com/openai/v1/chat/completions
           llm_auth_token: ${{ secrets.AZURE_OPENAI_OCR_API_KEY }}
