@@ -973,7 +973,7 @@
     {
       "name": "secops-pack",
       "source": "./msp-claude-plugins/secops-pack",
-      "description": "Security Operations \u2014 cross-vendor alert triage, containment playbooks, management-plane compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, and incident timelines across your EDR/MDR/SIEM and RMM stack.",
+      "description": "Security Operations \u2014 cross-vendor alert triage, containment playbooks, management-plane compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, cross-client exposure sweeps for exploited CVEs, and incident timelines across your EDR/MDR/SIEM and RMM stack.",
       "category": "workflow-pack",
       "tags": [
         "workflow-pack",
