@@ -208,7 +208,7 @@ be read back. Fields:
 | `pid` | Process id. For `svc` rows on Windows, the Procrun service name |
 | `path` | Path of the `java` binary, `-` when unknown. Quoted and truncated to 200 characters for display |
 | `path_id` | SHA-256 hex digest for stable comparison when display `path` collides. Linux hashes the exact raw path. Windows `proc`/`disk` rows hash `Get-CanonicalPathKey` (on-disk casing when every segment resolves); Procrun `svc` rows hash `procrun:<service-name>` so the id stays stable if `JavaHome` is missing or deleted. `unknown` when the path is `-`, a filesystem path cannot be resolved, or no hash tool is available |
-| `fs_path_id` | Filesystem path hash for cross-source matching. Equals `path_id` on Linux and on Windows `proc`/`disk` rows. On Windows `svc` rows, `Get-PathId` of the resolved `java.exe` path (`unknown` when it does not resolve), while `path_id` stays the Procrun service hash. Step 8 matches non-unknown `fs_path_id` first, then non-unknown `path_id`; `unknown` never matches |
+| `fs_path_id` | Filesystem path hash for cross-source matching. Equals `path_id` on Linux and on Windows `proc`/`disk` rows. On Windows `svc` rows, `Get-PathId` of the resolved `java.exe` path (`unknown` when it does not resolve), while `path_id` stays the Procrun service hash. Step 8 matches non-unknown `fs_path_id` first; non-unknown `path_id` is only a fallback when a filesystem identity is unresolved; `unknown` never matches |
 | `ver`, `runtime_ver`, `vendor` | `JAVA_VERSION`, `JAVA_RUNTIME_VERSION`, and `IMPLEMENTOR` from the `release` file, each `unknown` when not readable. Quoted |
 | `restart_pending` | `yes` when the running JVM's binary or its `libjvm.so` has been replaced on disk (Linux, including `jsvc` rows). Then `ver` is the new build on disk, not the one running, or `unknown` when the old JDK folder was removed. `unknown` on Windows |
 | `mitigation` | `intrinsic_off`, `avx_cap`, `none`, or `unknown`. `unknown` covers disk rows, any row with an `@argfile`, Linux rows whose `/proc/<pid>/environ` is unreadable, and Windows `proc` rows (the script cannot read the target process environment, so command-line-only flags are not treated as effective). Windows `svc` rows report `configured_intrinsic_off` or `configured_avx_cap` when the flag is only in the Procrun registry options: the running JVM may not have it until the service restarts, so these rows are not treated as mitigated. Confirm with `jcmd <pid> VM.flags` after a restart |
@@ -303,7 +303,7 @@ jvm_argv() {
     NR == 1 { next }
     /^@/ { print; exit }
     skip { skip = 0; next }
-    /^(-cp|-classpath|--class-path|-p|--module-path|--add-modules|--add-opens|--add-exports|--add-reads|--limit-modules|--patch-module|--upgrade-module-path|--source)$/ { skip = 1; print; next }
+    /^(-cp|-classpath|--class-path|-p|--module-path|--add-modules|--add-opens|--add-exports|--add-reads|--limit-modules|--patch-module|--upgrade-module-path|--source|--enable-native-access)$/ { skip = 1; print; next }
     /^-/ && !/^(-jar|-m|--module)$/ { print; next }
     { exit }
   '
@@ -318,7 +318,7 @@ jsvc_argv() {
     NR == 1 { next }
     /^@/ { print; exit }
     skip { skip = 0; print; next }
-    /^(-cp|-classpath|-home|-java-home|-jvm|-user|-wait|-pidfile|-cwd|-outfile|-errfile|-procname|-restarts)$/ { skip = 1; print; next }
+    /^(-cp|-classpath|-home|-java-home|-jvm|-user|-wait|-pidfile|-cwd|-outfile|-errfile|-procname|-restarts|-umask)$/ { skip = 1; print; next }
     /^-/ { print; next }
     { exit }
   '

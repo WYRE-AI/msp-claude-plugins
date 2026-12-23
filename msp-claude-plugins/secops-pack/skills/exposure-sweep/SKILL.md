@@ -280,13 +280,23 @@ each current installation belong to at most one pair). Match filesystem
 identity first, never matching `unknown`: (1) exact non-unknown
 `fs_path_id` equals `fs_path_id`, breaking ties by `path_id`, then
 display `path`, then row order; (2) exact non-unknown `path_id` equals
-`path_id` (so a Procrun service whose `JavaHome` cannot be resolved still
-pairs on its service `path_id`), then display `path`, then row order.
-When neither id is usable, fall back to the full install path (not the
-truncated display `path`). Report every unpaired prior installation as
-**Not seen**, never as fixed or remediated, and never match it to a
-different JVM. Apply device-level pairing only when each run has exactly
-one installation on the device. When that pair has different known
+`path_id` only as a fallback when at least one side's `fs_path_id` is
+`unknown` or absent (so a Procrun service whose `JavaHome` cannot be
+resolved still pairs on its service `path_id`), then display `path`, then
+row order. When both sides have known `fs_path_id` values that differ,
+do not pair them by service `path_id`; report the replacement without
+pairing those installations. When neither id is usable, fall back to the
+full install path (not the truncated display `path`). Report an unpaired
+prior installation as **Not seen** only when its installation identity
+is established (usable `fs_path_id` or `path_id`, or a usable full
+install path) and no current installation matches it; never report it as
+fixed or remediated, and never match it to a different JVM. When
+installation identity cannot be established (for example an unmatched
+prior row has unknown ids, or an unmatched current process on the same
+device also has an unknown id so it could still be that prior
+installation), report the observation as unresolved rather than **Not
+seen**. Apply device-level pairing only when each run has exactly one
+installation on the device. When that pair has different known
 identifiers, report the prior and current paths as a path change; do not
 describe the prior installation as patched in place. When `path` is `-`
 and both `path_id` and `fs_path_id` are `unknown`, compare by device
@@ -297,7 +307,8 @@ identifier and do not infer a second installation.
 | Fixed since last run | Status is now Fixed: running build confirmed at or above the fixed build, with no restart pending |
 | Still affected | Same status; report age and the open ticket |
 | Newly affected | New device, or an advisory update widened the range |
-| Not seen | Absent this run. Report as not seen, never as remediated |
+| Not seen | Absent this run, with an established installation identity and no current match. Report as not seen, never as remediated |
+| Unresolved | Installation identity cannot be established (unknown ids, or an unmatched unknown current process on the same device could still be the prior installation). Do not report as **Not seen** |
 | Status regressed | For example a mitigation flag no longer confirmed |
 
 Check each open ticket id against the PSA with a discovered ticket read
