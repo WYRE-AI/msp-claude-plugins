@@ -207,7 +207,7 @@ be read back. Fields:
 | `src` | `proc` (running `java`), `jsvc` or `svc` (a service that hosts the JVM in-process), or `disk` (found on disk, not running) |
 | `pid` | Process id. For `svc` rows on Windows, the Procrun service name |
 | `path` | Path of the `java` binary, `-` when unknown. Quoted and truncated to 200 characters for display |
-| `path_id` | SHA-256 hex digest for stable comparison when display `path` collides. Linux hashes the exact raw path; Windows hashes `Get-CanonicalPathKey` (on-disk casing when the path exists). `unknown` when the path is `-` or no hash tool is available |
+| `path_id` | SHA-256 hex digest for stable comparison when display `path` collides. Linux hashes the exact raw path. Windows `proc`/`disk` rows hash `Get-CanonicalPathKey` (on-disk casing when every segment resolves); Procrun `svc` rows hash `procrun:<service-name>` so the id stays stable if `JavaHome` is missing or deleted. `unknown` when the path is `-`, a filesystem path cannot be resolved, or no hash tool is available |
 | `ver`, `runtime_ver`, `vendor` | `JAVA_VERSION`, `JAVA_RUNTIME_VERSION`, and `IMPLEMENTOR` from the `release` file, each `unknown` when not readable. Quoted |
 | `restart_pending` | `yes` when the running JVM's binary or its `libjvm.so` has been replaced on disk (Linux, including `jsvc` rows). Then `ver` is the new build on disk, not the one running, or `unknown` when the old JDK folder was removed. `unknown` on Windows |
 | `mitigation` | `intrinsic_off`, `avx_cap`, `none`, or `unknown`. `unknown` covers disk rows, any row with an `@argfile`, Linux rows whose `/proc/<pid>/environ` is unreadable, and Windows `proc` rows (the script cannot read the target process environment, so command-line-only flags are not treated as effective). Windows `svc` rows report `configured_intrinsic_off` or `configured_avx_cap` when the flag is only in the Procrun registry options: the running JVM may not have it until the service restarts, so these rows are not treated as mitigated. Confirm with `jcmd <pid> VM.flags` after a restart |
@@ -381,17 +381,18 @@ function Get-CleanText([string]$text, [int]$max) {
 
 # Case-aware Windows path identity for path_id and dedupe. Same key for C:\Foo and c:\foo on
 # case-insensitive volumes; distinct App vs app when both exist on a case-sensitive NTFS directory.
+# Returns $null when any segment is missing, inaccessible, or contains * / ? (do not synthesize an id).
 function Get-CanonicalPathKey([string]$Path) {
     if ([string]::IsNullOrWhiteSpace($Path) -or $Path -eq '-') { return $Path }
     $full = $null
     try {
         $full = [System.IO.Path]::GetFullPath($Path.Trim())
     } catch {
-        return $Path.ToLowerInvariant()
+        return $null
     }
     $sep = [System.IO.Path]::DirectorySeparatorChar
     $root = [System.IO.Path]::GetPathRoot($full)
-    if ([string]::IsNullOrEmpty($root)) { return $full.ToLowerInvariant() }
+    if ([string]::IsNullOrEmpty($root)) { return $null }
     if ($root.Length -ge 2 -and $root[1] -eq [char]':') {
         $root = [char]::ToUpperInvariant($root[0]).ToString() + $root.Substring(1)
     }
@@ -403,27 +404,24 @@ function Get-CanonicalPathKey([string]$Path) {
     $cur = $root
     $out = New-Object System.Text.StringBuilder
     [void]$out.Append($root)
-    $fallback = $false
     foreach ($seg in $segments) {
+        if ($seg.IndexOfAny([char[]]@([char]'*', [char]'?')) -ge 0) { return $null }
         $name = $null
-        if (-not $fallback) {
-            try {
-                $infos = ([System.IO.DirectoryInfo]::new($cur)).GetFileSystemInfos($seg)
-                if ($infos -and $infos.Length -eq 1) {
-                    $name = $infos[0].Name
-                } elseif ($infos -and $infos.Length -gt 1) {
-                    $exact = $null
-                    foreach ($info in $infos) {
-                        if ($info.Name -ceq $seg) { $exact = $info; break }
-                    }
-                    if ($exact) { $name = $exact.Name } else { $name = $infos[0].Name }
+        try {
+            $infos = ([System.IO.DirectoryInfo]::new($cur)).GetFileSystemInfos($seg)
+            if ($infos -and $infos.Length -eq 1) {
+                $name = $infos[0].Name
+            } elseif ($infos -and $infos.Length -gt 1) {
+                $exact = $null
+                foreach ($info in $infos) {
+                    if ($info.Name -ceq $seg) { $exact = $info; break }
                 }
-            } catch {
-                $name = $null
+                if ($exact) { $name = $exact.Name } else { $name = $infos[0].Name }
             }
-            if ($null -eq $name) { $fallback = $true }
+        } catch {
+            return $null
         }
-        if ($fallback) { $name = $seg.ToLowerInvariant() }
+        if ($null -eq $name) { return $null }
         if ($out[$out.Length - 1] -ne $sep) { [void]$out.Append($sep) }
         [void]$out.Append($name)
         $cur = $out.ToString()
@@ -431,10 +429,9 @@ function Get-CanonicalPathKey([string]$Path) {
     $out.ToString()
 }
 
-# SHA-256 of the canonical path key (not the truncated display path).
-function Get-PathId([string]$rawPath) {
-    if ([string]::IsNullOrWhiteSpace($rawPath) -or $rawPath -eq '-') { return 'unknown' }
-    $key = Get-CanonicalPathKey $rawPath
+# SHA-256 of a stable identity string (UTF-8).
+function Get-HashId([string]$key) {
+    if ([string]::IsNullOrWhiteSpace($key)) { return 'unknown' }
     $sha = [System.Security.Cryptography.SHA256]::Create()
     try {
         $bytes = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($key))
@@ -442,6 +439,21 @@ function Get-PathId([string]$rawPath) {
     } finally {
         $sha.Dispose()
     }
+}
+
+# SHA-256 of the canonical path key (not the truncated display path). unknown when unresolvable.
+function Get-PathId([string]$rawPath) {
+    if ([string]::IsNullOrWhiteSpace($rawPath) -or $rawPath -eq '-') { return 'unknown' }
+    $key = Get-CanonicalPathKey $rawPath
+    if ($null -eq $key) { return 'unknown' }
+    Get-HashId $key
+}
+
+# Dedupe key: canonical when resolvable, otherwise the raw path (path_id stays unknown separately).
+function Get-DedupePathKey([string]$Path) {
+    $canon = Get-CanonicalPathKey $Path
+    if ($null -eq $canon) { return $Path }
+    $canon
 }
 
 # Windows has no simple flag read. Report the CPU model; map it to a generation by hand
@@ -495,13 +507,14 @@ function Get-JavaInfo([string]$path) {
     $values
 }
 
-function Add-Jvm([string]$source, $procId, [string]$path, [string]$mitigation) {
+function Add-Jvm([string]$source, $procId, [string]$path, [string]$mitigation, [string]$PathIdOverride = $null) {
     $info = Get-JavaInfo $path
+    $pathId = if ($PathIdOverride) { $PathIdOverride } else { Get-PathId $path }
     $row = 'EXPSWEEP-JAVA v1 ts={0} host={1} src={2} pid={3} path="{4}" path_id={5} ver="{6}" runtime_ver="{7}" vendor="{8}" restart_pending=unknown mitigation={9} arch={10} vbmi_cpu={11} cpu="{12}"' -f `
-        $ts, $hostName, $source, (Get-CleanText "$procId" 80), (Get-CleanText $path 200), (Get-PathId $path), `
+        $ts, $hostName, $source, (Get-CleanText "$procId" 80), (Get-CleanText $path 200), $pathId, `
         $info['JAVA_VERSION'], $info['JAVA_RUNTIME_VERSION'], $info['IMPLEMENTOR'], $mitigation, $arch, $vbmi, $cpu
     $script:rows.Add($row)
-    if ($path -ne '-') { [void]$script:seen.Add((Get-CanonicalPathKey $path)) }
+    if ($path -ne '-') { [void]$script:seen.Add((Get-DedupePathKey $path)) }
 }
 
 # Running JVMs: Windows cannot read the target process environment, so mitigation is unknown
@@ -549,7 +562,8 @@ foreach ($view in @([Microsoft.Win32.RegistryView]::Registry32, [Microsoft.Win32
                     $m = Get-Mitigation ($optList -join ' ') $true
                     if ($m -in 'intrinsic_off', 'avx_cap') { $m = "configured_$m" }
                     $seenSvc[$svcKeyName] = $true
-                    Add-Jvm 'svc' $svcName $exe $m
+                    # Service name is the stable identity: JavaHome may be missing, recased, or deleted.
+                    Add-Jvm 'svc' $svcName $exe $m (Get-HashId "procrun:$svcKeyName")
                 } finally {
                     if ($javaKey) { $javaKey.Dispose() }
                     if ($svcKey) { $svcKey.Dispose() }
@@ -564,20 +578,20 @@ foreach ($view in @([Microsoft.Win32.RegistryView]::Registry32, [Microsoft.Win32
 }
 
 # Installed and bundled JVMs on disk. Extend the root list for your app paths.
-# Include ProgramW6432 so 32-bit PowerShell still scans native 64-bit Program Files; dedupe via Get-CanonicalPathKey.
+# Include ProgramW6432 so 32-bit PowerShell still scans native 64-bit Program Files; dedupe via Get-DedupePathKey.
 $seenRoots = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
 $roots = @()
 foreach ($candidate in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramW6432, $env:ProgramData)) {
     if (-not $candidate) { continue }
     if (-not (Test-Path -LiteralPath $candidate -PathType Container)) { continue }
     $full = [System.IO.Path]::GetFullPath($candidate)
-    if (-not $seenRoots.Add((Get-CanonicalPathKey $full))) { continue }
+    if (-not $seenRoots.Add((Get-DedupePathKey $full))) { continue }
     $roots += $full
 }
 $scanErr = @()
 foreach ($root in $roots) {
     Get-ChildItem -LiteralPath $root -Recurse -Filter java.exe -File -ErrorVariable +scanErr | ForEach-Object {
-        if ($_.Directory.Name -eq 'bin' -and -not $seen.Contains((Get-CanonicalPathKey $_.FullName))) {
+        if ($_.Directory.Name -eq 'bin' -and -not $seen.Contains((Get-DedupePathKey $_.FullName))) {
             Add-Jvm 'disk' '-' $_.FullName 'unknown'
         }
     }
