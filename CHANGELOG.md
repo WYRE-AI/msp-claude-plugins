@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`@wyre-ai/mcp-clef-guardrails` replaces `@wyre-ai/mcp-jev-guardrails`.** Migrates the shared MCP tool-call guardrails library from TypeSafe/Jev (`@typesafe-ai/sdk`) to Cloudflare Workers AI Clef (`@cf/cloudflare/clef`). Package path is now `packages/mcp-clef-guardrails`. Question map and `decide()` thresholds are unchanged; the client calls the Workers AI REST System One endpoint with `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` (or `CLOUDFLARE_AUTH_TOKEN`). No TypeSafe/Jev dependency remains.
+
 ### Added
 
 - **Marketplace 1.59.0, `m365` 0.3.0: three multi-tenant skills ([WYREAI-785](https://linear.app/wyre-ai/issue/WYREAI-785), [WYREAI-1575](https://linear.app/wyre-ai/issue/WYREAI-1575), [WYREAI-766](https://linear.app/wyre-ai/issue/WYREAI-766)).** All three are read-only and discovery-first, use only tools that exist in Conduit today (`cipp_*`, `microsoft_graph_*`, `cipp-official` `ListGraphRequest`, `pax8-*`), and leave every change to the operator.
