@@ -210,28 +210,29 @@ blanket approval, and never add notes, change status, or close anything.
 
 Fill cells only from reads or operator input.
 
-For software runtime rows that Step 8 will regroup, retain enough fields
-for a later run to apply the Step 8 grouping rule and preserve each
-process's or service's status. Either (a) keep `src`, `path_id`,
-`fs_path_id`, per-process or per-service evidence (`pid`, `mitigation`,
-`restart_pending`, and that row's Step 3 status), host-level scan
-coverage (`scan_errors` from the EXPSWEEP-JAVA summary line, plus which
-roots were searched or other evidence that a prior location was actually
-under a scanned root), and when available an untruncated install path
-recorded from another source (the EXPSWEEP-JAVA display `path` is
-truncated to 200 characters and is not a full install path), or (b) keep a
-complete raw inventory snapshot from the same run that retains
-source-qualified client and device IDs, each row's Step 3 status, and
-any operator confirmation of a running build alongside the raw script
-lines (for example the full EXPSWEEP-JAVA v1 JVM lines plus the summary
-line with `scan_errors`, each tagged with client id/name, device
-id/name/source tool, `status`, and `running_build_confirmed` when the
-operator confirmed the running build). Later runs must use that recorded
-historical classification and confirmation directly rather than
-inferring them from raw script lines alone. Without one of those, treat
-the next run as a baseline and do not produce a Step 8 diff. A Procrun
-row with `fs_path_id=unknown` and only the truncated display path must
-not be paired later by its `procrun:<service-name>` `path_id` alone;
+For software runtime rows that Step 8 will regroup, retain the same
+required fields whether you keep a sweep table or a raw snapshot: source-
+qualified client and device IDs; `src`; `path_id`; `fs_path_id`;
+per-process or per-service evidence (`pid`, `mitigation`,
+`restart_pending`); that row's Step 3 status; the operator's
+running-build confirmation (`running_build_confirmed`, `yes`/`no`);
+host-level scan coverage (`scan_errors` from the EXPSWEEP-JAVA summary
+line, plus which roots were searched or other evidence that a prior
+location was actually under a scanned root); and when available an
+untruncated install path recorded from another source (the EXPSWEEP-JAVA
+display `path` is truncated to 200 characters and is not a full install
+path). Either (a) keep those fields in the sweep table, or (b) keep a
+complete raw inventory snapshot from the same run that retains them
+alongside the raw script lines (for example the full EXPSWEEP-JAVA v1
+JVM lines plus the summary line with `scan_errors`, each tagged with
+client id/name, device id/name/source tool, `status`, and
+`running_build_confirmed`). Later runs must use that recorded historical
+classification and confirmation directly rather than inferring them from
+raw script lines alone. If the prior sweep table or raw snapshot is
+missing `running_build_confirmed` or any other required Step 8 field,
+treat the next run as a baseline and do not produce a Step 8 diff. A
+Procrun row with `fs_path_id=unknown` and only the truncated display path
+must not be paired later by its `procrun:<service-name>` `path_id` alone;
 record an untruncated path from another source if one exists, otherwise
 Step 8 reports that row as **Unresolved**.
 
@@ -255,9 +256,10 @@ still come only from reads or operator input:
   "version_found": "17.0.10",
   "mitigation": "none",
   "restart_pending": "no",
+  "running_build_confirmed": "no",
   "scan_errors": 0,
   "status": "Affected, exposed",
-  "evidence": "src=proc pid=4217 vbmi_cpu=yes mitigation=none restart_pending=no scan_errors=0 fs_path_id match from EXPSWEEP-JAVA v1"
+  "evidence": "src=proc pid=4217 vbmi_cpu=yes mitigation=none restart_pending=no running_build_confirmed=no scan_errors=0 fs_path_id match from EXPSWEEP-JAVA v1"
 }
 ```
 
@@ -280,15 +282,18 @@ Incomplete coverage is not a finding of no exposure.
 ## Step 8: Re-run and diff
 
 Remediation tracking is a re-run, not a stored state. Ask the operator for
-the previous sweep table (with the Step 7 grouping fields) or another
-complete raw inventory snapshot from the last run (including
-source-qualified client and device IDs, each row's recorded Step 3
-status, and any operator confirmation of a running build). Ticket ids
-and a date alone are not enough: devices that had no ticket would never
-appear as **Not seen**. Without that prior inventory, treat this run as
-a baseline and do not produce a diff. With a prior inventory, use the
-recorded historical classification and confirmation directly for prior
-rows; do not re-infer prior Step 3 status from raw script lines alone.
+the previous sweep table (with the Step 7 required fields, including
+`running_build_confirmed`) or another complete raw inventory snapshot
+from the last run that retains the same required fields
+(source-qualified client and device IDs, each row's recorded Step 3
+status, and `running_build_confirmed`). Ticket ids and a date alone are
+not enough: devices that had no ticket would never appear as **Not
+seen**. Without that prior inventory, or if it lacks
+`running_build_confirmed` or any other required Step 8 field, treat this
+run as a baseline and do not produce a diff. With a complete prior
+inventory, use the recorded historical classification and confirmation
+directly for prior rows; do not re-infer prior Step 3 status from raw
+script lines alone.
 Then repeat Steps 2 and 3 for the current run and compare by client plus
 device identifier (serial or asset id for appliances, device id for
 hosts). Compare installations, not individual process or service
