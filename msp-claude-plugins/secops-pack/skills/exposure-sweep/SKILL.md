@@ -140,7 +140,7 @@ Give each device exactly one status:
 | Affected, exposed | Version in range and the exposure precondition is met or cannot be ruled out |
 | Affected, mitigated | Version in range, interim mitigation confirmed by evidence |
 | Affected, not exposed | Version in range, precondition ruled out by evidence (feature off, not reachable) |
-| Fixed | At or above the fixed build for its own branch, with the running build confirmed (`running_build_confirmed=yes`: for software runtimes, the operator confirmed the running JVM/build and restart state; for edge appliances, the operator confirmed the running firmware/build after upgrade or reboot) |
+| Fixed | At or above the fixed build for its own branch, with the running build confirmed (`running_build_confirmed` must be exactly `yes`: for software runtimes, the operator confirmed the running JVM/build and restart state; for edge appliances, the operator confirmed the running firmware/build after upgrade or reboot). Blank, `-`, or any value other than `yes`/`no` is treated as missing and never yields Fixed |
 | Not affected | Product, branch, or platform outside the advisory |
 | Version unverified | Product present, version missing or conflicting |
 | Not assessed | No readable source for the client |
@@ -214,11 +214,12 @@ Retain the same required fields for every row type whether you keep a
 sweep table or a raw snapshot. Common to all rows (edge appliance and
 software runtime): source-qualified client and device IDs; that row's
 Step 3 status; and the operator's running-build confirmation
-(`running_build_confirmed`, `yes`/`no`). On software runtime rows this
-confirms the running JVM/build and restart state; on edge-device rows it
-confirms the running firmware/build after upgrade or reboot. Software
-runtime rows that Step 8 will regroup also require: `src`; `path_id`;
-`fs_path_id`; per-process or per-service evidence (`pid`, `mitigation`,
+(`running_build_confirmed` must be exactly `yes` or `no`; blank, `-`, or
+any other value is missing). On software runtime rows this confirms the
+running JVM/build and restart state; on edge-device rows it confirms the
+running firmware/build after upgrade or reboot. Software runtime rows
+that Step 8 will regroup also require: `src`; `path_id`; `fs_path_id`;
+per-process or per-service evidence (`pid`, `mitigation`,
 `restart_pending`); host-level scan coverage (`scan_errors` from the
 EXPSWEEP-JAVA summary line, plus which roots were searched or other
 evidence that a prior location was actually under a scanned root); and
@@ -234,10 +235,11 @@ id/name/source tool, `status`, and `running_build_confirmed`). Later
 runs must use that recorded historical classification and confirmation
 directly rather than inferring them from raw script lines alone. If the
 prior sweep table or raw snapshot is missing a field required for that
-row type (`running_build_confirmed` on every row; runtime-only fields
-only on software runtime rows), treat the next run as a baseline and do
-not produce a Step 8 diff. Missing runtime-only fields on a complete
-edge-device sweep do not force a baseline. A Procrun row with
+row type (`running_build_confirmed` on every row, including when blank,
+`-`, or not `yes`/`no`; runtime-only fields only on software runtime
+rows), treat the next run as a baseline and do not produce a Step 8
+diff. Missing runtime-only fields on a complete edge-device sweep do not
+force a baseline. A Procrun row with
 `fs_path_id=unknown` and only the truncated display path must not be
 paired later by its `procrun:<service-name>` `path_id` alone; record an
 untruncated path from another source if one exists, otherwise Step 8
@@ -303,16 +305,24 @@ same fields (source-qualified client and device IDs, each row's recorded
 Step 3 status, and `running_build_confirmed`; plus software-runtime-only
 fields only on software runtime rows). Ticket ids and a date alone are
 not enough: devices that had no ticket would never appear as **Not
-seen**. Without that prior inventory, or if a prior row is missing a
-field required for its row type, treat this run as a baseline and do not
+seen**. Without that prior inventory, or if a prior row is missing a field
+required for its row type (including `running_build_confirmed` blank,
+`-`, or not exactly `yes`/`no`), treat this run as a baseline and do not
 produce a diff. Missing software-runtime-only fields on edge-device rows
 must not force a baseline. With a complete prior inventory, use the
 recorded historical classification and confirmation directly for prior
 rows; do not re-infer prior Step 3 status from raw script lines alone.
 Then repeat Steps 2 and 3 for the current run and compare by client plus
 device identifier (serial or asset id for appliances, device id for
-hosts). For software runtime hosts with more than one installation,
-compare installations, not individual process or service rows. Before pairing, group prior and current `proc`, `jsvc`, and `svc`
+hosts). Key edge-device rows on their source-qualified device identifier
+(`client_id` plus `device_id` / source-qualified device id). Report a
+prior edge appliance as **Not seen** only when a coverage check confirms
+that the device (or its source, tenant, or management scope) was queried
+and in scope for the current run with no collection or connector errors
+blocking that scope; otherwise report **Unresolved**. **Not seen** never
+means remediated. For software runtime hosts with more than one
+installation, compare installations, not individual process or service
+rows. Before pairing, group prior and current `proc`, `jsvc`, and `svc`
 rows that share an identity on the same device: use `fs_path_id` when it
 is present and not `unknown`; otherwise use `path_id` when it is present
 and not `unknown` (a Procrun `procrun:<service-name>` `path_id` groups
@@ -379,11 +389,11 @@ infer a second installation.
 
 | Change | Meaning |
 |--------|---------|
-| Fixed since last run | Status is now Fixed: running build confirmed at or above the fixed build, with no restart pending, and no current unknown-identity row on the same device may still use that installation |
+| Fixed since last run | Status is now Fixed: `running_build_confirmed=yes`, at or above the fixed build, with no restart pending on software runtimes, and no current unknown-identity row on the same device may still use that installation. Blank/`-`/non-`yes`/`no` confirmation never yields Fixed |
 | Still affected | Same status; report age and the open ticket |
 | Newly affected | New device, or an advisory update widened the range |
-| Not seen | Absent this run, with an established filesystem identity, no current match, no current unknown-filesystem-identity row on that device that could still represent it (paired or not), and confirmed scan coverage of the prior location under a searched root with no errors there. Report as not seen, never as remediated. A Procrun service `path_id` or truncated display path alone is not enough |
-| Unresolved | Filesystem identity cannot be established (including Procrun with `fs_path_id=unknown` and only a truncated path), a current unknown-identity row may still use the installation, or scan coverage of the prior location is incomplete or unconfirmed. Do not report as **Not seen** or **Fixed since last run** |
+| Not seen | Software runtimes: absent this run, with an established filesystem identity, no current match, no current unknown-filesystem-identity row on that device that could still represent it (paired or not), and confirmed scan coverage of the prior location under a searched root with no errors there. Edge appliances: absent this run, keyed by source-qualified device id, with coverage confirming the device or its source/tenant/management scope was queried and in scope without collection/connector errors. Never remediated. A Procrun service `path_id` or truncated display path alone is not enough |
+| Unresolved | Software runtimes: filesystem identity cannot be established (including Procrun with `fs_path_id=unknown` and only a truncated path), a current unknown-identity row may still use the installation, or scan coverage of the prior location is incomplete or unconfirmed. Edge appliances: coverage of the device or its source/tenant/management scope is incomplete or blocked. Do not report as **Not seen** or **Fixed since last run** |
 | Status regressed | For example a mitigation flag no longer confirmed |
 
 Check each open ticket id against the PSA with a discovered ticket read
