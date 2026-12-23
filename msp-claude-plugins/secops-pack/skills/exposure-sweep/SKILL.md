@@ -220,14 +220,16 @@ roots were searched or other evidence that a prior location was actually
 under a scanned root), and when available an untruncated install path
 recorded from another source (the EXPSWEEP-JAVA display `path` is
 truncated to 200 characters and is not a full install path), or (b) keep a
-complete raw inventory snapshot from the same run (for example the full
-EXPSWEEP-JAVA v1 JVM lines plus the summary line with `scan_errors`) and
-use that as the prior inventory in Step 8. Without one of those, treat
-the next run as a baseline and do not produce a Step 8 diff. A Procrun
-row with `fs_path_id=unknown` and only the truncated display path must
-not be paired later by its `procrun:<service-name>` `path_id` alone;
-record an untruncated path from another source if one exists, otherwise
-Step 8 reports that row as **Unresolved**.
+complete raw inventory snapshot from the same run that retains
+source-qualified client and device IDs alongside the raw lines (for
+example the full EXPSWEEP-JAVA v1 JVM lines plus the summary line with
+`scan_errors`, each tagged with client id/name and device id/name/source
+tool) and use that as the prior inventory in Step 8. Without one of
+those, treat the next run as a baseline and do not produce a Step 8
+diff. A Procrun row with `fs_path_id=unknown` and only the truncated
+display path must not be paired later by its `procrun:<service-name>`
+`path_id` alone; record an untruncated path from another source if one
+exists, otherwise Step 8 reports that row as **Unresolved**.
 
 | Client | Device or host | Product | Install path | Source | Version found | Affected? | Exposed / internet-facing | Fixed build available | Compromise check | Ticket |
 |--------|----------------|---------|--------------|--------|---------------|-----------|---------------------------|-----------------------|------------------|--------|
@@ -251,8 +253,17 @@ still come only from reads or operator input:
   "restart_pending": "no",
   "scan_errors": 0,
   "status": "Affected, exposed",
-  "evidence": "src=proc pid=4217 vbmi_cpu=yes mitigation=none restart_pending=no scan_errors=0 path_id match from EXPSWEEP-JAVA v1"
+  "evidence": "src=proc pid=4217 vbmi_cpu=yes mitigation=none restart_pending=no scan_errors=0 fs_path_id match from EXPSWEEP-JAVA v1"
 }
+```
+
+Illustrative raw inventory snapshot fragment (fake data). Duplicate hostnames
+across clients need the source-qualified ids, not the hostname alone:
+
+```text
+client_id=cli-10042 client_name="Acme Corp" device_id=dev-7781 device_name=APP01 device_source=ncentral_get_device
+EXPSWEEP-JAVA v1 ts=2026-12-23T04:00:00Z host=APP01 src=proc pid=4217 path="/opt/apps/billing/jdk-17.0.10/bin/java" path_id=a3f1c9e8... fs_path_id=a3f1c9e8... ver="17.0.10" runtime_ver="17.0.10+7" vendor="Eclipse Adoptium" restart_pending=no mitigation=none arch=x86_64 vbmi_cpu=yes
+EXPSWEEP-JAVA v1 ts=2026-12-23T04:00:00Z host=APP01 summary jvms=1 scan_errors=0 arch=x86_64 vbmi_cpu=yes
 ```
 
 Below the table list, per client: sources read, pages completed, devices
