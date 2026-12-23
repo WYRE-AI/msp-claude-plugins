@@ -1,9 +1,20 @@
 # Liongard API Client Examples
 
+```javascript
+function getAuthHeaders(accessKeyId, accessKeySecret) {
+  const encodedKey = btoa(`${accessKeyId}:${accessKeySecret}`);
+
+  return {
+    'X-ROAR-API-KEY': encodedKey,
+    'Content-Type': 'application/json',
+  };
+}
+```
+
 ## Efficient Pagination Pattern
 
 ```javascript
-async function fetchAllItems(endpoint) {
+async function fetchAllItems(endpoint, instance, accessKeyId, accessKeySecret) {
   const allItems = [];
   let page = 1;
   let hasMore = true;
@@ -12,9 +23,7 @@ async function fetchAllItems(endpoint) {
     const response = await fetch(
       `https://${instance}.app.liongard.com/api/v1/${endpoint}?page=${page}&pageSize=500`,
       {
-        headers: {
-          'X-ROAR-API-KEY': process.env.LIONGARD_API_KEY
-        }
+        headers: getAuthHeaders(accessKeyId, accessKeySecret),
       }
     );
 
@@ -73,16 +82,15 @@ function sleep(ms) {
 ## Error Handling Pattern
 
 ```javascript
-async function handleLiongardRequest(endpoint, options = {}) {
-  const baseUrl = `https://${process.env.LIONGARD_INSTANCE}.app.liongard.com/api/v1`;
+async function handleLiongardRequest(endpoint, options = {}, instance, accessKeyId, accessKeySecret) {
+  const baseUrl = `https://${instance}.app.liongard.com/api/v1`;
 
   const response = await fetch(`${baseUrl}/${endpoint}`, {
     ...options,
     headers: {
-      'X-ROAR-API-KEY': process.env.LIONGARD_API_KEY,
-      'Content-Type': 'application/json',
-      ...options.headers
-    }
+      ...getAuthHeaders(accessKeyId, accessKeySecret),
+      ...options.headers,
+    },
   });
 
   if (!response.ok) {
@@ -90,7 +98,7 @@ async function handleLiongardRequest(endpoint, options = {}) {
 
     switch (response.status) {
       case 401:
-        throw new Error('Invalid API key. Check LIONGARD_API_KEY.');
+        throw new Error('Invalid API key. Check the Access Key ID and Secret.');
       case 403:
         throw new Error('Permission denied. Check API key permissions.');
       case 404:

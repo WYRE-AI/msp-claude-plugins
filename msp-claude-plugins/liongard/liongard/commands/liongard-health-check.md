@@ -10,53 +10,40 @@ Check Liongard API connectivity and return an overall system health summary incl
 
 ## Prerequisites
 
-- Valid Liongard API key configured
-- Liongard instance name configured
+- A configured Conduit Liongard connection, or a registered self-hosted gateway
+- Credentials are stored by Conduit or the gateway, not in local environment variables
 - User must have read permissions
+- `liongard_detections_list` requires the Conduit `admin` tier; a read-tier
+  operator should receive a partial summary when detections are denied
 
 ## Steps
 
 1. **Verify API connectivity**
-   - Call the environments count endpoint to confirm the API key is valid
-   ```bash
-   curl -s "https://${LIONGARD_INSTANCE}.app.liongard.com/api/v1/environments/count" \
-     -H "X-ROAR-API-KEY: ${LIONGARD_API_KEY}" \
-     -H "Content-Type: application/json"
-   ```
+   - Call `liongard_environments_count`
 
 2. **Get environment summary**
-   - Retrieve total environment count
-   - Count active vs inactive environments
-   ```bash
-   curl -s "https://${LIONGARD_INSTANCE}.app.liongard.com/api/v1/environments?page=1&pageSize=2000" \
-     -H "X-ROAR-API-KEY: ${LIONGARD_API_KEY}" \
-     -H "Content-Type: application/json"
-   ```
+   - Call `liongard_environments_list` with `page` and `pageSize`
+   - Summarize total, active, and inactive environments
 
 3. **Get agent status summary**
-   - List all agents and summarize online/offline counts
-   ```bash
-   curl -s "https://${LIONGARD_INSTANCE}.app.liongard.com/api/v1/agents?page=1&pageSize=2000" \
-     -H "X-ROAR-API-KEY: ${LIONGARD_API_KEY}" \
-     -H "Content-Type: application/json"
-   ```
+   - Call `liongard_agents_list` with `page` and `pageSize`
+   - Summarize online, offline, and error agent counts
 
-4. **Get recent detections count**
-   - Query detections from the last 24 hours
-   ```bash
-   curl -s -X POST "https://${LIONGARD_INSTANCE}.app.liongard.com/api/v1/detections" \
-     -H "X-ROAR-API-KEY: ${LIONGARD_API_KEY}" \
-     -H "Content-Type: application/json" \
-     -d '{
-       "Pagination": {"Page": 1, "PageSize": 1},
-       "conditions": [
-         {"path": "DetectedOn", "op": "gte", "value": "<24h_ago_iso>"},
-         {"path": "Status", "op": "eq", "value": "New"}
-       ]
-     }'
-   ```
+4. **Get recent detections**
+   - Call `liongard_detections_list` with `startDate`, `endDate`, and a filter
+     for the last 24 hours
+   - Use `page` and `pageSize`; loop while the response reports `HasMoreRows`
+   - Sum detections by severity across every returned page
 
 5. **Format results in a clear summary table**
+   - Display connectivity status
+   - Show environment counts
+   - Show agent online/offline breakdown
+   - Show detection summary by severity
+   - Label the detection breakdown as partial if the read-tier operator is denied
+     the admin-tier `liongard_detections_list` call
+
+6. **Format results in a clear summary table**
    - Display connectivity status
    - Show environment counts
    - Show agent online/offline breakdown
@@ -80,8 +67,7 @@ This command takes no parameters.
 Liongard Health Check
 =====================
 
-Connection:     OK (API key valid)
-Instance:       acmemsp.app.liongard.com
+Connection:     OK (Liongard MCP reachable)
 
 Environments
 --------------------------------------------
@@ -113,14 +99,14 @@ Liongard Health Check
 =====================
 
 Connection:     FAILED (401 Unauthorized)
-Instance:       acmemsp.app.liongard.com
 
-Error: Invalid API key. Please verify LIONGARD_API_KEY is correct.
+Error: Liongard authentication failed.
 
 Steps to resolve:
-1. Check that LIONGARD_API_KEY is set correctly
-2. Verify the key has not been revoked in Liongard Settings > Access Keys
-3. Confirm LIONGARD_INSTANCE matches your Liongard subdomain
+1. Verify the Conduit connection or self-hosted gateway credential is valid
+2. Verify the key has not been revoked in Liongard
+3. Generate a replacement token from **Profile > Account Settings > Access Tokens**
+   and update the Conduit connection or gateway
 ```
 
 ### Degraded Example
@@ -129,8 +115,8 @@ Steps to resolve:
 Liongard Health Check
 =====================
 
-Connection:     OK (API key valid)
-Instance:       acmemsp.app.liongard.com
+Connection:     OK (Liongard MCP reachable)
+Instance:       Connected through Liongard MCP
 
 Environments
 --------------------------------------------
@@ -155,6 +141,12 @@ Low:            7
 Status: DEGRADED - 7 offline agents, 3 critical detections
 ```
 
+### Admin Access Required
+
+If `liongard_detections_list` returns a permission error, produce a partial
+health summary. Report all available environment and agent data, mark the
+detection section as unavailable, and do not report `HEALTHY` from partial data.
+
 ## Error Handling
 
 ### Authentication Failed
@@ -164,11 +156,10 @@ Liongard Health Check: FAILED
 
 Error: Authentication failed (401 Unauthorized)
 
-Please verify your Liongard credentials:
-- LIONGARD_INSTANCE: Your instance subdomain
-- LIONGARD_API_KEY: Your API key
+Please verify the Conduit connection or self-hosted gateway credential.
 
-Obtain credentials from Liongard Settings > Access Keys.
+If the connection is valid, regenerate the Liongard token from
+**Profile > Account Settings > Access Tokens** and update the connection or gateway.
 ```
 
 ### Connection Error
@@ -193,7 +184,7 @@ Liongard Health Check: PARTIAL
 
 Warning: Rate limited during health check. Partial results shown.
 
-Connection:     OK
+Connection:     OK (Liongard MCP reachable)
 Environments:   150 total
 Agents:         (rate limited - try again in 30s)
 Detections:     (rate limited - try again in 30s)
