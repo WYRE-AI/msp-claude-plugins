@@ -208,6 +208,7 @@ be read back. Fields:
 | `pid` | Process id. For `svc` rows on Windows, the Procrun service name |
 | `path` | Path of the `java` binary, `-` when unknown. Quoted and truncated to 200 characters for display |
 | `path_id` | SHA-256 hex digest for stable comparison when display `path` collides. Linux hashes the exact raw path. Windows `proc`/`disk` rows hash `Get-CanonicalPathKey` (on-disk casing when every segment resolves); Procrun `svc` rows hash `procrun:<service-name>` so the id stays stable if `JavaHome` is missing or deleted. `unknown` when the path is `-`, a filesystem path cannot be resolved, or no hash tool is available |
+| `fs_path_id` | Filesystem path hash for cross-source matching. Equals `path_id` on Linux and on Windows `proc`/`disk` rows. On Windows `svc` rows, `Get-PathId` of the resolved `java.exe` path (`unknown` when it does not resolve), while `path_id` stays the Procrun service hash. Step 8 may match a prior row to a current row when `path_id` values match, or when either side's `fs_path_id` equals the other side's `path_id` or `fs_path_id`; `unknown` never matches |
 | `ver`, `runtime_ver`, `vendor` | `JAVA_VERSION`, `JAVA_RUNTIME_VERSION`, and `IMPLEMENTOR` from the `release` file, each `unknown` when not readable. Quoted |
 | `restart_pending` | `yes` when the running JVM's binary or its `libjvm.so` has been replaced on disk (Linux, including `jsvc` rows). Then `ver` is the new build on disk, not the one running, or `unknown` when the old JDK folder was removed. `unknown` on Windows |
 | `mitigation` | `intrinsic_off`, `avx_cap`, `none`, or `unknown`. `unknown` covers disk rows, any row with an `@argfile`, Linux rows whose `/proc/<pid>/environ` is unreadable, and Windows `proc` rows (the script cannot read the target process environment, so command-line-only flags are not treated as effective). Windows `svc` rows report `configured_intrinsic_off` or `configured_avx_cap` when the flag is only in the Procrun registry options: the running JVM may not have it until the service restarts, so these rows are not treated as mitigated. Confirm with `jcmd <pid> VM.flags` after a restart |
@@ -286,11 +287,26 @@ report() { # source pid path mitigation restart_pending
   rtv=$(release JAVA_RUNTIME_VERSION "$jh")
   vendor=$(release IMPLEMENTOR "$jh")
   pidhash=$(path_id "$3")
-  printf 'EXPSWEEP-JAVA v1 ts=%s host=%s src=%s pid=%s path="%s" path_id=%s ver="%s" runtime_ver="%s" vendor="%s" restart_pending=%s mitigation=%s arch=%s vbmi_cpu=%s\n' \
-    "$ts" "$host" "$1" "${2:--}" "$(printf '%s' "$3" | clean 200)" "$pidhash" \
+  # Linux has no separate service identity: fs_path_id equals path_id for schema parity with Windows.
+  printf 'EXPSWEEP-JAVA v1 ts=%s host=%s src=%s pid=%s path="%s" path_id=%s fs_path_id=%s ver="%s" runtime_ver="%s" vendor="%s" restart_pending=%s mitigation=%s arch=%s vbmi_cpu=%s\n' \
+    "$ts" "$host" "$1" "${2:--}" "$(printf '%s' "$3" | clean 200)" "$pidhash" "$pidhash" \
     "${ver:-unknown}" "${rtv:-unknown}" "${vendor:-unknown}" "$5" "$4" "$arch" "$vbmi"
   seen="$seen$3 "
   n=$((n + 1))
+}
+
+# JVM options from /proc/<pid>/cmdline, one per line. Skip argv[0]. Stop before the main class,
+# -jar, -m, or --module target. Skip the separate value of options that take one. Keep an
+# @argfile token so mitigation reports unknown. Used for proc rows only; jsvc keeps a flattened scan.
+jvm_argv() {
+  tr '\0' '\n' <"$1/cmdline" 2>/dev/null | awk '
+    NR == 1 { next }
+    skip { skip = 0; next }
+    /^@/ { print; exit }
+    /^(-cp|-classpath|--class-path|-p|--module-path|--add-modules|--add-opens|--add-exports|--add-reads|--limit-modules|--patch-module|--upgrade-module-path)$/ { skip = 1; print; next }
+    /^-/ && !/^(-jar|-m|--module)$/ { print; next }
+    { exit }
+  '
 }
 
 # Running JVMs first: the command line shows whether the intrinsic was switched off.
@@ -315,10 +331,12 @@ for p in /proc/[0-9]*; do
   # returns only the value, without the variable name. An unreadable environ can hide a
   # later-enabling _JAVA_OPTIONS, so do not infer mitigation from the command line alone.
   cmdline=$(tr '\0' ' ' <"$p/cmdline" 2>/dev/null)
+  jvmargs=$cmdline
+  if [ "$src" = proc ]; then jvmargs=$(jvm_argv "$p" | tr '\n' ' '); fi
   if ! [ -r "$p/environ" ]; then
     mit=unknown
   else
-    opts="$(envvar "$p" JAVA_TOOL_OPTIONS) $(envvar "$p" JDK_JAVA_OPTIONS) $cmdline $(envvar "$p" _JAVA_OPTIONS)"
+    opts="$(envvar "$p" JAVA_TOOL_OPTIONS) $(envvar "$p" JDK_JAVA_OPTIONS) $jvmargs $(envvar "$p" _JAVA_OPTIONS)"
     mit=$(mitigation "$opts")
   fi
   report "$src" "${p#/proc/}" "$path" "$mit" "$pending"
@@ -509,9 +527,10 @@ function Get-JavaInfo([string]$path) {
 
 function Add-Jvm([string]$source, $procId, [string]$path, [string]$mitigation, [string]$PathIdOverride = $null) {
     $info = Get-JavaInfo $path
-    $pathId = if ($PathIdOverride) { $PathIdOverride } else { Get-PathId $path }
-    $row = 'EXPSWEEP-JAVA v1 ts={0} host={1} src={2} pid={3} path="{4}" path_id={5} ver="{6}" runtime_ver="{7}" vendor="{8}" restart_pending=unknown mitigation={9} arch={10} vbmi_cpu={11} cpu="{12}"' -f `
-        $ts, $hostName, $source, (Get-CleanText "$procId" 80), (Get-CleanText $path 200), $pathId, `
+    $fsPathId = Get-PathId $path
+    $pathId = if ($PathIdOverride) { $PathIdOverride } else { $fsPathId }
+    $row = 'EXPSWEEP-JAVA v1 ts={0} host={1} src={2} pid={3} path="{4}" path_id={5} fs_path_id={6} ver="{7}" runtime_ver="{8}" vendor="{9}" restart_pending=unknown mitigation={10} arch={11} vbmi_cpu={12} cpu="{13}"' -f `
+        $ts, $hostName, $source, (Get-CleanText "$procId" 80), (Get-CleanText $path 200), $pathId, $fsPathId, `
         $info['JAVA_VERSION'], $info['JAVA_RUNTIME_VERSION'], $info['IMPLEMENTOR'], $mitigation, $arch, $vbmi, $cpu
     $script:rows.Add($row)
     if ($path -ne '-') { [void]$script:seen.Add((Get-DedupePathKey $path)) }
