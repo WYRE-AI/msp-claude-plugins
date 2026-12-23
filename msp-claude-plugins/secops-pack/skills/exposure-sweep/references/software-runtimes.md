@@ -301,9 +301,9 @@ report() { # source pid path mitigation restart_pending
 jvm_argv() {
   tr '\0' '\n' <"$1/cmdline" 2>/dev/null | awk '
     NR == 1 { next }
-    skip { skip = 0; next }
     /^@/ { print; exit }
-    /^(-cp|-classpath|--class-path|-p|--module-path|--add-modules|--add-opens|--add-exports|--add-reads|--limit-modules|--patch-module|--upgrade-module-path)$/ { skip = 1; print; next }
+    skip { skip = 0; next }
+    /^(-cp|-classpath|--class-path|-p|--module-path|--add-modules|--add-opens|--add-exports|--add-reads|--limit-modules|--patch-module|--upgrade-module-path|--source)$/ { skip = 1; print; next }
     /^-/ && !/^(-jar|-m|--module)$/ { print; next }
     { exit }
   '

@@ -245,16 +245,18 @@ treat this run as a baseline and do not produce a diff. With it, repeat
 Steps 2 and 3 and compare by client plus device identifier (serial or
 asset id for appliances, device id for hosts). For a host with more than
 one software installation, key the comparison by client, device
-identifier, and installation identity: treat a prior and current row as
-the same installation when their `path_id` values match, or when
-`fs_path_id` on one row equals the other row's `path_id` or `fs_path_id`.
-`unknown` never matches, and each prior row matches at most one current
-row. When neither id is usable, fall back to the full install path (not
-the truncated display `path`). A removed installation is reported as
-**Not seen**, not matched to another JVM. For a single installation,
-retain the existing device-level comparison. When `path` is `-` and both
-`path_id` and `fs_path_id` are `unknown`, compare by device identifier
-and do not infer a second installation.
+identifier, and installation identity with a strictly one-to-one pairing
+(each prior row and each current row belong to at most one pair). Match
+in this fixed order, never matching `unknown`: (1) exact `path_id`
+equals `path_id`; (2) `fs_path_id` equals the other row's `path_id` or
+`fs_path_id`, preferring exact `fs_path_id` = `fs_path_id` before
+cross-field matches, then breaking remaining ties by display `path`, then
+by row order. When neither id is usable, fall back to the full install
+path (not the truncated display `path`). A removed installation is
+reported as **Not seen**, not matched to another JVM. For a single
+installation, retain the existing device-level comparison. When `path`
+is `-` and both `path_id` and `fs_path_id` are `unknown`, compare by
+device identifier and do not infer a second installation.
 
 | Change | Meaning |
 |--------|---------|
