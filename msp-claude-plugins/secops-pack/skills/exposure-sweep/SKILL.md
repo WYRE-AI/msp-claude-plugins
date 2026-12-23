@@ -214,14 +214,20 @@ For software runtime rows that Step 8 will regroup, retain enough fields
 for a later run to apply the Step 8 grouping rule and preserve each
 process's or service's status. Either (a) keep `src`, `path_id`,
 `fs_path_id`, per-process or per-service evidence (`pid`, `mitigation`,
-`restart_pending`, and that row's Step 3 status), and host-level scan
-coverage (`scan_errors` from the EXPSWEEP-JAVA summary line, or an
-equivalent note that the prior location was fully readable) in the sweep
-table, or (b) keep a complete raw inventory snapshot from the same run
-(for example the full EXPSWEEP-JAVA v1 JVM lines plus the summary line
-with `scan_errors`) and use that as the prior inventory in Step 8.
-Without one of those, treat the next run as a baseline and do not
-produce a Step 8 diff.
+`restart_pending`, and that row's Step 3 status), host-level scan
+coverage (`scan_errors` from the EXPSWEEP-JAVA summary line, plus which
+roots were searched or other evidence that a prior location was actually
+under a scanned root), and when available an untruncated install path
+recorded from another source (the EXPSWEEP-JAVA display `path` is
+truncated to 200 characters and is not a full install path), or (b) keep a
+complete raw inventory snapshot from the same run (for example the full
+EXPSWEEP-JAVA v1 JVM lines plus the summary line with `scan_errors`) and
+use that as the prior inventory in Step 8. Without one of those, treat
+the next run as a baseline and do not produce a Step 8 diff. A Procrun
+row with `fs_path_id=unknown` and only the truncated display path must
+not be paired later by its `procrun:<service-name>` `path_id` alone;
+record an untruncated path from another source if one exists, otherwise
+Step 8 reports that row as **Unresolved**.
 
 | Client | Device or host | Product | Install path | Source | Version found | Affected? | Exposed / internet-facing | Fixed build available | Compromise check | Ticket |
 |--------|----------------|---------|--------------|--------|---------------|-----------|---------------------------|-----------------------|------------------|--------|
@@ -288,39 +294,39 @@ the same install. Pair prior and current installation records with a
 strictly one-to-one pairing (each prior installation and each current
 installation belong to at most one pair). Match filesystem identity
 first, never matching `unknown`: (1) exact non-unknown `fs_path_id`
-equals `fs_path_id`, breaking ties by `path_id`, then display `path`,
-then row order; (2) when `fs_path_id` is `unknown` or absent on either
-side, compare usable full install paths (not the truncated display
-`path`) before any service-ID fallback; (3) exact non-unknown `path_id`
-equals `path_id` only as a last fallback when the installation path is
-genuinely unresolved (neither a usable `fs_path_id` nor a usable full
-install path is established on at least one side), so a Procrun service
-whose path cannot be resolved may still pair on its service `path_id`,
-then display `path`, then row order. When both sides have known
-`fs_path_id` values that differ, do not pair them by service `path_id`.
-Exception: if each run has exactly one installation on the device and
-those known `fs_path_id` values differ, pair them at the device level
-and report a path change (not an in-place patch); that is the only case
-where differing known filesystem identities are paired. Treat a Procrun
-service `path_id` (`procrun:<service-name>`) as a service identity, not
-an installation identity: it may still be used in the service-ID
-fallback above to keep the same unresolved service paired across runs,
-but it does not establish that an installation disappeared. Report an
+equals `fs_path_id`, breaking ties by display `path`, then row order;
+(2) when `fs_path_id` is `unknown` or absent on either side, pair only
+on an untruncated full install path that was actually recorded (from
+another source or an inventory that kept the full path). The EXPSWEEP-JAVA
+display `path` is truncated to 200 characters and must not be treated as
+that full path. Never pair a Procrun row by its `procrun:<service-name>`
+`path_id` alone when `fs_path_id` is `unknown` and no untruncated install
+path was recorded; report that observation as **Unresolved**. When both
+sides have known `fs_path_id` values that differ, do not pair them by
+service `path_id`. Exception: if each run has exactly one installation
+on the device and those known `fs_path_id` values differ, pair them at
+the device level and report a path change (not an in-place patch); that
+is the only case where differing known filesystem identities are paired.
+Treat a Procrun service `path_id` (`procrun:<service-name>`) as a service
+identity used only to group members of the same unresolved service
+within a run, not as an installation identity across runs. Report an
 unpaired prior installation as **Not seen** only when its filesystem
-identity is established (usable non-unknown `fs_path_id`, or a usable
-full install path when `fs_path_id` is `unknown`), no current
-installation matches it, the device has no unmatched current rows with
-unknown filesystem identity, and the prior location had complete scan
-coverage in the current run (for example host `scan_errors == 0`, or
-equivalent evidence that scan errors could not conceal that location);
-never report it as fixed or remediated, and never match it to a
-different JVM. When filesystem identity cannot be established, or when
-coverage of the prior location is incomplete (nonzero `scan_errors` or
-other scan errors that may hide that path), report the observation as
-unresolved rather than **Not seen** (including an unmatched prior
-Procrun row with `fs_path_id=unknown` and no usable full install path,
-or an unmatched current process on the same device with unknown
-filesystem identity that could still be that prior installation). Apply
+identity is established (usable non-unknown `fs_path_id`, or an
+untruncated full install path when `fs_path_id` is `unknown`), no current
+installation matches it, no current row on the device with
+`fs_path_id=unknown` could still represent that prior installation
+(including rows already paired by some other key), and the current run
+actually searched the prior installation's location under a scanned root
+with no errors there (`scan_errors == 0` alone is not enough if the prior
+path was outside the scanned roots or coverage of that location cannot
+be confirmed); never report it as fixed or remediated, and never match
+it to a different JVM. When filesystem identity cannot be established,
+when any current unknown-filesystem-identity row on the device could
+still use that installation, or when coverage of the prior location is
+incomplete (path outside scanned roots, coverage unconfirmed, or
+`scan_errors > 0` that may hide that path), report the observation as
+unresolved rather than **Not seen** (including a Procrun row with
+`fs_path_id=unknown` and only a truncated display path). Apply
 device-level pairing only when each run has exactly one installation on
 the device (including the single-installation replacement exception
 above). When that pair has different known identifiers, report the
@@ -334,8 +340,8 @@ infer a second installation.
 | Fixed since last run | Status is now Fixed: running build confirmed at or above the fixed build, with no restart pending, and no current unknown-identity row on the same device may still use that installation |
 | Still affected | Same status; report age and the open ticket |
 | Newly affected | New device, or an advisory update widened the range |
-| Not seen | Absent this run, with an established filesystem identity, no current match, no unmatched current unknown-filesystem rows on that device, and complete scan coverage of the prior location. Report as not seen, never as remediated. A Procrun service `path_id` alone is not enough |
-| Unresolved | Filesystem identity cannot be established, a current unknown-identity sibling may still use the installation, or scan coverage of the prior location is incomplete. Do not report as **Not seen** or **Fixed since last run** |
+| Not seen | Absent this run, with an established filesystem identity, no current match, no current unknown-filesystem-identity row on that device that could still represent it (paired or not), and confirmed scan coverage of the prior location under a searched root with no errors there. Report as not seen, never as remediated. A Procrun service `path_id` or truncated display path alone is not enough |
+| Unresolved | Filesystem identity cannot be established (including Procrun with `fs_path_id=unknown` and only a truncated path), a current unknown-identity row may still use the installation, or scan coverage of the prior location is incomplete or unconfirmed. Do not report as **Not seen** or **Fixed since last run** |
 | Status regressed | For example a mitigation flag no longer confirmed |
 
 Check each open ticket id against the PSA with a discovered ticket read

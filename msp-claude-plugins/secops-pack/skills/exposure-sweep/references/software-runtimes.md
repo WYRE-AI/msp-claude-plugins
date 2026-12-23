@@ -269,9 +269,10 @@ envvar() {
 
 # The last occurrence of a flag wins. -XX:-UseBASE64Intrinsics and UseAVX=0..2 disable the intrinsic.
 # Match whole options only, so -Dnote=-XX:-UseBASE64Intrinsics does not count.
+# Caller passes one argv element per line (do not flatten cmdline with spaces).
 # An @argfile can override earlier flags; treat mitigation as unknown until its contents are confirmed.
 mitigation() {
-  toks=$(printf '%s\n' "$1" | tr ' \t' '\n\n')
+  toks=$1
   if printf '%s\n' "$toks" | grep -q '^@'; then echo unknown; return; fi
   last=$(printf '%s\n' "$toks" | grep -E '^-XX:[-+]UseBASE64Intrinsics$' | tail -n 1)
   avx=$(printf '%s\n' "$toks" | grep -E '^-XX:UseAVX=[0-9]+$' | tail -n 1 | cut -d= -f2)
@@ -342,17 +343,21 @@ for p in /proc/[0-9]*; do
   # jsvc and java both map libjvm.so in-process; a JDK upgrade leaves the old copy mapped.
   if grep -q 'libjvm\.so (deleted)' "$p/maps" 2>/dev/null; then pending=yes; fi
   # HotSpot reads JAVA_TOOL_OPTIONS, then JDK_JAVA_OPTIONS and the command line, then
-  # _JAVA_OPTIONS last, and the last flag wins, so build the text in that order. envvar
-  # returns only the value, without the variable name. An unreadable environ can hide a
-  # later-enabling _JAVA_OPTIONS, so do not infer mitigation from the command line alone.
-  cmdline=$(tr '\0' ' ' <"$p/cmdline" 2>/dev/null)
-  jvmargs=$cmdline
-  if [ "$src" = proc ]; then jvmargs=$(jvm_argv "$p" | tr '\n' ' ')
-  elif [ "$src" = jsvc ]; then jvmargs=$(jsvc_argv "$p" | tr '\n' ' '); fi
+  # _JAVA_OPTIONS last, and the last flag wins, so build one token per line in that order.
+  # Keep jvm_argv/jsvc_argv newline-delimited so a space inside one argv element cannot fake a
+  # -XX flag. Split only the env var strings on space/tab. envvar returns only the value.
+  # An unreadable environ can hide a later-enabling _JAVA_OPTIONS, so do not infer mitigation
+  # from the command line alone.
+  if [ "$src" = proc ]; then jvmargs=$(jvm_argv "$p")
+  elif [ "$src" = jsvc ]; then jvmargs=$(jsvc_argv "$p")
+  else jvmargs=; fi
   if ! [ -r "$p/environ" ]; then
     mit=unknown
   else
-    opts="$(envvar "$p" JAVA_TOOL_OPTIONS) $(envvar "$p" JDK_JAVA_OPTIONS) $jvmargs $(envvar "$p" _JAVA_OPTIONS)"
+    jt=$(envvar "$p" JAVA_TOOL_OPTIONS | tr ' \t' '\n\n')
+    jdk=$(envvar "$p" JDK_JAVA_OPTIONS | tr ' \t' '\n\n')
+    jo=$(envvar "$p" _JAVA_OPTIONS | tr ' \t' '\n\n')
+    opts=$(printf '%s\n%s\n%s\n%s\n' "$jt" "$jdk" "$jvmargs" "$jo")
     mit=$(mitigation "$opts")
   fi
   report "$src" "${p#/proc/}" "$path" "$mit" "$pending"
@@ -506,8 +511,13 @@ $rows = New-Object System.Collections.Generic.List[string]
 function Get-Mitigation([string]$options, [bool]$optionsVerified = $false) {
     if (-not $optionsVerified) { return 'unknown' }
     if ([string]::IsNullOrWhiteSpace($options)) { return 'unknown' }
-    # Match whole options only, so -Dnote=-XX:-UseBASE64Intrinsics does not count.
-    $tokens = @($options -split '\s+' | ForEach-Object { $_.Trim('"') })
+    # Prefer one argv element per line (registry Options arrays). Whitespace split is only a
+    # fallback for legacy flat strings; it can mis-parse an option that contains spaces.
+    if ($options.Contains("`n")) {
+        $tokens = @($options -split "`n" | ForEach-Object { $_.Trim().Trim('"') } | Where-Object { $_ })
+    } else {
+        $tokens = @($options -split '\s+' | ForEach-Object { $_.Trim('"') } | Where-Object { $_ })
+    }
     # An @argfile can override earlier flags; treat mitigation as unknown until confirmed.
     if ($tokens | Where-Object { $_ -like '@*' }) { return 'unknown' }
     $intrinsic = $tokens | Where-Object { $_ -cmatch '^-XX:[-+]UseBASE64Intrinsics$' } | Select-Object -Last 1
@@ -594,7 +604,7 @@ foreach ($view in @([Microsoft.Win32.RegistryView]::Registry32, [Microsoft.Win32
                     # Registry options are configuration, not proof the running JVM has them (it may need a restart).
                     # Pass verified=$true only for parsing the configured tokens (including @argfile → unknown);
                     # then map intrinsic_off/avx_cap to configured_* so rule 9 does not treat them as mitigated.
-                    $m = Get-Mitigation ($optList -join ' ') $true
+                    $m = Get-Mitigation (($optList | ForEach-Object { [string]$_ }) -join "`n") $true
                     if ($m -in 'intrinsic_off', 'avx_cap') { $m = "configured_$m" }
                     $seenSvc[$svcKeyName] = $true
                     # Service name is the stable identity: JavaHome may be missing, recased, or deleted.
