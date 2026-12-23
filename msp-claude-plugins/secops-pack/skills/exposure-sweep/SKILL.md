@@ -210,9 +210,19 @@ blanket approval, and never add notes, change status, or close anything.
 
 Fill cells only from reads or operator input.
 
-| Client | Device or host | Product | Install path | Version found | Affected? | Exposed / internet-facing | Fixed build available | Compromise check | Ticket |
-|--------|----------------|---------|--------------|---------------|-----------|---------------------------|-----------------------|------------------|--------|
-| [Client] | [Name, device ID, source tool] | [Product] | [Software path and `path_id`/`fs_path_id` when present, or - for non-software rows] | [Version, field it came from] | [Status from Step 3] | [Evidence, or cannot be ruled out] | [Build or none yet] | [Not run, operator result, or hit] | [PSA id or draft] |
+For software runtime rows that Step 8 will regroup, retain enough fields
+for a later run to apply the Step 8 grouping rule and preserve each
+process's or service's status. Either (a) keep `src`, `path_id`,
+`fs_path_id`, and per-process or per-service evidence (`pid`,
+`mitigation`, `restart_pending`, and that row's Step 3 status) in the
+sweep table, or (b) keep a complete raw inventory snapshot from the same
+run (for example the full EXPSWEEP-JAVA v1 lines) and use that as the
+prior inventory in Step 8. Without one of those, treat the next run as a
+baseline and do not produce a Step 8 diff.
+
+| Client | Device or host | Product | Install path | Source | Version found | Affected? | Exposed / internet-facing | Fixed build available | Compromise check | Ticket |
+|--------|----------------|---------|--------------|--------|---------------|-----------|---------------------------|-----------------------|------------------|--------|
+| [Client] | [Name, device ID, source tool] | [Product] | [Software path and `path_id`/`fs_path_id` when present, or - for non-software rows] | [`src`: `proc`/`jsvc`/`svc`/`disk`, or -] | [Version, field it came from] | [Status from Step 3] | [Evidence including pid/service, mitigation, restart_pending when present, or cannot be ruled out] | [Build or none yet] | [Not run, operator result, or hit] | [PSA id or draft] |
 
 Illustrative normalized row (fake data; not a discovered tool schema). Cells
 still come only from reads or operator input:
@@ -223,11 +233,15 @@ still come only from reads or operator input:
   "device": { "id": "dev-7781", "name": "APP01", "source": "ncentral_get_device" },
   "product": "OpenJDK",
   "install_path": "/opt/apps/billing/jdk-17.0.10/bin/java",
+  "src": "proc",
+  "pid": "4217",
   "path_id": "a3f1c9e8b2d4470f9c1a6e5d4b3a2918f0e7d6c5b4a3928170615243f2e1d0c9",
   "fs_path_id": "a3f1c9e8b2d4470f9c1a6e5d4b3a2918f0e7d6c5b4a3928170615243f2e1d0c9",
   "version_found": "17.0.10",
+  "mitigation": "none",
+  "restart_pending": "no",
   "status": "Affected, exposed",
-  "evidence": "src=proc vbmi_cpu=yes mitigation=none path_id match from EXPSWEEP-JAVA v1"
+  "evidence": "src=proc pid=4217 vbmi_cpu=yes mitigation=none restart_pending=no path_id match from EXPSWEEP-JAVA v1"
 }
 ```
 
@@ -238,40 +252,45 @@ coverage is not a finding of no exposure.
 ## Step 8: Re-run and diff
 
 Remediation tracking is a re-run, not a stored state. Ask the operator for
-the previous sweep table or another complete inventory snapshot from the
-last run. Ticket ids and a date alone are not enough: devices that had no
-ticket would never appear as **Not seen**. Without that prior inventory,
-treat this run as a baseline and do not produce a diff. With it, repeat
-Steps 2 and 3 and compare by client plus device identifier (serial or
-asset id for appliances, device id for hosts). For a host with more than
-one software installation, compare installations, not individual process
-rows. Before pairing, group prior and current `proc` rows that share an
-installation identity on the same device: use `fs_path_id` when it is
-present and not `unknown`; otherwise use `path_id` when it is present and
-not `unknown`. Do not merge rows whose usable identity is `unknown` (or
-absent): each such `proc` row stays its own unit so multiple unresolved
-processes never collapse into one fake installation. Non-`proc` rows
-(`jsvc`, `svc`, `disk`) are already one row per installation and need no
-process grouping. Keep every process's evidence and status inside the
-grouped installation record (pids, mitigation, restart_pending, and
-Step 3 status per process). The installation's diff status is the
-worst-case status among its current processes (for example any
-Affected, exposed process makes the installation Affected, exposed);
-list per-process evidence and status under that installation so a stopped
-process is not reported as **Not seen** while another process still uses
-the same install. Pair prior and current installation records with a
-strictly one-to-one pairing (each prior installation and each current
-installation belong to at most one pair). Match in this fixed order,
-never matching `unknown`: (1) exact `path_id` equals `path_id`; (2)
-`fs_path_id` equals the other record's `path_id` or `fs_path_id`,
-preferring exact `fs_path_id` = `fs_path_id` before cross-field matches,
-then breaking remaining ties by display `path`, then by row order. When
-neither id is usable, fall back to the full install path (not the
-truncated display `path`). A removed installation is reported as **Not
-seen**, not matched to another JVM. For a single installation, retain
-the existing device-level comparison. When `path` is `-` and both
-`path_id` and `fs_path_id` are `unknown`, compare by device identifier
-and do not infer a second installation.
+the previous sweep table (with the Step 7 grouping fields) or another
+complete raw inventory snapshot from the last run. Ticket ids and a date
+alone are not enough: devices that had no ticket would never appear as
+**Not seen**. Without that prior inventory, treat this run as a baseline
+and do not produce a diff. With it, repeat Steps 2 and 3 and compare by
+client plus device identifier (serial or asset id for appliances, device
+id for hosts). Compare installations, not individual process or service
+rows. Before pairing, group prior and current `proc`, `jsvc`, and `svc`
+rows that share an installation identity on the same device: use
+`fs_path_id` when it is present and not `unknown`; otherwise use
+`path_id` when it is present and not `unknown`. Do not merge rows whose
+`fs_path_id` and `path_id` are both `unknown` (or absent): each such row
+stays its own unit so multiple unresolved processes or services never
+collapse into one fake installation. Leave `disk` rows as one row per
+path; do not fold them into a process or service group. Keep every
+process's or service's evidence and status inside the grouped
+installation record (pids or service names, mitigation,
+restart_pending, and Step 3 status per member). The installation's diff
+status is the worst-case status among its current members (for example
+any Affected, exposed member makes the installation Affected, exposed);
+list per-member evidence and status under that installation so a stopped
+process or removed service is not reported as **Not seen** while another
+member still uses the same install. Pair prior and current installation
+records with a strictly one-to-one pairing (each prior installation and
+each current installation belong to at most one pair). Match filesystem
+identity first, never matching `unknown`: (1) exact non-unknown
+`fs_path_id` equals `fs_path_id`, breaking ties by `path_id`, then
+display `path`, then row order; (2) exact non-unknown `path_id` equals
+`path_id` (so a Procrun service whose `JavaHome` cannot be resolved still
+pairs on its service `path_id`), then display `path`, then row order.
+When neither id is usable, fall back to the full install path (not the
+truncated display `path`). Report every unpaired prior installation as
+**Not seen**, never as fixed or remediated, and never match it to a
+different JVM. Apply device-level pairing only when each run has exactly
+one installation on the device. When that pair has different known
+identifiers, report the prior and current paths as a path change; do not
+describe the prior installation as patched in place. When `path` is `-`
+and both `path_id` and `fs_path_id` are `unknown`, compare by device
+identifier and do not infer a second installation.
 
 | Change | Meaning |
 |--------|---------|

@@ -208,7 +208,7 @@ be read back. Fields:
 | `pid` | Process id. For `svc` rows on Windows, the Procrun service name |
 | `path` | Path of the `java` binary, `-` when unknown. Quoted and truncated to 200 characters for display |
 | `path_id` | SHA-256 hex digest for stable comparison when display `path` collides. Linux hashes the exact raw path. Windows `proc`/`disk` rows hash `Get-CanonicalPathKey` (on-disk casing when every segment resolves); Procrun `svc` rows hash `procrun:<service-name>` so the id stays stable if `JavaHome` is missing or deleted. `unknown` when the path is `-`, a filesystem path cannot be resolved, or no hash tool is available |
-| `fs_path_id` | Filesystem path hash for cross-source matching. Equals `path_id` on Linux and on Windows `proc`/`disk` rows. On Windows `svc` rows, `Get-PathId` of the resolved `java.exe` path (`unknown` when it does not resolve), while `path_id` stays the Procrun service hash. Step 8 may match a prior row to a current row when `path_id` values match, or when either side's `fs_path_id` equals the other side's `path_id` or `fs_path_id`; `unknown` never matches |
+| `fs_path_id` | Filesystem path hash for cross-source matching. Equals `path_id` on Linux and on Windows `proc`/`disk` rows. On Windows `svc` rows, `Get-PathId` of the resolved `java.exe` path (`unknown` when it does not resolve), while `path_id` stays the Procrun service hash. Step 8 matches non-unknown `fs_path_id` first, then non-unknown `path_id`; `unknown` never matches |
 | `ver`, `runtime_ver`, `vendor` | `JAVA_VERSION`, `JAVA_RUNTIME_VERSION`, and `IMPLEMENTOR` from the `release` file, each `unknown` when not readable. Quoted |
 | `restart_pending` | `yes` when the running JVM's binary or its `libjvm.so` has been replaced on disk (Linux, including `jsvc` rows). Then `ver` is the new build on disk, not the one running, or `unknown` when the old JDK folder was removed. `unknown` on Windows |
 | `mitigation` | `intrinsic_off`, `avx_cap`, `none`, or `unknown`. `unknown` covers disk rows, any row with an `@argfile`, Linux rows whose `/proc/<pid>/environ` is unreadable, and Windows `proc` rows (the script cannot read the target process environment, so command-line-only flags are not treated as effective). Windows `svc` rows report `configured_intrinsic_off` or `configured_avx_cap` when the flag is only in the Procrun registry options: the running JVM may not have it until the service restarts, so these rows are not treated as mitigated. Confirm with `jcmd <pid> VM.flags` after a restart |
@@ -297,7 +297,7 @@ report() { # source pid path mitigation restart_pending
 
 # JVM options from /proc/<pid>/cmdline, one per line. Skip argv[0]. Stop before the main class,
 # -jar, -m, or --module target. Skip the separate value of options that take one. Keep an
-# @argfile token so mitigation reports unknown. Used for proc rows only; jsvc keeps a flattened scan.
+# @argfile token so mitigation reports unknown. jvm_argv is for proc rows; jsvc_argv is for jsvc.
 jvm_argv() {
   tr '\0' '\n' <"$1/cmdline" 2>/dev/null | awk '
     NR == 1 { next }
@@ -305,6 +305,21 @@ jvm_argv() {
     skip { skip = 0; next }
     /^(-cp|-classpath|--class-path|-p|--module-path|--add-modules|--add-opens|--add-exports|--add-reads|--limit-modules|--patch-module|--upgrade-module-path|--source)$/ { skip = 1; print; next }
     /^-/ && !/^(-jar|-m|--module)$/ { print; next }
+    { exit }
+  '
+}
+
+# Commons Daemon jsvc options from /proc/<pid>/cmdline. Skip argv[0]. Stop at the daemon class
+# name so application arguments after it are ignored. Skip values of jsvc options that take one.
+# Keep an @argfile token if present so mitigation reports unknown (jsvc itself does not document
+# Java @argfiles; treat one as fail-closed).
+jsvc_argv() {
+  tr '\0' '\n' <"$1/cmdline" 2>/dev/null | awk '
+    NR == 1 { next }
+    /^@/ { print; exit }
+    skip { skip = 0; print; next }
+    /^(-cp|-classpath|-home|-java-home|-jvm|-user|-wait|-pidfile|-cwd|-outfile|-errfile|-procname|-restarts)$/ { skip = 1; print; next }
+    /^-/ { print; next }
     { exit }
   '
 }
@@ -332,7 +347,8 @@ for p in /proc/[0-9]*; do
   # later-enabling _JAVA_OPTIONS, so do not infer mitigation from the command line alone.
   cmdline=$(tr '\0' ' ' <"$p/cmdline" 2>/dev/null)
   jvmargs=$cmdline
-  if [ "$src" = proc ]; then jvmargs=$(jvm_argv "$p" | tr '\n' ' '); fi
+  if [ "$src" = proc ]; then jvmargs=$(jvm_argv "$p" | tr '\n' ' ')
+  elif [ "$src" = jsvc ]; then jvmargs=$(jsvc_argv "$p" | tr '\n' ' '); fi
   if ! [ -r "$p/environ" ]; then
     mit=unknown
   else
