@@ -3087,10 +3087,11 @@ export const plugins: Plugin[] = [
     id: 'assets-pack',
     name: 'Assets Pack',
     vendor: 'Assets-pack',
-    description: 'IT Asset Lifecycle: cross-vendor warranty tracking, end-of-life/end-of-support flagging, patch and KEV risk ranking, and hardware refresh-cycle planning across whatever RMM platforms and documentation tools you have connected.',
+    description: 'IT Asset Lifecycle: cross-vendor warranty tracking, end-of-life/end-of-support flagging, patch and KEV risk ranking, hardware refresh-cycle planning, and recurring environment-vs-docs sync across whatever RMM platforms and documentation tools you have connected.',
     category: 'workflow-pack',
-    maturity: 'beta',
+    maturity: 'production',
     features: [
+      'Environment Doc Sync',
       'EOL/EOS Flagging',
       'Patch EOL/KEV Risk Ranking',
       'Refresh Cycle Planning',
@@ -3098,6 +3099,7 @@ export const plugins: Plugin[] = [
       'Warranty Tracking'
     ],
     skills: [
+      { name: 'environment-doc-sync', description: 'Use when an MSP needs a recurring, per-client discovery pass that compares what live systems show against what the documentation platform records, then produces a field-level drift report, a proposed doc change set, and draft PSA tickets for human judgment.' },
       { name: 'eol-eos-flagging', description: 'End-of-life versus end-of-support risk for devices, OS versions, and firmware: combining RMM inventory (make, model, OS version, firmware) with general lifecycle knowledge, the mandatory verify-against-vendor-lifecycle caveat, what qualifies as a finding versus merely "old", and criticality-first prioritization of the resulting risk list.' },
       { name: 'patch-eol-kev-risk-ranking', description: 'Use when producing a recurring, cross-client ranking of which machines are most exposed through unpatched software, unsupported operating systems, or actively exploited CVEs, or when preparing draft remediation tickets from that ranking.' },
       { name: 'refresh-cycle-planning', description: 'Forward-looking hardware refresh planning: combining warranty expiration, EOL/EOS timing, and device age from whatever RMM and documentation platforms are connected into replace-now / plan-this-year / monitor tiers, laying those tiers onto a dated calendar, surfacing replacement clusters, and keeping an explicit insufficient-data bucket.' },
@@ -3110,6 +3112,7 @@ export const plugins: Plugin[] = [
       { name: 'warranty-status-auditor', description: 'Use this agent when someone needs a portfolio-wide or client-specific view of hardware warranty coverage, pulled and normalized across every connected RMM and documentation tool.' }
     ],
     commands: [
+      { name: '/doc-sync', description: 'Recurring per-client environment discovery vs documentation drift report, proposed doc change set, and draft tickets (read-only until approved)' },
       { name: '/eol-report', description: 'EOL/EOS risk report — devices, OS versions, and firmware approaching or past end-of-life/end-of-support, prioritized by criticality' },
       { name: '/refresh-calendar', description: 'Forward-looking hardware refresh calendar for the given window — replace-now / plan-this-year / monitor tiers' },
       { name: '/warranty-status', description: 'Warranty status snapshot — expired, expiring-soon, and unknown-coverage devices for one client or the whole portfolio' }
