@@ -363,6 +363,8 @@ function deriveFeatures(skills: SkillEntry[]): string[] {
         'Websites': 'Website Monitoring',
         // Preserve common acronyms that humanize() would Title-Case incorrectly.
         'Sla Escalation Playbooks': 'SLA Escalation Playbooks',
+        'Eol Eos Flagging': 'EOL/EOS Flagging',
+        'Patch Eol Kev Risk Ranking': 'Patch EOL/KEV Risk Ranking',
       };
       return renameMap[name] ?? name;
     });
