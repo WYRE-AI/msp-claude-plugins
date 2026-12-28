@@ -123,14 +123,19 @@ only to confirm selectable properties on allowed resources. If no safe
 candidate exists, record a gap and request an operator console review.
 
 An empty Graph response alone does not establish that the tenant was
-readable. Conduit can appear connected while customer admin consent is
-missing, and Graph may return empty instead of refusing. Treat that Graph
-source's coverage as **unverified** until readability is established (a
-non-empty baseline read from that tenant for an allowed resource class, or
-operator-confirmed admin consent). Until then, do not report "none
-observed in checked sources" for that Graph source; record the gap and
-direct the operator to verify admin consent and complete the console
-follow-up.
+readable for that resource class. Conduit can appear connected while
+customer admin consent is missing, and Graph may return empty instead of
+refusing. Treat that Graph resource class's coverage as **unverified**
+until readability is established for the **same resource class** being
+reported: a non-empty baseline read from that tenant for that class, or
+operator-confirmed admin consent that the Graph permissions for that
+class are granted (generic connector `MCP.*` consent alone does not
+establish which Graph permissions are available). Never infer readability
+across resource classes (for example a non-empty applications /
+servicePrincipals inventory does not prove audit-log or sign-in reads are
+allowed). Until then, do not report "none observed in checked sources"
+for that Graph resource class; record the gap and direct the operator to
+verify class-scoped consent and complete the console follow-up.
 
 Allowed resource classes are applications / servicePrincipals,
 oauth2PermissionGrants / appRoleAssignments, directory-role assignments
@@ -276,12 +281,15 @@ Fill from returned evidence; quote and sanitize literal strings.
 
 | Partner / client and tenant ID | UTC window / vendor app IDs | Sources checked | Findings / timeline | Unverified / gaps | Ordered operator actions |
 |---|---|---|---|---|---|
-| [Mapped tenant] | [Window; app IDs and local object IDs] | [Tools, resource classes, pages, retention and lag; only sources verified readable] | [Attempts, successes, grants and changes with evidence; or none observed in verified-readable checked sources] | [Refused reads, absent candidates, missing metadata, SP/non-interactive/GDAP gaps, empty Graph results without confirmed tenant readability or admin consent] | [Owner, recommendation, dependency, approval/execution status] |
+| [Mapped tenant] | [Window; app IDs and local object IDs] | [Tools, resource classes, pages, retention and lag; only sources verified readable for that class] | [Attempts, successes, grants and changes with evidence; or none observed in class-verified-readable checked sources] | [Refused reads, absent candidates, missing metadata, SP/non-interactive/GDAP gaps, empty Graph results without same-class readability or class-scoped admin consent] | [Owner, recommendation, dependency, approval/execution status] |
 
 State what was checked, found, and could not be verified separately.
 For Microsoft Graph sources, an empty response does not qualify as "none
-observed in checked sources" unless tenant readability or customer admin
-consent was established for that tenant. Until then, record the Graph
-source as unverified and direct the operator to verify consent / console
-follow-up. Incomplete coverage is not a clean bill of health. Do not
-change tenant state from this workflow.
+observed in checked sources" unless tenant readability for the **same
+resource class** was established (a non-empty baseline read of that class,
+or operator-confirmed admin consent to that class's Graph permissions —
+not generic `MCP.*` consent alone). Readability for one Graph resource
+class never supports a claim about another. Until then, record that Graph
+resource class as unverified and direct the operator to verify
+class-scoped consent / console follow-up. Incomplete coverage is not a
+clean bill of health. Do not change tenant state from this workflow.
