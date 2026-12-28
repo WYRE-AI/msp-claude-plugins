@@ -129,8 +129,12 @@ Nothing here has been run against a live tenant.
 8. **Only tools discovery returned.** Call `conduit__search_tools` first.
    Use exact names. Names below are the usual shapes; if discovery does not
    list a tool, treat that capability as Not assessed and record it in Gaps.
-9. **IT Glue publish is human-only.** Do not call `publish_document` from
-   this skill. Section creates and updates leave staged content that is
+9. **IT Glue publish is human-only.** Do not call `publish_document`
+   (`write` per `kaseya/it-glue/GOVERNANCE.md`) from this skill. Approved
+   IT Glue writes in this skill use `create_document`,
+   `create_document_section`, `update_document_section`,
+   `unarchive_document`, and `archive_document` (all `write` in that
+   GOVERNANCE). Section creates and updates leave staged content that is
    not yet live for readers; report those outcomes as staged, not as live
    documentation changes. A human may publish in the IT Glue UI only after
    verifying the full pending document revision and only after the MSP's
@@ -144,18 +148,20 @@ Nothing here has been run against a live tenant.
     flexible-asset domains as Not assessed; use configurations, documents,
     and articles for Documented evidence instead.
 11. **Hudu writes are plain text and article freshness-checked.** Before
-    any Hudu create or update (`hudu_create_article`,
-    `hudu_update_article`, `hudu_create_asset`, `hudu_update_asset`,
-    `hudu_create_website`, `hudu_update_website`, including asset custom
-    fields and any other free-text field), HTML-escape every imported
-    value so `<`, `>`, and `&` become `&lt;`, `&gt;`, and `&amp;`, and
-    neutralize markdown link and image syntax (for example turn
-    `[label](url)` and `![alt](url)` into plain text without a clickable
-    or embeddable target) so content pulled from other systems cannot
-    inject markup or links. Immediately before an article update,
-    re-read the target article; if the body no longer matches the
-    reviewed "from" content in the approved change set, abort that item,
-    do not overwrite, and regenerate the proposal for the MSP.
+    any Hudu create or update (`hudu_create_article` (`write`),
+    `hudu_update_article` (`write`), `hudu_create_asset` (`write`),
+    `hudu_update_asset` (`write`), `hudu_create_website` (`write`),
+    `hudu_update_website` (`write`); archives `hudu_archive_asset` /
+    `hudu_archive_article` also `write` per `hudu/hudu/GOVERNANCE.md`;
+    including asset custom fields and any other free-text field),
+    HTML-escape every imported value so `<`, `>`, and `&` become
+    `&lt;`, `&gt;`, and `&amp;`, and neutralize markdown link and image
+    syntax (for example turn `[label](url)` and `![alt](url)` into plain
+    text without a clickable or embeddable target) so content pulled from
+    other systems cannot inject markup or links. Immediately before an
+    article update, re-read the target article; if the body no longer
+    matches the reviewed "from" content in the approved change set, abort
+    that item, do not overwrite, and regenerate the proposal for the MSP.
 
 ## Discover tools first
 
@@ -233,6 +239,34 @@ For each client, classify every compared object or field:
    PSA configuration item / asset field changes are propose-and-ticket
    only (no CI write tools). Hudu company-level changes are out of
    scope. Never propose archive from an incomplete live inventory.
+   Example of one client-scoped update item (fake IDs only):
+
+   ```json
+   {
+     "id": "CS-acme-hudu42-prop-2026-01-15-001-1",
+     "proposalId": "prop-2026-01-15-001",
+     "changeKey": "chg-001",
+     "clientSlug": "acme-hudu42",
+     "clientIds": {
+       "huduCompanyId": "42",
+       "dattoSiteId": "site-9001"
+     },
+     "platform": "hudu",
+     "action": "update_field",
+     "targetRecord": {
+       "type": "asset",
+       "id": "asset-7788",
+       "name": "FS01"
+     },
+     "field": "primary_ip",
+     "from": "10.10.10.20",
+     "to": "10.10.10.25",
+     "evidence": "Observed primary IP on Datto device detail; Documented IP on Hudu asset",
+     "sourceSystem": "datto_get_device",
+     "timestamp": "2026-01-15T14:32:00Z",
+     "applyVia": "hudu_update_asset (write)"
+   }
+   ```
 7. **Draft PSA tickets** for ambiguous matches, archive candidates, and
    any change that lacks an exposed write tool (see
    [connected-sources.md](connected-sources.md)).
@@ -251,9 +285,13 @@ For each client, classify every compared object or field:
    not create PSA tickets in the same step as a Hudu or IT Glue approval.
    File tickets only after a separate MSP chat approval that names the
    PSA as the platform and the CS-IDs or draft ticket IDs, then search
-   for open duplicates before creating. Do not call `publish_document`;
-   list human publish only after an explicit publish approval line
-   (rule 9).
+   for open duplicates before creating. Ticket creates use
+   `autotask_create_ticket`, `cw_create_ticket`, `halopsa_tickets_create`,
+   or `syncro_tickets_create` when listed (all `write` in those vendors'
+   `GOVERNANCE.md`); for any other create-ticket tool, verify the tier in
+   Conduit's live tool catalog before apply. Do not call
+   `publish_document`; list human publish only after an explicit publish
+   approval line (rule 9).
 
 ## Output
 
