@@ -11,12 +11,36 @@ tool schema before calling. Every example below is read-only.
 
 ## Datto RMM
 
+Datto list tools default `max` to **50** (API max **250**). Always pass
+`max: 250` and keep calling while the response `pageDetails.nextPageUrl`
+(or the discovered page cursor) is non-null. One call is never the full
+site or device set.
+
 ```json
-{ "tool": "datto_list_sites", "arguments": {} }
+{ "tool": "datto_list_sites", "arguments": { "max": 250 } }
 ```
 
 ```json
-{ "tool": "datto_list_devices", "arguments": { "siteUid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890" } }
+{
+  "tool": "datto_list_sites",
+  "arguments": {
+    "max": 250,
+    "page": "abc123nextpage"
+  }
+}
+```
+
+(`page` comes from the prior response's `pageDetails.nextPageUrl` query
+string — confirm the exact argument name against the discovered schema.)
+
+```json
+{
+  "tool": "datto_list_devices",
+  "arguments": {
+    "siteUid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "max": 250
+  }
+}
 ```
 
 ```json
@@ -32,6 +56,9 @@ tool schema before calling. Every example below is read-only.
 ```
 
 ## SuperOps
+
+Advance `page` while `listInfo.hasMore` is true (`hasMore` is `null` on
+the last page, never `false`).
 
 ```json
 { "tool": "superops_clients_list", "arguments": { "page": 1, "pageSize": 50 } }
@@ -60,6 +87,7 @@ tool schema before calling. Every example below is read-only.
 Pull endpoint inventory first so agents with zero vulnerability findings
 still receive a machine record and OS/EOL assessment. `search_inventory_items`
 is Conduit **read** tier; pin `surface` to `ENDPOINT` only (never `IDENTITY`).
+Advance `offset` by `limit` until a page returns fewer than `limit` rows.
 
 ```json
 {
@@ -69,6 +97,18 @@ is Conduit **read** tier; pin `surface` to `ENDPOINT` only (never `IDENTITY`).
     "filters": { "siteName": "Example Dental Group" },
     "limit": 100,
     "offset": 0
+  }
+}
+```
+
+```json
+{
+  "tool": "search_inventory_items",
+  "arguments": {
+    "surface": "ENDPOINT",
+    "filters": { "siteName": "Example Dental Group" },
+    "limit": 100,
+    "offset": 100
   }
 }
 ```

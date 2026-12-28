@@ -5361,7 +5361,7 @@
     {
       "name": "assets-pack",
       "displayName": "IT Asset Lifecycle",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "IT Asset Lifecycle: cross-vendor warranty tracking, end-of-life/end-of-support flagging, patch and KEV risk ranking, hardware refresh-cycle planning, and recurring environment-vs-docs sync across whatever RMM platforms and documentation tools you have connected.",
       "category": "workflow-pack",
       "tags": [

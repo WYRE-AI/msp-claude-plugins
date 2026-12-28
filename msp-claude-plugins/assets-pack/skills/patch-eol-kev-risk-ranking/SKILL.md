@@ -70,35 +70,47 @@ Never call a tool outside this allow-list, except the read-only inventory
 tools under "OS inventory only" below. Request shapes:
 [REFERENCE.md](./REFERENCE.md).
 
-**Datto RMM:** `datto_list_sites`, `datto_list_devices` (optional
-`siteUid`), `datto_get_device` (`deviceUid`), `datto_get_site_patches`
-(`siteUid`), `datto_get_device_patches` (`deviceUid`). Patch tools are
-admin today; a read-only key may be refused — report a coverage gap.
+**Datto RMM:** `datto_list_sites` (`max`), `datto_list_devices` (optional
+`siteUid`, `max`), `datto_get_device` (`deviceUid`),
+`datto_get_site_patches` (`siteUid`), `datto_get_device_patches`
+(`deviceUid`). Datto list calls default `max` to 50 (API max 250) — always
+pass `max: 250` and follow `pageDetails.nextPageUrl` (or the discovered
+page cursor) until null so site/device discovery is complete. Patch tools
+are admin today; a read-only key may be refused — report a coverage gap.
 Never call `datto_run_quickjob` or `datto_resolve_alert`.
 
 **SuperOps:** `superops_clients_list`, `superops_assets_list` (`clientId`),
-`superops_assets_patches` (`assetId`). Call patches with
+`superops_assets_patches` (`assetId`). Page with `page` / `pageSize` until
+`listInfo.hasMore` is not true. Call patches with
 `installationStatus: "NewOrMissing"` only when detail is needed. Never
 call `superops_custom_mutation`; avoid `superops_custom_query` when a
 typed tool covers it.
 
 **Kaseya VSA:** `kaseya_vsa_list_agents`, `kaseya_vsa_get_patch_status`
-(`agentId`). Never call `kaseya_vsa_deploy_patches_now` or
-`kaseya_vsa_run_procedure`.
+(`agentId`). Page agent lists per the discovered schema until exhausted.
+Never call `kaseya_vsa_deploy_patches_now` or `kaseya_vsa_run_procedure`.
 
 **SentinelOne — inventory before findings:** first call
 `search_inventory_items` with `surface` pinned to `ENDPOINT` (read tier)
-per site so every agent gets a machine record and OS fields for EOL even
-when it has zero vulnerability findings. Then call
-`search_vulnerabilities` (read tier; filters `siteName`, `endpointName`,
-`cveId`) for CVE/KEV. Never call `IDENTITY`, `CLOUD`, or
-`NETWORK_DISCOVERY` surfaces. Optional admin extras
-(`list_vulnerabilities`, `cve_search_by_id`, `cve_database_status`) only
-when the grant allows; refusal is a coverage gap, not a failure. A
+per site, advancing `offset` by `limit` until a short page, so every agent
+gets a machine record and OS fields for EOL even when it has zero
+vulnerability findings. Then call `search_vulnerabilities` (read tier;
+filters `siteName`, `endpointName`, `cveId`) for CVE/KEV. Never call
+`IDENTITY`, `CLOUD`, or `NETWORK_DISCOVERY` surfaces. Optional admin
+extras (`list_vulnerabilities`, `cve_search_by_id`, `cve_database_status`)
+only when the grant allows; refusal is a coverage gap, not a failure. A
 `search_vulnerabilities` page/result cap marks **CVE assessment**
 incomplete (Error Handling), not a patch gap. Do not use
 `list_inventory_items` / `get_inventory_item` (admin-coerced today) when
 `search_inventory_items` is available.
+
+**Enumeration completeness (every source):** paginate every site,
+client, device, agent, and inventory list until the source reports no
+further pages. Never treat a single page (or a silent default page size)
+as the full fleet. If pagination stops early — hard cap, refused page,
+timeout, or truncated response — mark that source/client scope
+**Incomplete** in the report header and coverage line; do not present
+partial counts as full coverage.
 
 **IT Glue / Hudu (optional criticality):**
 `itglue__search_configurations` (`organization_id`),
@@ -187,8 +199,9 @@ Report tier counts (include No findings and Not assessed); patch
 compliance (clean / machines with patch data — when the denominator is
 zero, `Patch compliance: not assessed (0 machines with patch data)`, never
 `0 / 0`; coverage stays separate and may be `0%`); unmatched SentinelOne
-sites and accepted-risk KEV; coverage; top five machines with evidence.
-Rank clients by Critical, then High, then lowest coverage.
+sites and accepted-risk KEV; coverage; any **Incomplete** enumeration
+scopes; top five machines with evidence. Rank clients by Critical, then
+High, then lowest coverage (Incomplete sorts with low coverage).
 
 ### Step 6: Draft tickets
 
@@ -225,6 +238,7 @@ Fictional data. Keep the per-client header line stable for roll-ups.
 | No KEV catalog | KEV "not assessed"; label SentinelOne ACTIVE proxy as such |
 | `cve_database_status` stale | State last update in the header |
 | Patch tool page/machine cap | Unexamined → patch "not assessed"; leave CVE alone |
+| Site/client/device/inventory enumeration truncated or mid-pagination failure | Mark that source/client **Incomplete**; never report partial lists as full coverage |
 | `search_vulnerabilities` page/result cap | CVE assessment incomplete; keep patch coverage; tag CVE gap; never clean "No findings" |
 | `search_inventory_items` refused or empty | Say SentinelOne inventory unavailable; continue with RMM OS and any CVE reads |
 | Hostname mismatch beyond Step 4 normalization | Exact normalized match only; list the rest unmatched |
