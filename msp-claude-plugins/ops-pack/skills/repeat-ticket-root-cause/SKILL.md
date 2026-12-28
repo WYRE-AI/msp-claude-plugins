@@ -129,7 +129,9 @@ Do not close or merge the original tickets.
   omitted `status` returns only open tickets (false "no repeats"); closed-only
   pulls miss the open ticket that is the latest return.
 - **Window not fully covered:** name partial clients and exclude them from
-  ranking.
+  ranking. For Autotask, treat an exact 500-ticket response as incomplete
+  (`page` is ignored): split with `createdBefore`/`createdAfter`; if a split
+  still returns 500, mark that client partial and exclude it from ranking.
 - **Few or no linked devices / missing notes:** fall back to category/subject
   and state what was missing.
 
