@@ -163,6 +163,15 @@ sign-ins and audit activity in the window with the identity reads
 above when they are connected. The plan is a recommendation. Do not
 reset, revoke, or disable anything.
 
+Some platforms hold credentials of their own that no connected tool
+reads. For NinjaOne, a community report says v16 (11 November 2026)
+turned on technician MFA recovery codes by default. The codes sign in
+without MFA and can change MFA methods, so a code saved in a synced
+folder or password vault is a credential. Ask the operator whether the
+setting is on (Administration, Accounts, Security Settings, Technician
+MFA requirements) and add any saved codes to the rotation plan. NinjaOne
+did not publish this; it comes from a community post, so confirm it in the console.
+
 ## Worked example: N-central, November 2026
 
 Use current official guidance; do not invent IOCs or affected-version
@@ -171,11 +180,15 @@ ranges. Facts and sources are in
 
 1. Confirm whether the server is hosted (N-able upgrades it) or
    on-premises (the customer upgrades it), and whether Agents and
-   Probes have been moved to the vendor's required build. When
-   connected, `ncentral_server_info` reports server version;
-   agent/probe versions only if they already appear on device records
-   (`ncentral_get_device` / `ncentral_get_device_assets`). Otherwise
-   flag upgrade status as unverified in the console.
+   Probes have been moved to the vendor's required build. The current
+   on-premises path is HF5, build `2026.4.1.57`, then 2026.4.2, build
+   `2026.4.2.8` (HF5 is required before 2026.4.2). When connected,
+   `ncentral_server_info` reports server version; agent/probe versions
+   only if they already appear on device records (`ncentral_get_device`
+   / `ncentral_get_device_assets`). Compare each client's Agent and
+   Probe versions to build `2026.4.2.8`, including components already on
+   HF4 or HF5; N-able says older ones are susceptible to impersonation.
+   Otherwise flag upgrade status as unverified in the console.
 2. Collect independent EDR, identity, inventory, and network evidence
    for each mapped client in the exposure window, starting 8 November
    2026 unless the operator sets a different bound (Huntress advised
@@ -188,12 +201,27 @@ ranges. Facts and sources are in
    `ncentral_list_access_groups`, and `ncentral_get_access_group`. There
    is no verified tool for a complete script-library comparison or a
    remote-control session audit. Do not treat those records as
-   sufficient, especially where third-party research described audit
-   integrity issues.
-4. Produce the per-client report and a rotation plan. Recommend (do
-   not execute) following N-able's upgrade order: server to
-   `2026.4.1.26` for on-premises, then Agents, then Probes, and
-   re-check the official status page for any follow-up hotfix.
+   sufficient. N-able's CVE record lists 2026.4.1 HF3 as the fixed
+   version for unauthenticated Take Control audit-log tampering
+   (CVE-2026-129278), so audit history from an unpatched server can be
+   altered.
+4. Treat the managed Windows endpoints as in scope, not just the
+   appliance. A community-reported research repo ("Agent2Shell") claimed
+   code execution on agents, which N-able had not confirmed, and N-able
+   says unpatched Agents can be impersonated. Apply the same EDR,
+   inventory, and identity evidence to the devices N-central manages.
+5. Produce the per-client report and a rotation plan. Recommend (do
+   not execute) following N-able's upgrade order: on-premises server to
+   `2026.4.1.57` (HF5), then to `2026.4.2.8` (2026.4.2), then Agents to
+   `2026.4.2.8`, then Probes to `2026.4.2.8` (Agents before Probes so
+   Agent-to-Probe communication is not broken for Agents older than
+   HF2), then confirm the Patch Management Engine is `2.14.4.5829` or
+   later and upgrade it if lower (versions below remain affected by
+   CVE-2026-129271, local privilege escalation;
+   [N-able advisory](https://me.n-able.com/s/security-advisory/aArVy0000002k5BKAQ/cve2026129271-ncentral-patch-management-local-privilege-escalation)),
+   then allow time for Agents to reconnect, then review the Inactive
+   Assets tab for any Agents that need attention, and re-check the
+   official status page for any follow-up hotfix.
 
 Apply the same pattern to ConnectWise Automate, Datto RMM, Kaseya VSA,
 NinjaOne, or another management-plane product: discover its read tools,

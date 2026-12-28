@@ -8,6 +8,10 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
+# Drop devDependencies before node_modules is copied into the runtime image,
+# so build, test and release tooling does not ship in production.
+RUN npm prune --omit=dev
+
 FROM node:20-alpine AS runner
 
 WORKDIR /app

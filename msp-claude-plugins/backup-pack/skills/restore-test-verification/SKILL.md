@@ -123,7 +123,7 @@ the first one that matches, so no system can fall into two states:
 
 | Order | State | Matches when |
 |---|---|---|
-| 1 | Continuous only | Tier 3 only: no type 1, 2 or 4 evidence, and the newest type 3 screenshot verification is within the window. This is always Continuous only regardless of history completeness, and takes precedence over later states. It says the system is covered by automated verification, not by a restore drill |
+| 1 | Continuous only | Tier 3 only: no type 1, 2 or 4 evidence, and the newest type 3 screenshot verification is within the window. This is always Continuous only regardless of history completeness, and takes precedence over later states. Report that the system is covered by automated verification and that no restore drill was found. When a checked source's restore history is incomplete, disclose that incomplete history so a drill outside the returned page is not ruled out |
 | 2 | Current | Newest qualifying evidence is no older than 75% of the window. Recent evidence stays Current even when a source's history is incomplete |
 | 3 | Due | Newest qualifying evidence is older than 75% of the window and no older than the window, and every checked source returned its complete history |
 | 4 | Overdue | Every checked source returned its complete history, and either the newest qualifying evidence is older than the window or (Tier 1 and 2 only) no type 1, 2 or 4 evidence exists but screenshots do |

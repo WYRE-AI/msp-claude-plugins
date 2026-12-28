@@ -114,7 +114,9 @@ so, rather than assuming untested or silently omitting it.
    match, so each system gets exactly one state:
    1. continuous only: Tier 3, no type 1, 2 or 4 evidence, newest screenshot
       within the window. Classify it as Continuous only regardless of history
-      completeness, and stop before assigning any later state;
+      completeness, and stop before assigning any later state. Report that no
+      restore drill was found; when restore history is incomplete, disclose that
+      incomplete history so a drill outside the returned page is not ruled out;
    2. current: newest qualifying evidence within 75% of the window, even if a
       source's history is incomplete;
    3. due: newest qualifying evidence past 75% and within the window, complete
@@ -157,7 +159,7 @@ screenshot/boot verification. If none exist, state so explicitly.
 |---|---|---|---|---|---|---|
 | [name] | [client] | [Datto BCDR / Unitrends / Datto SaaS Protection / Spanning] | [1/2/3] | [restore / boot-verification / screenshot / spot-check / none] | [date or Never] | [Current / Continuous only / Due / Overdue / Unable to verify / Never-Tested] |
 
-*Bold any row where Status = Never-Tested and Tier = 1.*
+*Bold any row where Status = Never-Tested and Tier = 1.* For Continuous only rows, note that no restore drill was found; when restore history is incomplete, disclose that incomplete history in the Status cell or a footnote.
 
 ---
 
