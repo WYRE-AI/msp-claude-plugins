@@ -75,6 +75,13 @@ Do not join records on a similar name alone.
 Never retrieve password values, secret text, or key material. Use only
 safe documentation titles/folders as described in the connected-sources
 reference; never fetch vault secret values to assess rotation scope.
+Skip Hudu asset listing unless the connector enforces a server-side
+metadata-only response before delivery (asset fields can contain pasted
+credentials). For Keeper on a single-client investigation, require a
+verified client-exclusive connection or a verified client-scoped folder
+filter before any `list_secrets` read, and skip application-wide
+`list_folders` and unfiltered `list_secrets` when that scope cannot be
+verified.
 
 ## Step Zero: Discover, map, and set the window
 

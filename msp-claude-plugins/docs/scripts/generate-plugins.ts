@@ -361,6 +361,8 @@ function deriveFeatures(skills: SkillEntry[]): string[] {
         'Activities': 'Activity Logging',
         'Articles': 'Knowledge Base Articles',
         'Websites': 'Website Monitoring',
+        // Preserve common acronyms that humanize() would Title-Case incorrectly.
+        'Sla Escalation Playbooks': 'SLA Escalation Playbooks',
       };
       return renameMap[name] ?? name;
     });

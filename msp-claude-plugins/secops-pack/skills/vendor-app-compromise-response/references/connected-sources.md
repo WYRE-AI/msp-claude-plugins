@@ -86,14 +86,35 @@ no dedicated ITDR/Entra sign-in tool in this catalog.
 
 ## Documentation inventory, never secret retrieval
 
-Allowed titles/folders only: `hudu_list_assets`, IT Glue
-`search_configurations`, Keeper `list_secrets` / `list_folders`. Do not
-use IT Glue `search_flexible_assets` for this inventory: it can return
-password-field values even though it is a read tool, and it cannot
-exclude credential fields before returning results. Minimize returned fields; do not fetch content/values.
+Allowed titles/folders only when the source can keep this investigation
+to metadata for the mapped client:
+
+- IT Glue `search_configurations` (titles/metadata only; minimize
+  returned fields; do not fetch content/values).
+- Keeper `list_secrets` only when the operator has verified either
+  (a) a client-exclusive Keeper connection for this investigation, or
+  (b) a client-scoped folder filter that discovery confirms
+  `list_secrets` will honor. Pass that verified folder filter. Do not
+  call application-wide `list_folders` or unfiltered `list_secrets`
+  when that client scope cannot be verified — a shared Keeper
+  connection would otherwise return other clients' folder names and
+  credential record titles. Entra tenant mapping does not constrain
+  Keeper.
+
+Skip Hudu asset listing (`hudu_list_assets`, `hudu_get_asset`, and
+similar asset reads) unless the connector enforces a server-side
+metadata-only response before delivery. Hudu's asset-list response
+returns full asset fields that can contain pasted credentials, so
+client-side redaction cannot restore a titles-only guarantee.
+
+Do not use IT Glue `search_flexible_assets` for this inventory: it can
+return password-field values even though it is a read tool, and it
+cannot exclude credential fields before returning results.
+
 Never call `hudu_list_asset_passwords`, `hudu_get_asset_password`,
 `search_passwords`, `get_password`, `search_secrets`, `get_secret`,
-`get_field`, or `get_totp_code`.
+`get_field`, or `get_totp_code`. Record skipped Hudu/Keeper reads as
+coverage gaps and ask the operator for console titles if needed.
 
 ## Never-call writes and catalog gaps
 
