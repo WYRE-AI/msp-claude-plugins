@@ -19,208 +19,133 @@ when_to_use: >-
 
 ## Overview
 
-Each ticket is closed correctly and the problem still returns. A printer that
-jams every Monday, a VPN client that breaks after each patch cycle, one laptop
-that blue-screens twice a month: every individual ticket gets a fix and the
-client gets no relief. This skill reads closed history across a 90-day window,
-finds the recurrences, and proposes one permanent fix per pattern. It is
-read-only and built to run on a schedule. The only output that leaves the
-skill is a draft problem ticket for a technician to approve.
+Each ticket is closed correctly and the problem still returns. This skill reads
+closed history across a 90-day window, finds the recurrences, and proposes one
+permanent fix per pattern. It is read-only and built to run on a schedule. The
+only write is a draft problem ticket created after a technician approves.
 
 ## Anti-triggers
 
 - **Duplicates and stale tickets on the open board**, use `ops-pack-board-hygiene`.
-  That skill looks at what is open now; this one looks at what was closed and
-  came back.
 - **Investigating one live incident across vendors**, use
   `shared-skills-incident-correlation`.
-- **Predicting hardware failure from RMM telemetry**, this skill does not do
-  that. It works from ticket text and links, not telemetry.
+- **Predicting hardware failure from RMM telemetry** — this skill works from
+  ticket text and links, not telemetry.
 
 ## Key Concepts
 
 ### Three grouping keys
 
-Group the same 90-day set three ways and keep the three views separate, because
-each points at a different kind of fix.
-
-| Key | What a cluster usually means | Typical permanent fix |
-|---|---|---|
-| Device (configuration item or asset linked to the ticket) | Failing hardware, a bad image, a leftover driver | Replace, reimage, retire |
-| User (contact) | Training gap, a profile problem, or a user who is simply the only one who reports | Fix the profile, train, or confirm it is not a pattern |
-| Issue type (normalized subject, plus category and sub-category) | Systemic: a bad patch, a flaky service, a missing standard | Change the standard, the patch ring or the service, then document it |
-
-Then look for the intersection. Cluster issue-type matches across devices before
-applying the device key. "VPN" tickets across 14 different users and 14
-different devices are an issue-type pattern. The same three tickets on one
-device is a device pattern. Report the key that explains the most tickets
-first.
+Group the same 90-day set three ways (device, user, issue type) and keep the
+views separate — each points at a different fix. See the grouping table in
+[REFERENCE.md](./REFERENCE.md). Prefer the key that explains the most tickets.
 
 ### What counts as a pattern
 
-Defaults to use when the org has not documented its own, and say which you used:
+Defaults when the org has not documented its own (say which you used):
 
 - **3 or more tickets** in 90 days on the same key.
-- At least **2 distinct dates** more than 24 hours apart. One incident that
-  generated five tickets in an afternoon is a burst, not a recurrence. Hand it
-  to `ops-pack-board-hygiene` as duplicates.
-- A fresh pattern needs a **closed-and-returned** instance. If every ticket in
-  the cluster is still open, report it as an open cluster rather than a repeat.
-
-Also look for **cadence**. Tickets whose creation dates fall on the same
-weekday or the same time of month point at something scheduled: a Monday
-backup job, a patch window, a license sync, a scheduled task. Report the
-cadence as the lead clue, because it is cheaper to confirm than a root cause.
+- At least **2 distinct dates** more than 24 hours apart. One afternoon burst
+  is not a recurrence — hand it to `ops-pack-board-hygiene` as duplicates.
+- A fresh pattern needs a **closed-and-returned** instance. If every ticket is
+  still open, report an open cluster, not a repeat.
+- Look for **cadence** (same weekday or time of month) as the lead clue.
 
 ### Normalizing issue type
 
-Subjects are free text. For the issue-type view, group on, in order of
-reliability:
-
-1. The PSA's own category, sub-category or issue type, when the technicians
-   fill it in consistently.
-2. Fuzzy subject match after stripping client names, ticket numbers and
-   hostnames ("can't print" and "printer offline" are one cluster). Match
-   subjects across devices: four VPN tickets on two devices are one issue-type
-   cluster even though no single device has three.
-
-The linked asset or configuration item is the key for the device view, not an
-issue-type signal, so it is never used to split or merge issue-type clusters.
-
-If a PSA's category field is mostly blank or "Other", say that the grouping
-fell back to subject text and the clusters are weaker for it.
-When the fallback groups tickets across devices, the issue-type cluster can
-meet the three-ticket threshold even if no single device has three tickets;
-for example, two devices with two blank-category VPN tickets each form one
-issue-type cluster of four tickets.
+Group on, in order: the PSA's category/sub-category when filled consistently,
+then fuzzy subject match after stripping client names, ticket numbers and
+hostnames. Match subjects across devices. Never use the linked asset to split
+or merge issue-type clusters. If categories are mostly blank or "Other", say
+grouping fell back to subject text.
 
 ### Not a pattern
 
-- Request types that recur by design: onboarding, offboarding and password
-  resets. Exclude them and report them as volume only.
-- Alert-generated tickets from monitoring. They recur because the alert
-  recurs. If the alert source is the cluster, the fix is the alert rule or the
-  underlying condition, and the ticket volume is a symptom.
-- A single user producing most of the tickets for a client. Say so. It is a
-  conversation to have, not an infrastructure fix.
+Exclude onboarding/offboarding/password resets (volume only), alert-generated
+monitoring tickets, and a single noisy user (conversation, not infrastructure).
 
 ## Pulling the ticket history
 
-Discover the connected PSA's tools with `conduit__search_tools` first. The
-window is 90 days of tickets in all statuses. Open tickets matter as much as
-closed ones: the latest "return" is often still open. The tools differ in how
-they reach every ticket:
-
-| PSA | Tool | How to reach every ticket in the window |
-|---|---|---|
-| Autotask | `autotask_search_tickets` | Defaults to open tickets only, and takes one `status` per call. Make one call with `status` omitted plus `createdAfter` and `companyID` (open tickets), then one call per closed status ID. Discover status IDs with `autotask_list_ticket_statuses`. Max 500 per page. Linked CI and notes need `autotask_get_ticket_details` per ticket. |
-| ConnectWise PSA | `cw_search_tickets` | Use `conditions` with a date and a client filter and no status filter, for example `dateEntered > [<today minus 90 days>] AND company/id = <id>`. Page with `page` and `pageSize` up to 1000. Configurations per ticket come from `cw_get_ticket_configurations`. |
-| HaloPSA | `halopsa_tickets_list` | Omit both `closed_only` and `open_only` (or call once with each), with `client_id` and `dateoccurred_start` / `dateoccurred_end`, paged with `page_no`. |
-| SuperOps | `superops_tickets_list` | Filters by status, priority, client and technician, but has no date filter, and defaults to Resolved and Closed. Omit the `status` filter per client so tenant-defined custom statuses are included, drop tickets outside the window yourself, and exclude only void/cancelled/spam/merged tickets client-side if needed. |
-
-Pull per client, not account-wide, so a very large tenant does not hit page
-limits and each cluster stays inside one client. Linking tickets to assets is
-the strongest grouping signal and the most unevenly filled field, so report
-what share of tickets had a linked device.
+Discover PSA tools with `conduit__search_tools`. Pull 90 days in all statuses
+per client. PSA-specific filters, paging, and SuperOps status handling are in
+[REFERENCE.md](./REFERENCE.md). Report the share of tickets with a linked device.
 
 ## Common Workflows
 
 ### Weekly sweep (all clients)
 
-1. Discover the PSA tools. Resolve status and category IDs from the PSA's own
-   list tools rather than assuming their meaning.
-2. For each client, pull the 90-day window in all statuses, with device, contact,
-   category, subject, created and closed dates.
+1. Discover the PSA tools. Resolve status and category IDs from the PSA's list
+   tools rather than assuming their meaning.
+2. For each client, pull the 90-day window in all statuses, with device,
+   contact, category, subject, created and closed dates.
 3. Drop excluded request types and alert-generated tickets into a "volume
    only" count.
-4. Group three ways, apply the pattern thresholds, and compute cadence. Walk
+4. Group three ways, apply pattern thresholds, and compute cadence. Walk
    qualifying patterns in priority order (issue-type, then device, then user).
    For each pattern, count only tickets still unassigned; reserve those tickets
-   for the pattern only if that remaining set still meets the threshold,
-   otherwise leave them unassigned for lower-priority patterns. Each reserved
-   ticket counts toward exactly one draft; keep other matching keys as
-   supporting evidence. For tickets that qualify under a single view, use that
-   view's key as the primary pattern.
-5. For each pattern, work out the likely root cause from the ticket notes and
-   resolutions already in the history. Compare what technicians did each time:
-   the same workaround repeated four times is the clearest sign of a missing
-   permanent fix.
-6. Rank patterns by cost: total time logged across the pattern's tickets,
-   where the PSA exposes time entries (`autotask_search_time_entries`,
-   `cw_search_time_entries`), otherwise by ticket count, and say which.
-   Do not multiply the two, because the logged hours already cover every
-   ticket in the pattern.
-7. Compare to last week's run, if one was kept, and mark each pattern as
-   new, continuing or resolved. A pattern with no new tickets in 30 days
-   after a fix is resolved.
+   only if that remaining set still meets the threshold, otherwise leave them
+   for lower-priority patterns. Each reserved ticket counts toward exactly one
+   draft; keep other matching keys as supporting evidence.
+5. Infer likely root cause from notes and resolutions. The same workaround
+   repeated four times is the clearest sign of a missing permanent fix.
+6. Rank by total time logged across the pattern's tickets
+   (`autotask_search_time_entries`, `cw_search_time_entries`) or by ticket
+   count when time is unavailable — never multiply the two.
+7. Compare to last week's run if kept; mark each pattern new, continuing, or
+   resolved (no new tickets in 30 days after a fix).
 8. Produce the report and drafts below.
 
 ### One-client or one-device drill-down
 
-Run steps 2 to 7 for the given client or device only, and include the full
-ticket list behind each pattern, newest first.
+Run steps 2–7 for that scope only, and include the full ticket list behind
+each pattern, newest first.
 
 ## Output
 
-Per client, patterns ranked by cost:
-
-```
-Acme Co: 3 patterns, 17 tickets of 64 in the last 90 days (27%)
-
-1. Issue type: VPN client fails after patching (9 tickets, 7 users, 5 dates)
-   Cadence: 8 of 9 created within 3 days after the second Tuesday
-   Same workaround each time: reinstall VPN client (9 of 9 resolutions)
-   Likely root cause: patch ring pushes the OS update before the VPN client
-   update. Evidence: ticket notes on #48213, #48977, #49510.
-   Proposed permanent fix: hold the VPN client in the same patch ring as the
-   OS update, or move it ahead of it.
-   Time cost: 11.5 h logged
-```
-
-Each pattern states the key, the counts, the cadence if any, the repeated
-workaround, the root cause and what that rests on, one proposed permanent
-fix, and the cost. Where the cause is a guess, write "hypothesis" and name the
-check that would confirm it.
+Per client, patterns ranked by cost: key, counts, cadence if any, repeated
+workaround, root cause and evidence, one proposed permanent fix, and cost.
+Where the cause is a guess, write "hypothesis" and name the confirming check.
+See [REFERENCE.md](./REFERENCE.md) for a worked report example.
 
 ### Draft problem ticket
 
-One draft per pattern, never per ticket. Include the linked ticket numbers,
-the evidence above and the proposed fix, and leave the assignee empty.
-Show the draft and stop. Create it only after a technician approves, using the
-PSA's create-ticket tool (`autotask_create_ticket`, `cw_create_ticket`,
-`halopsa_tickets_create` or `superops_tickets_create`). The Autotask draft
-needs `companyID`, `title` and `description`, plus `dueDateTime` unless the
-category supplies a default due date, or the create is rejected. Where the PSA
-has a Problem ticket type (Autotask's `autotask_create_ticket` takes a
-`ticketType` picklist value; discover valid IDs with `autotask_get_field_info`),
-use it. Otherwise create a normal ticket and prefix the title with "Problem:".
+One draft per pattern, never per ticket. Include linked ticket numbers, the
+evidence and proposed fix; leave assignee empty. Show the draft and stop.
+Create only after technician approval, using the PSA create-ticket tool —
+all four are Conduit **`write`** (verified in vendor `GOVERNANCE.md`):
+
+- `autotask_create_ticket` (`write`)
+- `cw_create_ticket` (`write`)
+- `halopsa_tickets_create` (`write`)
+- `superops_tickets_create` (`write`)
+
+Autotask field and Problem-type details are in [REFERENCE.md](./REFERENCE.md).
 Do not close or merge the original tickets.
 
 ## Error Handling
 
-- **No PSA connected:** say there is no ticket history to analyze and stop.
-- **No closed tickets returned:** check that the closed-status filter was
-  applied. On Autotask an omitted `status` returns only open tickets, which
-  gives a false "no repeats" result. The reverse also holds: a closed-only
-  pull misses the open ticket that is the latest return.
-- **Window not fully covered:** if a PSA call paged out or errored partway, say
-  which clients were partial and exclude them from the ranking instead of
-  ranking a truncated count.
-- **Few or no linked devices:** fall back to category and subject grouping and
-  state the share of tickets that had a device.
-- **Notes or resolutions not exposed:** report the pattern and count without a
-  root cause, and name the field that was missing.
+- **No PSA connected:** say there is no history to analyze and stop.
+- **No closed tickets returned:** check the closed-status filter. Autotask with
+  omitted `status` returns only open tickets (false "no repeats"); closed-only
+  pulls miss the open ticket that is the latest return.
+- **Window not fully covered:** name partial clients and exclude them from
+  ranking.
+- **Few or no linked devices / missing notes:** fall back to category/subject
+  and state what was missing.
 
 ## Best Practices
 
-- State the window, thresholds and grouping fields used in every report, so
-  two runs can be compared.
-- Report what the data shows and what it does not. A cluster with no
-  resolution text supports "this recurs", not "this is why".
+State the window, thresholds and grouping fields in every report. Report what
+the data shows and what it does not.
 
 ## Related Skills
 
-- [Board Hygiene](../board-hygiene/SKILL.md): duplicate detection on the open
-  board; the burst case this skill excludes
+- [Board Hygiene](../board-hygiene/SKILL.md): open-board duplicates; the burst
+  case this skill excludes
 - [SLA Escalation Playbooks](../sla-escalation-playbooks/SKILL.md): when a
   recurring problem also keeps putting tickets at SLA risk
+
+## Reference
+
+- [REFERENCE.md](./REFERENCE.md) — PSA history-pull table, grouping keys,
+  create-ticket Conduit tiers, Autotask create fields, report example
