@@ -127,26 +127,41 @@ readable for that resource class. Conduit can appear connected while
 customer admin consent is missing, and Graph may return empty instead of
 refusing. Treat that Graph resource class's coverage as **unverified**
 until readability is established for the **same resource class** being
-reported: a non-empty baseline read from that tenant for that class, or
-operator-confirmed admin consent that the Graph permissions for that
-class are granted (generic connector `MCP.*` consent alone does not
-establish which Graph permissions are available). Never infer readability
-across resource classes (for example a non-empty applications /
-servicePrincipals inventory does not prove audit-log or sign-in reads are
-allowed). Until then, do not report "none observed in checked sources"
-for that Graph resource class; record the gap and direct the operator to
-verify class-scoped consent and complete the console follow-up.
+reported: a non-empty baseline read from that tenant for that class that
+requires the **same Microsoft Graph permission** as the investigation
+read (a self-read of the connector's own service principal does not
+qualify), or operator-confirmed admin consent that the Graph permissions
+for that class are granted (generic connector `MCP.*` consent alone does
+not establish which Graph permissions are available). Never infer
+readability across resource classes (for example a non-empty applications
+/ servicePrincipals inventory does not prove audit-log, sign-in,
+oauth2PermissionGrants, or appRoleAssignments reads are allowed, and a
+non-empty appRoleAssignments read does not clear oauth2PermissionGrants).
+Until then, do not report "none observed in checked sources" for that
+Graph resource class; record the gap and direct the operator to verify
+class-scoped consent and complete the console follow-up.
+
+Even after same-class readability or class-scoped consent is established,
+treat returned Graph results as **limited to the signed-in identity's
+view** unless tenant-wide read access for that specific query is
+verified. Delegated queries can return a restricted view without an
+explicit refusal. When full tenant visibility for the query is not
+verified, leave a console-review gap and never issue an unqualified
+tenant-wide "none observed" clearance.
 
 Allowed resource classes are applications / servicePrincipals,
-oauth2PermissionGrants / appRoleAssignments, directory-role assignments
+oauth2PermissionGrants, appRoleAssignments, directory-role assignments
 (roleManagement/directory/roleAssignments), directory / unified audit
 logs, service-principal sign-in logs, and non-interactive user sign-in
-logs. appRoleAssignments do not cover Entra directory roles such as
-Global Administrator: read directory-role assignments separately for
-each discovered, tenant-bound vendor principal. If no safe candidate
-exists for that read, record an explicit console-review gap (Entra admin
-center, Roles and administrators) rather than implying the app-role read
-covered it. Correlate application IDs with tenant-local object IDs explicitly;
+logs. oauth2PermissionGrants and appRoleAssignments are distinct classes
+with different Graph permissions (typically Directory.Read.All or higher
+vs Application.Read.All); each needs its own readability verification.
+appRoleAssignments do not cover Entra directory roles such as Global
+Administrator: read directory-role assignments separately for each
+discovered, tenant-bound vendor principal. If no safe candidate exists
+for that read, record an explicit console-review gap (Entra admin center,
+Roles and administrators) rather than implying the app-role read covered
+it. Correlate application IDs with tenant-local object IDs explicitly;
 object IDs differ across tenants. Read grants to identify actual access,
 not permissions inferred from vendor marketing. Flag returned
 User.ReadWrite.All, authentication-method, mail and file permissions,
@@ -281,15 +296,23 @@ Fill from returned evidence; quote and sanitize literal strings.
 
 | Partner / client and tenant ID | UTC window / vendor app IDs | Sources checked | Findings / timeline | Unverified / gaps | Ordered operator actions |
 |---|---|---|---|---|---|
-| [Mapped tenant] | [Window; app IDs and local object IDs] | [Tools, resource classes, pages, retention and lag; only sources verified readable for that class] | [Attempts, successes, grants and changes with evidence; or none observed in class-verified-readable checked sources] | [Refused reads, absent candidates, missing metadata, SP/non-interactive/GDAP gaps, empty Graph results without same-class readability or class-scoped admin consent] | [Owner, recommendation, dependency, approval/execution status] |
+| [Mapped tenant] | [Window; app IDs and local object IDs] | [Tools, resource classes, pages, retention and lag; only sources verified readable for that class; note signed-in view limits] | [Attempts, successes, grants and changes with evidence; or none observed in class-verified-readable checked sources within verified view scope] | [Refused reads, absent candidates, missing metadata, SP/non-interactive/GDAP gaps, empty Graph results without same-class same-permission readability or class-scoped admin consent, unverified tenant-wide visibility] | [Owner, recommendation, dependency, approval/execution status] |
 
 State what was checked, found, and could not be verified separately.
 For Microsoft Graph sources, an empty response does not qualify as "none
 observed in checked sources" unless tenant readability for the **same
-resource class** was established (a non-empty baseline read of that class,
-or operator-confirmed admin consent to that class's Graph permissions —
-not generic `MCP.*` consent alone). Readability for one Graph resource
-class never supports a claim about another. Until then, record that Graph
-resource class as unverified and direct the operator to verify
-class-scoped consent / console follow-up. Incomplete coverage is not a
-clean bill of health. Do not change tenant state from this workflow.
+resource class** was established by a non-empty baseline read that
+requires the **same Microsoft Graph permission** as the investigation
+read (a self-read of the connector's own service principal does not
+qualify), or by operator-confirmed admin consent to that class's Graph
+permissions — not generic `MCP.*` consent alone. Readability for one
+Graph resource class never supports a claim about another
+(oauth2PermissionGrants and appRoleAssignments are separate). Even then,
+report results as limited to the signed-in identity's view unless
+tenant-wide read access for that specific query is verified; leave a
+console-review gap when it is not, and never issue an unqualified
+tenant-wide "none observed" clearance. Until same-class readability is
+established, record that Graph resource class as unverified and direct
+the operator to verify class-scoped consent / console follow-up.
+Incomplete coverage is not a clean bill of health. Do not change tenant
+state from this workflow.

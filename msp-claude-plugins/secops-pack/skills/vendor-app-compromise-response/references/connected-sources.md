@@ -29,26 +29,34 @@ mapping from the operator instead.
 | `cipp_get_tenant_details` | One tenant's details, including GDAP relationship status. |
 | `microsoft_graph_suggest_queries` | First Graph step for each tenant/resource investigation; obtain tenant-bound GET candidates, never invent endpoints. |
 | `microsoft_graph_list_properties` | Confirm selectable properties only on allowed resources. |
-| `microsoft_graph_get` | Returned tenant-bound GET candidates for the allowlist below only. An empty response without verified readability for that **same resource class** (or class-scoped admin consent) is **unverified** coverage, not clearance. |
+| `microsoft_graph_get` | Returned tenant-bound GET candidates for the allowlist below only. An empty response without verified readability for that **same resource class** and **same Graph permission** (or class-scoped admin consent) is **unverified** coverage, not clearance. Results are limited to the signed-in identity's view unless tenant-wide access for that query is verified. |
 | `saas_alerts_events_query` | One mapped customer only; no advanced cross-tenant query. |
 
-Graph allowlist: applications / servicePrincipals; oauth2PermissionGrants /
+Graph allowlist: applications / servicePrincipals; oauth2PermissionGrants;
 appRoleAssignments; directory-role assignments
 (roleManagement/directory/roleAssignments, a separate read from
 appRoleAssignments); directory / unified audit logs; service-principal
-sign-in logs; non-interactive user sign-in logs. No candidate means a gap,
-not permission to construct an endpoint. Do not call `request_access`
-unless requested by the operator.
+sign-in logs; non-interactive user sign-in logs. oauth2PermissionGrants
+and appRoleAssignments are distinct classes (Directory.Read.All or higher
+vs Application.Read.All). No candidate means a gap, not permission to
+construct an endpoint. Do not call `request_access` unless requested by
+the operator.
 
 Graph empty-result caveat: Conduit can appear connected while customer
 admin consent is missing, and `microsoft_graph_get` may return empty
 instead of refusing. Do not treat that empty result as "none observed in
 checked sources." Record that Graph **resource class** as **unverified**
 until a non-empty baseline read from that tenant for the **same resource
-class** establishes readability, or the operator confirms admin consent
-to that class's Graph permissions (generic connector `MCP.*` consent does
-not show which Graph permissions are granted). Never infer readability
-across resource classes; then direct console follow-up.
+class** that requires the **same Microsoft Graph permission** as the
+investigation read establishes readability (a self-read of the
+connector's own service principal does not qualify), or the operator
+confirms admin consent to that class's Graph permissions (generic
+connector `MCP.*` consent does not show which Graph permissions are
+granted). Never infer readability across resource classes. Even after
+same-class readability or class-scoped consent, treat results as limited
+to the signed-in identity's view unless tenant-wide read access for that
+specific query is verified; leave a console-review gap when it is not,
+and never issue an unqualified tenant-wide "none observed" clearance.
 
 Safe credential metadata requires security review. Only keyId,
 displayName, startDateTime, endDateTime exposed safely by a discovered
