@@ -29,7 +29,7 @@ mapping from the operator instead.
 | `cipp_get_tenant_details` | One tenant's details, including GDAP relationship status. |
 | `microsoft_graph_suggest_queries` | First Graph step for each tenant/resource investigation; obtain tenant-bound GET candidates, never invent endpoints. |
 | `microsoft_graph_list_properties` | Confirm selectable properties only on allowed resources. |
-| `microsoft_graph_get` | Returned tenant-bound GET candidates for the allowlist below only. |
+| `microsoft_graph_get` | Returned tenant-bound GET candidates for the allowlist below only. An empty response without verified tenant readability or customer admin consent is **unverified** coverage, not clearance. |
 | `saas_alerts_events_query` | One mapped customer only; no advanced cross-tenant query. |
 
 Graph allowlist: applications / servicePrincipals; oauth2PermissionGrants /
@@ -39,6 +39,13 @@ appRoleAssignments); directory / unified audit logs; service-principal
 sign-in logs; non-interactive user sign-in logs. No candidate means a gap,
 not permission to construct an endpoint. Do not call `request_access`
 unless requested by the operator.
+
+Graph empty-result caveat: Conduit can appear connected while customer
+admin consent is missing, and `microsoft_graph_get` may return empty
+instead of refusing. Do not treat that empty result as "none observed in
+checked sources." Record the Graph source as **unverified** until a
+non-empty baseline read from that tenant establishes readability, or the
+operator confirms admin consent; then direct console follow-up.
 
 Safe credential metadata requires security review. Only keyId,
 displayName, startDateTime, endDateTime exposed safely by a discovered
