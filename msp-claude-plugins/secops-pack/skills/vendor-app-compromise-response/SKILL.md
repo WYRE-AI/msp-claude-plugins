@@ -1,15 +1,14 @@
 ---
-name: "Vendor App Compromise Response"
+name: secops-pack-vendor-app-compromise-response
 description: >
-  Read-only investigation of vendor Entra application-identity abuse across
-  an MSP partner tenant and mapped client tenants. Correlates app inventory,
-  actual grants, safe credential metadata, audit and sign-in timelines,
-  reports coverage gaps, and orders an operator-executed remediation plan.
-when_to_use: >-
-  When investigating vendor app compromise, Entra app secret stolen,
+  Use when investigating vendor app compromise, Entra app secret stolen,
   service principal token abuse, GDAP vendor breach, MSP Process,
   ConnectWise Cloud Backup or SkyKick breach, Partner Center integration
-  compromise, app-only token abuse, or a planted client secret.
+  compromise, app-only token abuse, or a planted client secret. Read-only
+  investigation of vendor Entra application-identity abuse across an MSP
+  partner tenant and mapped client tenants. Correlates app inventory,
+  actual grants, safe credential metadata, audit and sign-in timelines,
+  reports coverage gaps, and orders an operator-executed remediation plan.
 ---
 
 # Vendor App Compromise Response
@@ -81,9 +80,11 @@ delivery (Hudu asset fields and IT Glue `notes`/free-text can contain
 pasted credentials); otherwise record those inventories as coverage gaps
 and ask the operator for titles manually. For Keeper on a single-client
 investigation, require either (a) a verified client-exclusive connection
-(then `list_secrets` needs no folder filter) or (b) a verified
-client-scoped folder filter passed to `list_secrets`. When neither (a)
-nor (b) can be verified, skip both `list_folders` and `list_secrets`.
+(then `list_folders` and unfiltered `list_secrets` are allowed) or
+(b) a verified client-scoped folder filter — under (b) skip
+`list_folders` and call only `list_secrets` with that filter. When
+neither (a) nor (b) can be verified, skip both `list_folders` and
+`list_secrets`.
 
 ## Step Zero: Discover, map, and set the window
 

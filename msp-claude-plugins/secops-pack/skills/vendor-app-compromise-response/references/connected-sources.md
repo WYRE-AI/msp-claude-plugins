@@ -100,8 +100,11 @@ investigation to metadata for the mapped client:
   (a) a client-exclusive Keeper connection for this investigation, or
   (b) a client-scoped folder filter that discovery confirms
   `list_secrets` will honor.
-  Under (a), `list_secrets` does not require a folder filter.
-  Under (b), pass that verified folder filter to `list_secrets`.
+  Under (a), `list_folders` and `list_secrets` may be called;
+  `list_secrets` does not require a folder filter.
+  Under (b), skip `list_folders` (it returns every shared folder across
+  clients) and call only `list_secrets` with that verified client folder
+  filter.
   When neither (a) nor (b) can be verified, skip both `list_folders`
   and `list_secrets` — a shared Keeper connection would otherwise return
   other clients' folder names and credential record titles. Entra tenant
