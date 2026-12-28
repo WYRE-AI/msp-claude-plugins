@@ -52,7 +52,7 @@ Concrete JSON request examples live in [REFERENCE.md](./REFERENCE.md).
 | System | Signal | Required? |
 |--------|--------|-----------|
 | An RMM with patch data (Datto RMM, SuperOps, Kaseya VSA) | Missing/pending patches and OS version | Yes, at least one |
-| SentinelOne | Endpoint inventory (`search_inventory_items`, `surface=ENDPOINT`) plus CVE IDs (`search_vulnerabilities`); both read tier | Optional; only live CVE source |
+| SentinelOne | Endpoint inventory (`search_inventory_items`, read tier) plus CVE IDs (`search_vulnerabilities`); both read tier | Optional; only live CVE source |
 | Operator-supplied CISA KEV catalog | Which CVE IDs are known exploited | Optional; without it KEV is "not assessed" |
 | IT Glue or Hudu | Device role for criticality | Optional |
 
@@ -70,12 +70,14 @@ Never call a tool outside this allow-list, except the read-only inventory
 tools under "OS inventory only" below. Request shapes:
 [REFERENCE.md](./REFERENCE.md).
 
-**Datto RMM:** `datto_list_sites` (`max`), `datto_list_devices` (optional
-`siteUid`, `max`), `datto_get_device` (`deviceUid`),
+**Datto RMM:** `datto_list_sites` (`max`, `page`), `datto_list_devices`
+(optional `siteUid`, `max`, `page`), `datto_get_device` (`deviceUid`),
 `datto_get_site_patches` (`siteUid`), `datto_get_device_patches`
 (`deviceUid`). Datto list calls default `max` to 50 (API max 250) — always
-pass `max: 250` and follow `pageDetails.nextPageUrl` (or the discovered
-page cursor) until null so site/device discovery is complete. Patch tools
+pass `max: 250`. When `pageDetails.nextPageUrl` is present, extract only
+the numeric `page` query parameter from that URL and pass it as `page` on
+the next `datto_list_sites` / `datto_list_devices` call — never HTTP-fetch
+`nextPageUrl` itself. Continue until `nextPageUrl` is null. Patch tools
 are admin today; a read-only key may be refused — report a coverage gap.
 Never call `datto_run_quickjob` or `datto_resolve_alert`.
 
@@ -90,19 +92,26 @@ typed tool covers it.
 (`agentId`). Page agent lists per the discovered schema until exhausted.
 Never call `kaseya_vsa_deploy_patches_now` or `kaseya_vsa_run_procedure`.
 
-**SentinelOne — inventory before findings:** first call
-`search_inventory_items` with `surface` pinned to `ENDPOINT` (read tier)
-per site, advancing `offset` by `limit` until a short page, so every agent
-gets a machine record and OS fields for EOL even when it has zero
-vulnerability findings. Then call `search_vulnerabilities` (read tier;
-filters `siteName`, `endpointName`, `cveId`) for CVE/KEV. Never call
-`IDENTITY`, `CLOUD`, or `NETWORK_DISCOVERY` surfaces. Optional admin
-extras (`list_vulnerabilities`, `cve_search_by_id`, `cve_database_status`)
-only when the grant allows; refusal is a coverage gap, not a failure. A
-`search_vulnerabilities` page/result cap marks **CVE assessment**
-incomplete (Error Handling), not a patch gap. Do not use
-`list_inventory_items` / `get_inventory_item` (admin-coerced today) when
-`search_inventory_items` is available.
+**SentinelOne — inventory before findings:** use read-tier
+`search_inventory_items` only — never `list_inventory_items` or
+`get_inventory_item` (admin-coerced in Conduit). Supported args are only
+`filters` (JSON **string** of camelCase keys), `limit` (1–1000), `skip`
+(≥0), and `fetch_fields`. There is no `surface` or `offset`. Scope to
+endpoints with `filters` like
+`{"category":["Server","Workstation"]}` (add `s1SiteName` / `s1SiteId`
+to scope a site, or match those fields on the returned rows). Set
+`fetch_fields` to the verified aliases that include OS and matching
+fields: `id`, `name`, `category`, `resourceType`, `assetStatus`, `os`,
+`osFamily`, `osVersion`, `osNameVersion`, `hostnames`, `serialNumber`,
+`s1SiteName`, `s1SiteId`, `lastActiveDt` — default `MINIMAL` does **not**
+guarantee OS fields; do not invent `osName`. Paginate with `skip: 0`,
+then `skip += limit`, until a page returns fewer than `limit` items or
+`skip + returned >= totalCount`. Then call `search_vulnerabilities`
+(read tier; filters `siteName`, `endpointName`, `cveId`) for CVE/KEV.
+Optional admin extras (`list_vulnerabilities`, `cve_search_by_id`,
+`cve_database_status`) only when the grant allows; refusal is a coverage
+gap, not a failure. A `search_vulnerabilities` page/result cap marks
+**CVE assessment** incomplete (Error Handling), not a patch gap.
 
 **Enumeration completeness (every source):** paginate every site,
 client, device, agent, and inventory list until the source reports no

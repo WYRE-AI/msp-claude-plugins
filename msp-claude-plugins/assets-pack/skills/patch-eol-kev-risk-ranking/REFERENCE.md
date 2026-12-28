@@ -12,9 +12,11 @@ tool schema before calling. Every example below is read-only.
 ## Datto RMM
 
 Datto list tools default `max` to **50** (API max **250**). Always pass
-`max: 250` and keep calling while the response `pageDetails.nextPageUrl`
-(or the discovered page cursor) is non-null. One call is never the full
-site or device set.
+`max: 250`. When the response includes `pageDetails.nextPageUrl`, extract
+**only** the numeric `page` query parameter from that URL and pass it as
+`page` on the next `datto_list_sites` / `datto_list_devices` call — never
+HTTP-fetch `nextPageUrl` itself. Continue until `nextPageUrl` is null.
+One call is never the full site or device set.
 
 ```json
 { "tool": "datto_list_sites", "arguments": { "max": 250 } }
@@ -25,13 +27,10 @@ site or device set.
   "tool": "datto_list_sites",
   "arguments": {
     "max": 250,
-    "page": "abc123nextpage"
+    "page": 2
   }
 }
 ```
-
-(`page` comes from the prior response's `pageDetails.nextPageUrl` query
-string — confirm the exact argument name against the discovered schema.)
 
 ```json
 {
@@ -85,18 +84,39 @@ the last page, never `false`).
 ## SentinelOne (inventory before findings)
 
 Pull endpoint inventory first so agents with zero vulnerability findings
-still receive a machine record and OS/EOL assessment. `search_inventory_items`
-is Conduit **read** tier; pin `surface` to `ENDPOINT` only (never `IDENTITY`).
-Advance `offset` by `limit` until a page returns fewer than `limit` rows.
+still receive a machine record and OS/EOL assessment. Use Conduit
+**read**-tier `search_inventory_items` only — never `list_inventory_items`
+or `get_inventory_item` (admin-coerced). Supported parameters: `filters`
+(JSON **string**), `limit`, `skip`, `fetch_fields`. No `surface`, no
+`offset`. Scope endpoints with `category` (`Server`, `Workstation`);
+include `s1SiteName` / `s1SiteId` in `filters` (or match those returned
+fields) to stay on one site. Default `fetch_fields` `MINIMAL` lacks OS
+fields — pass the verified aliases below. Paginate with `skip: 0`, then
+`skip += limit`, until a short page or `skip + returned >= totalCount`.
 
 ```json
 {
   "tool": "search_inventory_items",
   "arguments": {
-    "surface": "ENDPOINT",
-    "filters": { "siteName": "Example Dental Group" },
+    "filters": "{\"category\": [\"Server\", \"Workstation\"], \"s1SiteName\": [\"Example Dental Group\"]}",
     "limit": 100,
-    "offset": 0
+    "skip": 0,
+    "fetch_fields": [
+      "id",
+      "name",
+      "category",
+      "resourceType",
+      "assetStatus",
+      "os",
+      "osFamily",
+      "osVersion",
+      "osNameVersion",
+      "hostnames",
+      "serialNumber",
+      "s1SiteName",
+      "s1SiteId",
+      "lastActiveDt"
+    ]
   }
 }
 ```
@@ -105,10 +125,25 @@ Advance `offset` by `limit` until a page returns fewer than `limit` rows.
 {
   "tool": "search_inventory_items",
   "arguments": {
-    "surface": "ENDPOINT",
-    "filters": { "siteName": "Example Dental Group" },
+    "filters": "{\"category\": [\"Server\", \"Workstation\"], \"s1SiteName\": [\"Example Dental Group\"]}",
     "limit": 100,
-    "offset": 100
+    "skip": 100,
+    "fetch_fields": [
+      "id",
+      "name",
+      "category",
+      "resourceType",
+      "assetStatus",
+      "os",
+      "osFamily",
+      "osVersion",
+      "osNameVersion",
+      "hostnames",
+      "serialNumber",
+      "s1SiteName",
+      "s1SiteId",
+      "lastActiveDt"
+    ]
   }
 }
 ```

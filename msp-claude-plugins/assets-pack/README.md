@@ -40,7 +40,8 @@ individually required:
 - **SentinelOne (optional, CVE and endpoint inventory):** the live source of
   CVE IDs for `patch-eol-kev-risk-ranking` (`search_vulnerabilities`, read
   tier) and endpoint inventory for OS/EOL when an agent has no RMM record
-  (`search_inventory_items` with `surface=ENDPOINT`, read tier)
+  (`search_inventory_items` with endpoint `category` filters, read tier —
+  never `list_inventory_items`)
 - **A CISA KEV catalog you supply (optional):** no connector serves it, so
   KEV matching in `patch-eol-kev-risk-ranking` reads "not assessed" without
   a copy of CISA's `known_exploited_vulnerabilities` JSON
