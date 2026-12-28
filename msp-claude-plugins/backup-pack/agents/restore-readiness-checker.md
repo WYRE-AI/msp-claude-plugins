@@ -100,15 +100,20 @@ so, rather than assuming untested or silently omitting it.
    across connected tools. If portfolio-wide, enumerate all protected systems across
    all connected clients.
 
-3. For each protected system, pull the newest qualifying restore evidence (type 1, 2
-   or 4; screenshots count for Tier 3 only when no type 1, 2 or 4 evidence exists)
-   and its date for recency, and note the strongest type found, per the ranking in
-   `restore-test-verification`: actual restore > boot verification > screenshot
-   verification > spot-check restore > none.
-
-4. Determine the applicable criticality tier per system — from a connected
+3. Determine the applicable criticality tier per system — from a connected
    documentation platform if a classification exists, otherwise apply the default
-   Tier 2 cadence and state explicitly that a default was applied.
+   Tier 2 cadence and state explicitly that a default was applied. Do this before
+   choosing which evidence counts toward coverage or recency, because Tier 3
+   screenshot qualification depends on the tier.
+
+4. For each protected system, pull the newest qualifying restore evidence for that
+   tier (type 1, 2 or 4; screenshots count for Tier 3 only when no type 1 or 4
+   restore drill exists — type 2 boot verification is not a drill) and its date for
+   recency, and note the strongest type found, per the ranking in
+   `restore-test-verification`: actual restore > boot verification > screenshot
+   verification > spot-check restore > none. When a Tier 3 system has a type 1 or 4
+   restore drill on record, age it by that drill; do not let a newer screenshot or
+   type 2 boot verification refresh the drill.
 
 5. Classify each system against its cadence with the ordered rules in
    `restore-test-verification`. Check them in this order and stop at the first
