@@ -86,20 +86,26 @@ no dedicated ITDR/Entra sign-in tool in this catalog.
 
 ## Documentation inventory, never secret retrieval
 
-Allowed titles/folders only when the source can keep this investigation
-to metadata for the mapped client:
+Use documentation inventory only when the source can keep this
+investigation to metadata for the mapped client:
 
-- IT Glue `search_configurations` (titles/metadata only; minimize
-  returned fields; do not fetch content/values).
-- Keeper `list_secrets` only when the operator has verified either
+- Skip IT Glue `search_configurations` unless the connector enforces a
+  verified server-side metadata-only response before delivery that
+  excludes `notes` and other free-text fields. Configuration records can
+  include pasted credentials in `notes`, so client-side redaction cannot
+  restore a titles-only guarantee. When that metadata-only guarantee is
+  absent, record IT Glue configuration inventory as a coverage gap and
+  ask the operator to supply affected titles manually.
+- Keeper inventory only when the operator has verified either
   (a) a client-exclusive Keeper connection for this investigation, or
   (b) a client-scoped folder filter that discovery confirms
-  `list_secrets` will honor. Pass that verified folder filter. Do not
-  call application-wide `list_folders` or unfiltered `list_secrets`
-  when that client scope cannot be verified — a shared Keeper
-  connection would otherwise return other clients' folder names and
-  credential record titles. Entra tenant mapping does not constrain
-  Keeper.
+  `list_secrets` will honor.
+  Under (a), `list_secrets` does not require a folder filter.
+  Under (b), pass that verified folder filter to `list_secrets`.
+  When neither (a) nor (b) can be verified, skip both `list_folders`
+  and `list_secrets` — a shared Keeper connection would otherwise return
+  other clients' folder names and credential record titles. Entra tenant
+  mapping does not constrain Keeper.
 
 Skip Hudu asset listing (`hudu_list_assets`, `hudu_get_asset`, and
 similar asset reads) unless the connector enforces a server-side
@@ -113,8 +119,8 @@ cannot exclude credential fields before returning results.
 
 Never call `hudu_list_asset_passwords`, `hudu_get_asset_password`,
 `search_passwords`, `get_password`, `search_secrets`, `get_secret`,
-`get_field`, or `get_totp_code`. Record skipped Hudu/Keeper reads as
-coverage gaps and ask the operator for console titles if needed.
+`get_field`, or `get_totp_code`. Record skipped Hudu / IT Glue / Keeper
+reads as coverage gaps and ask the operator for console titles if needed.
 
 ## Never-call writes and catalog gaps
 
