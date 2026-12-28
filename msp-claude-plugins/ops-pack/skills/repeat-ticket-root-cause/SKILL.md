@@ -67,8 +67,23 @@ monitoring tickets, and a single noisy user (conversation, not infrastructure).
 ## Pulling the ticket history
 
 Discover PSA tools with `conduit__search_tools`. Pull 90 days in all statuses
-per client. PSA-specific filters, paging, and SuperOps status handling are in
-[REFERENCE.md](./REFERENCE.md). Report the share of tickets with a linked device.
+per client (filters/paging in [REFERENCE.md](./REFERENCE.md)). Report the share
+of tickets with a linked device. Always pass `pageSize: 500` on Autotask:
+
+```json
+{
+  "tool": "autotask_search_tickets",
+  "arguments": {
+    "companyID": 12345,
+    "createdAfter": "2026-09-29T00:00:00Z",
+    "createdBefore": "2026-12-28T00:00:00Z",
+    "pageSize": 500
+  }
+}
+```
+
+If returned count is `>= pageSize`, split the window and pull again
+([REFERENCE.md](./REFERENCE.md)).
 
 ## Common Workflows
 
@@ -129,9 +144,9 @@ Do not close or merge the original tickets.
   omitted `status` returns only open tickets (false "no repeats"); closed-only
   pulls miss the open ticket that is the latest return.
 - **Window not fully covered:** name partial clients and exclude them from
-  ranking. For Autotask, treat an exact 500-ticket response as incomplete
-  (`page` is ignored): split with `createdBefore`/`createdAfter`; if a split
-  still returns 500, mark that client partial and exclude it from ranking.
+  ranking. Autotask: always `pageSize: 500` (default 25; `page` ignored); if
+  count `>= pageSize`, split with `createdBefore`/`createdAfter`; if a split
+  still hits the cap, mark that client partial and exclude it from ranking.
 - **Few or no linked devices / missing notes:** fall back to category/subject
   and state what was missing.
 
