@@ -1,14 +1,16 @@
 ---
 name: secops-pack-vendor-app-compromise-response
 description: >
-  Use when investigating vendor app compromise, Entra app secret stolen,
-  service principal token abuse, GDAP vendor breach, MSP Process,
-  ConnectWise Cloud Backup or SkyKick breach, Partner Center integration
-  compromise, app-only token abuse, or a planted client secret. Read-only
-  investigation of vendor Entra application-identity abuse across an MSP
-  partner tenant and mapped client tenants. Correlates app inventory,
-  actual grants, safe credential metadata, audit and sign-in timelines,
-  reports coverage gaps, and orders an operator-executed remediation plan.
+  Use when investigating vendor Entra application-identity abuse across an MSP
+  partner tenant and mapped client tenants. Read-only investigation correlates
+  app inventory, actual grants, safe credential metadata, audit and sign-in
+  timelines, reports coverage gaps, and orders an operator-executed remediation
+  plan.
+when_to_use: >-
+  Use when: vendor app compromise, Entra app secret stolen, service principal
+  token abuse, GDAP vendor breach, MSP Process, ConnectWise Cloud Backup or
+  SkyKick breach, Partner Center integration compromise, app-only token abuse,
+  or a planted client secret.
 ---
 
 # Vendor App Compromise Response
