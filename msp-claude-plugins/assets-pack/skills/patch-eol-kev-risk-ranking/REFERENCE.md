@@ -148,6 +148,11 @@ fields — pass the verified aliases below. Paginate with `skip: 0`, then
 }
 ```
 
+Cursor-paginate `search_vulnerabilities`: pass `limit` on every call; on
+each follow-up pass the `cursor` returned by the previous response; stop
+only when a response returns no `cursor`. Refused, early stop, or
+page/result cap → mark CVE assessment Incomplete.
+
 ```json
 {
   "tool": "search_vulnerabilities",
@@ -156,6 +161,19 @@ fields — pass the verified aliases below. Paginate with `skip: 0`, then
       { "fieldId": "siteName", "filterType": "EQUALS", "values": ["Example Dental Group"] }
     ],
     "limit": 100
+  }
+}
+```
+
+```json
+{
+  "tool": "search_vulnerabilities",
+  "arguments": {
+    "filters": [
+      { "fieldId": "siteName", "filterType": "EQUALS", "values": ["Example Dental Group"] }
+    ],
+    "limit": 100,
+    "cursor": "eyJvZmZzZXQiOjEwMH0="
   }
 }
 ```

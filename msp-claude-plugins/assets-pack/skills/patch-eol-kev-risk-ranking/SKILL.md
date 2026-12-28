@@ -108,10 +108,13 @@ guarantee OS fields; do not invent `osName`. Paginate with `skip: 0`,
 then `skip += limit`, until a page returns fewer than `limit` items or
 `skip + returned >= totalCount`. Then call `search_vulnerabilities`
 (read tier; filters `siteName`, `endpointName`, `cveId`) for CVE/KEV.
-Optional admin extras (`list_vulnerabilities`, `cve_search_by_id`,
-`cve_database_status`) only when the grant allows; refusal is a coverage
-gap, not a failure. A `search_vulnerabilities` page/result cap marks
-**CVE assessment** incomplete (Error Handling), not a patch gap.
+Paginate with `limit` and `cursor`: first call omits `cursor` (or passes
+none); each follow-up passes the `cursor` returned by the previous
+response; stop only when a response returns no `cursor`. If a call is
+refused, stops early, or hits a page/result cap, mark **CVE assessment**
+**Incomplete** (Error Handling) — not a patch gap. Optional admin extras
+(`list_vulnerabilities`, `cve_search_by_id`, `cve_database_status`) only
+when the grant allows; refusal is a coverage gap, not a failure.
 
 **Enumeration completeness (every source):** paginate every site,
 client, device, agent, and inventory list until the source reports no
@@ -176,11 +179,18 @@ CVE-bearing sources only.
 
 ### Step 4: Rank machines
 
-Normalize hostnames (lowercase, strip DNS suffix). Join per client on
-normalized hostname; ambiguous names are listed, not merged. Map
-SentinelOne `siteName` to RMM clients by exact name or an operator table;
-unmatched sites stay unmatched. A SentinelOne-only endpoint (inventory
-row, no RMM twin) still ranks on OS and CVE.
+Normalize hostnames for join: lowercase, then strip the DNS suffix after
+the first label (everything from the first `.` onward) so `DB01.Prod.Example`
+and `db01` both compare as `db01`. Join per client on that short name.
+**Ambiguous:** when a normalized name matches records whose full hostnames
+explicitly differ (e.g. `db01.prod.example` vs `db01.test.example`), list
+those records separately as ambiguous — do **not** merge them. A short RMM
+hostname with no domain (e.g. `db01`) may still join a matching SentinelOne
+FQDN (`db01.prod.example`) when that client has no conflicting domain for
+the same short name. Map SentinelOne `siteName` to RMM clients by exact
+name or an operator table; unmatched sites stay unmatched. A
+SentinelOne-only endpoint (inventory row, no RMM twin) still ranks on OS
+and CVE.
 
 Open CVE statuses: `NEW`, `IN_PROGRESS`, `ON_HOLD`, `TO_BE_PATCHED`.
 Ignore `RESOLVED` / `SUPPRESSED`. List `RISK_ACKED` KEV hits as accepted
@@ -189,7 +199,7 @@ risk without ranking them.
 | Tier | Qualifies when |
 |------|----------------|
 | Critical | Open CVE in KEV, or OS past EOS on high-criticality (servers, DCs, internet-facing) |
-| High | OS past EOS elsewhere; open CVE with `exploitMaturity` `ACTIVE` without KEV; missing top-severity patch on high-criticality |
+| High | OS past EOS elsewhere; open CVE with `exploitMaturity` `ACTIVE` without KEV (no catalog: keep "KEV not assessed"); missing top-severity patch on high-criticality |
 | Medium | Missing top-severity patches elsewhere; OS EOS within 6 months; open non-KEV CVE that is `CRITICAL` or `WEAPONIZED` (keep "KEV not assessed" when no catalog) |
 | Low | Other findings (lower-severity patches; non-KEV CVEs that miss tiers above) |
 | No findings | At least one signal assessed and none found |
@@ -199,8 +209,17 @@ Tag unassessed signals (patch, OS, CVE, KEV). Partial assessment ranks on
 what was read. "No findings" lists checked signals. A CVE pagination cap
 tags "CVE not assessed" / "CVE coverage incomplete" — never clean "No
 findings" for that scope. Within a tier, sort by criticality, then KEV
-count, then missing critical patches. "Top severity" = highest two levels
-the tool returns. "Not assessed" is its own tier.
+count, then missing critical patches. **Top severity** uses each patch
+source's fixed documented scale — not whichever levels appear in a given
+result (absent levels never promote lower ones into the top two):
+- **Datto RMM** (Microsoft/WSUS MSRC): top two are `Critical` and
+  `Important` (below: `Moderate`, `Low`, `Unspecified`).
+- **SuperOps:** top two are `Critical` and `Important` (or `Critical` and
+  `High` on a 4-level scale; below: `Moderate`/`Medium`, `Low`).
+- **Kaseya VSA:** top two are `Critical` and `Important`/`High` (below:
+  `Moderate`/`Medium`, `Low`).
+If a client's results only contain `Moderate` and `Low`, **none** are
+top-severity. "Not assessed" is its own tier.
 
 ### Step 5: Roll up per client
 
@@ -248,9 +267,9 @@ Fictional data. Keep the per-client header line stable for roll-ups.
 | `cve_database_status` stale | State last update in the header |
 | Patch tool page/machine cap | Unexamined → patch "not assessed"; leave CVE alone |
 | Site/client/device/inventory enumeration truncated or mid-pagination failure | Mark that source/client **Incomplete**; never report partial lists as full coverage |
-| `search_vulnerabilities` page/result cap | CVE assessment incomplete; keep patch coverage; tag CVE gap; never clean "No findings" |
+| `search_vulnerabilities` refused, early stop, or page/result cap | CVE assessment **Incomplete**; keep patch coverage; tag CVE gap; never clean "No findings" |
 | `search_inventory_items` refused or empty | Say SentinelOne inventory unavailable; continue with RMM OS and any CVE reads |
-| Hostname mismatch beyond Step 4 normalization | Exact normalized match only; list the rest unmatched |
+| Conflicting FQDNs share a short name (Step 4) | Ambiguous — list separately; do not merge. Otherwise join short RMM names to a non-conflicting FQDN |
 | `siteName` maps to no RMM client | Unmatched; ask for a mapping table |
 | Admin-only CVE extras refused | Continue with `search_vulnerabilities`; name the gap |
 
