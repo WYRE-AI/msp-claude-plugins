@@ -112,9 +112,13 @@ an unknown one that looks fine until the moment it matters most.
 
 Recency is the age of the newest qualifying evidence you can actually find,
 measured against the tier window above. Qualifying evidence is type 1, 2 or 4
-for every tier, plus type 3 (screenshot) for Tier 3 only. Use the newest
-qualifying date for the state, even when an older item is a stronger type, and
-report the strongest type found as a separate column. Score it per protected system, then roll up per
+for every tier. For Tier 3 only, type 3 (screenshot) is also qualifying — and
+only when no type 1, 2 or 4 evidence exists (no restore drill has occurred),
+matching the cadence table's screenshot-only exception. When a Tier 3 system
+has a restore drill on record, age it by that type 1, 2 or 4 evidence; do not
+let a newer screenshot refresh or replace the drill. Use the newest qualifying
+date for the state, even when an older item is a stronger type, and report the
+strongest type found as a separate column. Score it per protected system, then roll up per
 client so a service manager sees which clients have gone longest without proof
 of recovery.
 

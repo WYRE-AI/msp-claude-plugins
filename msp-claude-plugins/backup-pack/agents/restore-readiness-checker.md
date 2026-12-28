@@ -101,9 +101,10 @@ so, rather than assuming untested or silently omitting it.
    all connected clients.
 
 3. For each protected system, pull the newest qualifying restore evidence (type 1, 2
-   or 4, plus screenshots for Tier 3) and its date for recency, and note the
-   strongest type found, per the ranking in `restore-test-verification`: actual
-   restore > boot verification > screenshot verification > spot-check restore > none.
+   or 4; screenshots count for Tier 3 only when no type 1, 2 or 4 evidence exists)
+   and its date for recency, and note the strongest type found, per the ranking in
+   `restore-test-verification`: actual restore > boot verification > screenshot
+   verification > spot-check restore > none.
 
 4. Determine the applicable criticality tier per system — from a connected
    documentation platform if a classification exists, otherwise apply the default
@@ -147,8 +148,8 @@ so, rather than assuming untested or silently omitting it.
 
 **Critical Findings** *(resolve before any other action)*
 
-Numbered list led by: (1) any never-tested Tier 1/mission-critical systems, then any
-unable-to-verify Tier 1 systems, (2) any overdue Tier 1 systems, (3) any system with a passing backup job but a failed
+Numbered list led by: (1) any never-tested Tier 1/mission-critical systems, (2) any
+overdue Tier 1 systems, (3) any unable-to-verify Tier 1 systems, (4) any system with a passing backup job but a failed
 screenshot/boot verification. If none exist, state so explicitly.
 
 ---
@@ -157,9 +158,9 @@ screenshot/boot verification. If none exist, state so explicitly.
 
 | System | Client | Vendor | Criticality Tier | Strongest Evidence | Last Tested | Status |
 |---|---|---|---|---|---|---|
-| [name] | [client] | [Datto BCDR / Unitrends / Datto SaaS Protection / Spanning] | [1/2/3] | [restore / boot-verification / screenshot / spot-check / none] | [date or Never] | [Current / Continuous only / Due / Overdue / Unable to verify / Never-Tested] |
+| [name] | [client] | [Datto BCDR / Unitrends / Datto SaaS Protection / Spanning] | [1/2/3] | [restore / boot-verification / screenshot / spot-check / none] | [date / Never / Unknown / Not found] | [Current / Continuous only / Due / Overdue / Unable to verify / Never-Tested] |
 
-*Bold any row where Status = Never-Tested and Tier = 1.* For Continuous only rows, note that no restore drill was found; when restore history is incomplete, disclose that incomplete history in the Status cell or a footnote.
+*Bold any row where Status = Never-Tested and Tier = 1.* Use `Unknown` or `Not found` for Last Tested when history is incomplete and no test date was found; reserve `Never` for complete history with no evidence. For Continuous only rows, note that no restore drill was found; when restore history is incomplete, disclose that incomplete history in the Status cell or a footnote.
 
 ---
 
@@ -179,7 +180,7 @@ one-line reason each. Omit this section entirely only if everything was assessab
 
 | Client | Worst state | Oldest evidence | Never / Overdue / Unable / Due / Continuous only / Current | Main gap |
 |---|---|---|---|---|
-| [client] | [Never tested / Overdue / Unable to verify / Due / Continuous only / Current] | [age in days, type] | [n / n / n / n] | [one sentence] |
+| [client] | [Never tested / Overdue / Unable to verify / Due / Continuous only / Current] | [age in days, type] | [n / n / n / n / n / n] | [one sentence] |
 
 **Draft Tickets** (for technician review, none created)
 - [Client]: [subject line] — [systems and evidence age, test type, proposed window,
