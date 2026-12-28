@@ -1083,7 +1083,10 @@ export const plugins: Plugin[] = [
       'File Management',
       'License Auditing',
       'Mailbox & Email',
+      'Outage Response',
+      'Reseller Control Audit',
       'Security Posture',
+      'Sms Signin Sweep',
       'Teams Administration',
       'User Management'
     ],
@@ -1092,7 +1095,10 @@ export const plugins: Plugin[] = [
       { name: 'files', description: 'OneDrive personal storage and SharePoint document libraries, both reached through the shared Microsoft Graph `/drives` endpoint: drive and item addressing, sharing permissions, storage quotas, file search, and the offboarding file-transfer workflow.' },
       { name: 'licensing', description: 'The M365 subscription → SKU → service-plan model, seat availability versus consumption, assigning and removing licenses through Graph, the audit workflow for finding unused or misallocated seats, common SKU GUIDs, and licensing error causes.' },
       { name: 'mailboxes', description: 'Exchange Online mailboxes through Microsoft Graph: the four mailbox types and how they differ, message listing and search, inbox rules, out-of-office and forwarding, mailbox size and quota, shared-mailbox access management, and mail flow diagnostics.' },
+      { name: 'outage-response', description: 'Use when Microsoft 365 or another Microsoft cloud service is degraded or down and clients are asking what happened.' },
+      { name: 'reseller-control-audit', description: 'Use when an MSP may have lost, or may be about to lose, Global Administrator access in a client tenant to a reseller, or needs to know who holds admin control.' },
       { name: 'security', description: 'The M365 tenant security checks that distinguish a secure tenant from a vulnerable one: per-user authentication-method inspection for real MFA enrollment, sign-in risk and risky users, suspicious inbox rules, legacy authentication exposure, conditional access coverage, Secure Score, and the indicator set for a compromised account.' },
+      { name: 'sms-signin-sweep', description: 'Use when checking client tenants for SMS first-factor sign-in exposure, or planning the move off SMS and voice MFA.' },
       { name: 'teams', description: 'Microsoft Teams through Microsoft Graph: the Team/Channel/Member/Meeting/Tab object model, team and channel enumeration, membership and ownership changes, online meetings, usage reporting, and the causes behind Teams access failures.' },
       { name: 'users', description: 'The Entra ID user object as M365\'s central identity: key properties and their MSP relevance, account status values, the license assignment model, Graph patterns for listing/searching/creating/disabling users, MFA status checking, and the onboarding and offboarding sequences.' },
       { name: 'api-patterns', description: 'Microsoft Graph fundamentals shared by every M365 skill: Entra token scopes and the per-request Bearer model, OData query operators and filter syntax, @odata.nextLink pagination, delta queries for incremental sync, 429 throttling and retry behavior, JSON batching, and the common Graph error codes.' }
@@ -2715,11 +2721,13 @@ export const plugins: Plugin[] = [
     features: [
       'Board Hygiene',
       'Dispatch Prioritization',
+      'Repeat Ticket Root Cause',
       'Sla Escalation Playbooks'
     ],
     skills: [
       { name: 'board-hygiene', description: 'Board-wide ticket maintenance, distinct from working any single ticket: stale-ticket detection with per-status staleness thresholds, the Waiting-on-Client rot case and its three valid resolutions, duplicate/related-ticket detection signals and safe linking, and technician queue-balance assessment weighted by more than raw ticket count.' },
       { name: 'dispatch-prioritization', description: 'Priority scoring and assignment for an unassigned PSA ticket queue: the scoring factors (SLA proximity, client tier, ticket age, technician load, skill/category match), how to combine them into an explainable ranked order rather than a black-box formula, and the tool-discovery pattern for finding which PSA and RMM connectors are actually live before calling any vendor\'s tools.' },
+      { name: 'repeat-ticket-root-cause', description: 'Use when looking across closed tickets, not just the open board, for recurring problems.' },
       { name: 'sla-escalation-playbooks', description: 'A cross-PSA escalation framework for SLA pressure: how each PSA family (Autotask, HaloPSA, ConnectWise Manage, Syncro, Kaseya BMS) models SLA/priority state and where breach risk lives in each, a normalized breach-risk state model (healthy, at risk, breached-response, breached-resolution) with the default escalation action per state, how notification audience shifts by contract tier, and the evidence to gather before paging anyone.' }
     ],
     agents: [
@@ -2730,6 +2738,7 @@ export const plugins: Plugin[] = [
     commands: [
       { name: '/eod-handoff', description: 'Generate an end-of-day handoff summary - open high-priority tickets, items awaiting next-shift action, and overnight on-call context if available' },
       { name: '/morning-huddle', description: 'Daily kickoff report - SLA-at-risk count, unassigned queue size, yesterday\'s closed vs. opened, and any overnight escalations' },
+      { name: '/repeat-tickets', description: 'Find recurring problems across 90 days of closed and open tickets and draft one problem ticket per pattern' },
       { name: '/sla-breaches', description: 'List tickets currently breaching or about to breach SLA within a time window, sorted by urgency' }
     ],
     apiInfo: {
@@ -2745,13 +2754,14 @@ export const plugins: Plugin[] = [
     id: 'secops-pack',
     name: 'Secops Pack',
     vendor: 'Secops-pack',
-    description: 'Security Operations — cross-vendor alert triage, containment playbooks, management-plane compromise investigation, vendor Entra app-identity compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, and incident timelines across your EDR/MDR/SIEM and RMM stack.',
+    description: 'Security Operations — cross-vendor alert triage, containment playbooks, management-plane compromise investigation, vendor Entra app-identity compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, cross-client exposure sweeps for exploited CVEs, and incident timelines across your EDR/MDR/SIEM and RMM stack.',
     category: 'workflow-pack',
     maturity: 'production',
     features: [
       'Alert Severity Normalization',
       'Bec Response',
       'Containment Playbooks',
+      'Exposure Sweep',
       'Msp Tool Compromise Response',
       'Screenconnect Session Hijack Response',
       'Shadow Ai',
@@ -2761,6 +2771,7 @@ export const plugins: Plugin[] = [
       { name: 'alert-severity-normalization', description: 'A common Critical/High/Medium/Low normalized severity model for security alerts, incidents, and findings, with the judgment axes (confidence, mitigation state, blast radius) that place a record in a tier and the mapping from each vendor\'s native terminology — Huntress incident status, SentinelOne threat confidence, Blumira finding priority, CIPP alert queue severity, Blackpoint Cyber SOC severity, SaaS Alerts risk level — plus how to discover which security vendors are actually connected.' },
       { name: 'bec-response', description: 'Business Email Compromise detection and first response: the signals that reveal it in CIPP/M365 audit logs, mailbox and forwarding rules, and connected email security vendor alerts; the order-dependent response sequence (session revocation, forwarding-rule audit, mailbox rule and delegate cleanup, password reset, MFA re-enrollment, lateral-spread check, recipient notification); and what a defensible incident timeline must capture for insurance or bank-fraud claims.' },
       { name: 'containment-playbooks', description: 'Ordered first-response containment sequences for the most common MSP incident classes — compromised account, malware/ransomware detection, business email compromise, and exposed credential — including why the order matters, which connected tool family (RMM, EDR, CIPP/Entra, PSA, documentation) handles each step, and the evidence-preservation principles that apply across all of them.' },
+      { name: 'exposure-sweep', description: 'Use when a CVE, CISA KEV entry, or vendor advisory means the MSP must answer "which clients run this?" across the whole book.' },
       { name: 'msp-tool-compromise-response', description: 'Cross-tool investigation of a suspected or vendor-disclosed compromise of an MSP management-plane platform (RMM, remote access, or similar automation).' },
       { name: 'screenconnect-session-hijack-response', description: 'Read-only investigation of legitimate ScreenConnect panel abuse, rogue remote-access clients, and a reported GUI-session reverse pivot onto technician workstations.' },
       { name: 'shadow-ai', description: 'Per-client comparison of observed RMM installed software with Microsoft 365 / Entra application and service principal inventory, conservative AI product matching, unsanctioned-tool findings, optional consent-risk review, and explicit source-coverage limitations.' },
@@ -2806,7 +2817,7 @@ export const plugins: Plugin[] = [
       { name: 'license-true-up', description: 'Three-way seat reconciliation per client per SKU: seats provisioned in a cloud marketplace (Pax8, Sherweb) vs. seats billed in accounting or PSA billing vs. seats actually deployed in the tenant (microsoft-graph or CIPP).' },
       { name: 'margin-analysis', description: 'Per-client and per-service-line margin computation for an MSP: revenue from PSA billing or accounting invoices, cost of goods from Pax8/Sherweb wholesale pricing, and estimated labor from PSA time entries × a loaded technician rate.' },
       { name: 'renewal-and-price-increase-prep', description: 'Composes Agreement Reconciliation and Margin Analysis into per-client talking points for an upcoming renewal or a price-increase conversation.' },
-      { name: 'renewals-capacity-early-warning', description: 'A read-only 60-90 day look-ahead that merges everything about to expire or fill up into one ranked list per client: PSA contracts, marketplace subscriptions, hardware warranties, SSL certificates, domain registrations where a connected source records them, and on-prem or cloud storage trending toward full.' }
+      { name: 'renewals-capacity-early-warning', description: 'Use when the MSP wants one forward-looking list of what will expire or run out soon, per client, early enough to quote and schedule.' }
     ],
     agents: [
       { name: 'billing-drift-detector', description: 'Use this agent when an MSP billing team, controller, or account manager needs to run a portfolio-wide sweep for contract-vs-invoice mismatches — surfacing every client where the PSA agreement and the accounting invoice disagree, ranked by dollar impact.' },
@@ -2852,7 +2863,7 @@ export const plugins: Plugin[] = [
       { name: 'questionnaire-autofiller', description: 'Use this agent when a client needs its cyber-insurance renewal or new-business questionnaire drafted using live tool evidence rather than best-guess answers.' }
     ],
     commands: [
-      { name: '/ai-readiness', description: 'Read-only AI governance readiness review for a client, from live evidence in whatever tools are connected, with draft fixes for a tech to approve' },
+      { name: '/ai-readiness', description: 'Read-only AI governance readiness review for a client, from live evidence in whatever tools are connected, with draft fixes for a tech to approve and an opt-in step to file approved ticket drafts' },
       { name: '/drift-report', description: 'Report control and configuration drift since the last known-good baseline for a client or the whole portfolio' },
       { name: '/evidence-pack', description: 'Build a source-cited compliance evidence package for a client against a named framework' },
       { name: '/questionnaire', description: 'Draft evidence-backed answers to the standard cyber-insurance questionnaire for a client' }
@@ -3064,7 +3075,7 @@ export const plugins: Plugin[] = [
       { name: 'retention-compliance-auditor', description: 'Use this agent when an MSP needs to verify that actual backup retention configuration and cadence meet contracted or required retention/RPO policy, rather than assuming appliance defaults are adequate.' }
     ],
     commands: [
-      { name: '/backup-status', description: 'Portfolio-wide backup job health snapshot - failure count, at-risk clients, and storage trends' },
+      { name: '/backup-status', description: 'Portfolio-wide backup job health snapshot - failure count, at-risk clients, and storage trends, with an optional week-over-week trend view' },
       { name: '/restore-check', description: 'Restore-readiness check - has this actually been restore-tested, for one client or the whole portfolio' },
       { name: '/retention-audit', description: 'Retention and RPO compliance audit against contracted requirements, for one client or the whole portfolio' }
     ],
@@ -3081,16 +3092,18 @@ export const plugins: Plugin[] = [
     id: 'assets-pack',
     name: 'Assets Pack',
     vendor: 'Assets-pack',
-    description: 'IT Asset Lifecycle — cross-vendor warranty tracking, end-of-life/end-of-support flagging, and hardware refresh-cycle planning across whatever RMM platforms and documentation tools you have connected.',
+    description: 'IT Asset Lifecycle: cross-vendor warranty tracking, end-of-life/end-of-support flagging, hardware refresh-cycle planning, and recurring environment-vs-docs sync across whatever RMM platforms and documentation tools you have connected.',
     category: 'workflow-pack',
-    maturity: 'beta',
+    maturity: 'production',
     features: [
+      'Environment Doc Sync',
       'Eol Eos Flagging',
       'Refresh Cycle Planning',
       'Refresh Quote List',
       'Warranty Tracking'
     ],
     skills: [
+      { name: 'environment-doc-sync', description: 'Use when an MSP needs a recurring, per-client discovery pass that compares what live systems show against what the documentation platform records, then produces a field-level drift report, a proposed doc change set, and draft PSA tickets for human judgment.' },
       { name: 'eol-eos-flagging', description: 'End-of-life versus end-of-support risk for devices, OS versions, and firmware: combining RMM inventory (make, model, OS version, firmware) with general lifecycle knowledge, the mandatory verify-against-vendor-lifecycle caveat, what qualifies as a finding versus merely "old", and criticality-first prioritization of the resulting risk list.' },
       { name: 'refresh-cycle-planning', description: 'Forward-looking hardware refresh planning: combining warranty expiration, EOL/EOS timing, and device age from whatever RMM and documentation platforms are connected into replace-now / plan-this-year / monitor tiers, laying those tiers onto a dated calendar, surfacing replacement clusters, and keeping an explicit insufficient-data bucket.' },
       { name: 'refresh-quote-list', description: 'Turns a Refresh Cycle Planning calendar into a per-client list of devices to quote, matched against a connected ScalePad Quoter, Kaseya Quote Manager, or ConnectWise PSA product catalog, then hands off to a quoting skill.' },
@@ -3102,6 +3115,7 @@ export const plugins: Plugin[] = [
       { name: 'warranty-status-auditor', description: 'Use this agent when someone needs a portfolio-wide or client-specific view of hardware warranty coverage, pulled and normalized across every connected RMM and documentation tool.' }
     ],
     commands: [
+      { name: '/doc-sync', description: 'Recurring per-client environment discovery vs documentation drift report, proposed doc change set, and draft tickets (read-only until approved)' },
       { name: '/eol-report', description: 'EOL/EOS risk report — devices, OS versions, and firmware approaching or past end-of-life/end-of-support, prioritized by criticality' },
       { name: '/refresh-calendar', description: 'Forward-looking hardware refresh calendar for the given window — replace-now / plan-this-year / monitor tiers' },
       { name: '/warranty-status', description: 'Warranty status snapshot — expired, expiring-soon, and unknown-coverage devices for one client or the whole portfolio' }
@@ -3126,7 +3140,7 @@ export const plugins: Plugin[] = [
       'Aiaas Coach'
     ],
     skills: [
-      { name: 'aiaas-coach', description: 'Coaches an MSP owner, vCIO, service manager, or sales lead through deploying AI as a service to their customer base.' }
+      { name: 'aiaas-coach', description: 'Use when an MSP owner, vCIO, service manager, or sales lead wants coaching on deploying AI as a service to their customer base.' }
     ],
     agents: [],
     commands: [],

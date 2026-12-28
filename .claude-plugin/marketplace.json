@@ -2,7 +2,7 @@
   "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
   "name": "msp-claude-plugins",
   "description": "Community-driven Claude Code plugins for Managed Service Providers. Integrates with PSA, RMM, and documentation tools.",
-  "version": "1.58.0",
+  "version": "1.60.0",
   "owner": {
     "name": "WYRE Technology",
     "email": "aaron@sachshaus.net"
@@ -973,7 +973,7 @@
     {
       "name": "secops-pack",
       "source": "./msp-claude-plugins/secops-pack",
-      "description": "Security Operations \u2014 cross-vendor alert triage, containment playbooks, management-plane compromise investigation, vendor Entra app-identity compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, and incident timelines across your EDR/MDR/SIEM and RMM stack.",
+      "description": "Security Operations \u2014 cross-vendor alert triage, containment playbooks, management-plane compromise investigation, vendor Entra app-identity compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, cross-client exposure sweeps for exploited CVEs, and incident timelines across your EDR/MDR/SIEM and RMM stack.",
       "category": "workflow-pack",
       "tags": [
         "workflow-pack",
@@ -1101,7 +1101,7 @@
     {
       "name": "assets-pack",
       "source": "./msp-claude-plugins/assets-pack",
-      "description": "IT Asset Lifecycle \u2014 cross-vendor warranty tracking, end-of-life/end-of-support flagging, and hardware refresh-cycle planning across whatever RMM platforms and documentation tools you have connected.",
+      "description": "IT Asset Lifecycle: cross-vendor warranty tracking, end-of-life/end-of-support flagging, hardware refresh-cycle planning, and recurring environment-vs-docs sync across whatever RMM platforms and documentation tools you have connected.",
       "category": "workflow-pack",
       "tags": [
         "workflow-pack",
@@ -1109,6 +1109,7 @@
         "warranty",
         "eol-eos",
         "refresh-planning",
+        "documentation-sync",
         "msp"
       ]
     },
