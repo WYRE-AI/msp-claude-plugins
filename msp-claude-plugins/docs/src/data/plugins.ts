@@ -1095,10 +1095,10 @@ export const plugins: Plugin[] = [
       { name: 'files', description: 'OneDrive personal storage and SharePoint document libraries, both reached through the shared Microsoft Graph `/drives` endpoint: drive and item addressing, sharing permissions, storage quotas, file search, and the offboarding file-transfer workflow.' },
       { name: 'licensing', description: 'The M365 subscription → SKU → service-plan model, seat availability versus consumption, assigning and removing licenses through Graph, the audit workflow for finding unused or misallocated seats, common SKU GUIDs, and licensing error causes.' },
       { name: 'mailboxes', description: 'Exchange Online mailboxes through Microsoft Graph: the four mailbox types and how they differ, message listing and search, inbox rules, out-of-office and forwarding, mailbox size and quota, shared-mailbox access management, and mail flow diagnostics.' },
-      { name: 'outage-response', description: 'Per-tenant response to a Microsoft 365 service incident: reading Microsoft\'s own service-health incident IDs for each client tenant, drafting client status and impact messages from what Microsoft has actually published, and preparing and recording SLA service-credit claims, including the CSP-purchased tenant variant and batching claims across tenants through a distributor.' },
-      { name: 'reseller-control-audit', description: 'Read-only audit across managed Microsoft 365 tenants of who really holds Global Administrator and other privileged roles (users and service principals in the tenant, plus the MSP\'s own GDAP access), which domains are federated to a third-party identity provider, and which tenants a reseller such as GoDaddy appears to control.' },
+      { name: 'outage-response', description: 'Use when Microsoft 365 or another Microsoft cloud service is degraded or down and clients are asking what happened.' },
+      { name: 'reseller-control-audit', description: 'Use when an MSP may have lost, or may be about to lose, Global Administrator access in a client tenant to a reseller, or needs to know who holds admin control.' },
       { name: 'security', description: 'The M365 tenant security checks that distinguish a secure tenant from a vulnerable one: per-user authentication-method inspection for real MFA enrollment, sign-in risk and risky users, suspicious inbox rules, legacy authentication exposure, conditional access coverage, Secure Score, and the indicator set for a compromised account.' },
-      { name: 'sms-signin-sweep', description: 'Read-only exposure sweep of the SMS authentication method across managed Entra ID tenants: whether SMS is enabled as a first factor ("Use for sign-in"), who actually signs in with SMS, which privileged accounts have SMS or voice registered, what to hunt for in sign-in and audit logs, and a sequenced, operator-approved remediation plan that avoids lockouts and covers the 2027 retirement of Microsoft\'s SMS and voice code delivery.' },
+      { name: 'sms-signin-sweep', description: 'Use when checking client tenants for SMS first-factor sign-in exposure, or planning the move off SMS and voice MFA.' },
       { name: 'teams', description: 'Microsoft Teams through Microsoft Graph: the Team/Channel/Member/Meeting/Tab object model, team and channel enumeration, membership and ownership changes, online meetings, usage reporting, and the causes behind Teams access failures.' },
       { name: 'users', description: 'The Entra ID user object as M365\'s central identity: key properties and their MSP relevance, account status values, the license assignment model, Graph patterns for listing/searching/creating/disabling users, MFA status checking, and the onboarding and offboarding sequences.' },
       { name: 'api-patterns', description: 'Microsoft Graph fundamentals shared by every M365 skill: Entra token scopes and the per-request Bearer model, OData query operators and filter syntax, @odata.nextLink pagination, delta queries for incremental sync, 429 throttling and retry behavior, JSON batching, and the common Graph error codes.' }
@@ -2721,11 +2721,13 @@ export const plugins: Plugin[] = [
     features: [
       'Board Hygiene',
       'Dispatch Prioritization',
-      'Sla Escalation Playbooks'
+      'Repeat Ticket Root Cause',
+      'SLA Escalation Playbooks'
     ],
     skills: [
       { name: 'board-hygiene', description: 'Board-wide ticket maintenance, distinct from working any single ticket: stale-ticket detection with per-status staleness thresholds, the Waiting-on-Client rot case and its three valid resolutions, duplicate/related-ticket detection signals and safe linking, and technician queue-balance assessment weighted by more than raw ticket count.' },
       { name: 'dispatch-prioritization', description: 'Priority scoring and assignment for an unassigned PSA ticket queue: the scoring factors (SLA proximity, client tier, ticket age, technician load, skill/category match), how to combine them into an explainable ranked order rather than a black-box formula, and the tool-discovery pattern for finding which PSA and RMM connectors are actually live before calling any vendor\'s tools.' },
+      { name: 'repeat-ticket-root-cause', description: 'Use when looking across closed tickets, not just the open board, for recurring problems.' },
       { name: 'sla-escalation-playbooks', description: 'A cross-PSA escalation framework for SLA pressure: how each PSA family (Autotask, HaloPSA, ConnectWise Manage, Syncro, Kaseya BMS) models SLA/priority state and where breach risk lives in each, a normalized breach-risk state model (healthy, at risk, breached-response, breached-resolution) with the default escalation action per state, how notification audience shifts by contract tier, and the evidence to gather before paging anyone.' }
     ],
     agents: [
@@ -2736,6 +2738,7 @@ export const plugins: Plugin[] = [
     commands: [
       { name: '/eod-handoff', description: 'Generate an end-of-day handoff summary - open high-priority tickets, items awaiting next-shift action, and overnight on-call context if available' },
       { name: '/morning-huddle', description: 'Daily kickoff report - SLA-at-risk count, unassigned queue size, yesterday\'s closed vs. opened, and any overnight escalations' },
+      { name: '/repeat-tickets', description: 'Find recurring problems across 90 days of closed and open tickets and draft one problem ticket per pattern' },
       { name: '/sla-breaches', description: 'List tickets currently breaching or about to breach SLA within a time window, sorted by urgency' }
     ],
     apiInfo: {
@@ -2767,7 +2770,7 @@ export const plugins: Plugin[] = [
       { name: 'alert-severity-normalization', description: 'A common Critical/High/Medium/Low normalized severity model for security alerts, incidents, and findings, with the judgment axes (confidence, mitigation state, blast radius) that place a record in a tier and the mapping from each vendor\'s native terminology — Huntress incident status, SentinelOne threat confidence, Blumira finding priority, CIPP alert queue severity, Blackpoint Cyber SOC severity, SaaS Alerts risk level — plus how to discover which security vendors are actually connected.' },
       { name: 'bec-response', description: 'Business Email Compromise detection and first response: the signals that reveal it in CIPP/M365 audit logs, mailbox and forwarding rules, and connected email security vendor alerts; the order-dependent response sequence (session revocation, forwarding-rule audit, mailbox rule and delegate cleanup, password reset, MFA re-enrollment, lateral-spread check, recipient notification); and what a defensible incident timeline must capture for insurance or bank-fraud claims.' },
       { name: 'containment-playbooks', description: 'Ordered first-response containment sequences for the most common MSP incident classes — compromised account, malware/ransomware detection, business email compromise, and exposed credential — including why the order matters, which connected tool family (RMM, EDR, CIPP/Entra, PSA, documentation) handles each step, and the evidence-preservation principles that apply across all of them.' },
-      { name: 'exposure-sweep', description: 'Cross-client sweep for one exploited or newly disclosed vulnerability.' },
+      { name: 'exposure-sweep', description: 'Use when a CVE, CISA KEV entry, or vendor advisory means the MSP must answer "which clients run this?" across the whole book.' },
       { name: 'msp-tool-compromise-response', description: 'Cross-tool investigation of a suspected or vendor-disclosed compromise of an MSP management-plane platform (RMM, remote access, or similar automation).' },
       { name: 'screenconnect-session-hijack-response', description: 'Read-only investigation of legitimate ScreenConnect panel abuse, rogue remote-access clients, and a reported GUI-session reverse pivot onto technician workstations.' },
       { name: 'shadow-ai', description: 'Per-client comparison of observed RMM installed software with Microsoft 365 / Entra application and service principal inventory, conservative AI product matching, unsanctioned-tool findings, optional consent-risk review, and explicit source-coverage limitations.' }
@@ -2812,7 +2815,7 @@ export const plugins: Plugin[] = [
       { name: 'license-true-up', description: 'Three-way seat reconciliation per client per SKU: seats provisioned in a cloud marketplace (Pax8, Sherweb) vs. seats billed in accounting or PSA billing vs. seats actually deployed in the tenant (microsoft-graph or CIPP).' },
       { name: 'margin-analysis', description: 'Per-client and per-service-line margin computation for an MSP: revenue from PSA billing or accounting invoices, cost of goods from Pax8/Sherweb wholesale pricing, and estimated labor from PSA time entries × a loaded technician rate.' },
       { name: 'renewal-and-price-increase-prep', description: 'Composes Agreement Reconciliation and Margin Analysis into per-client talking points for an upcoming renewal or a price-increase conversation.' },
-      { name: 'renewals-capacity-early-warning', description: 'A read-only 60-90 day look-ahead that merges everything about to expire or fill up into one ranked list per client: PSA contracts, marketplace subscriptions, hardware warranties, SSL certificates, domain registrations where a connected source records them, and on-prem or cloud storage trending toward full.' }
+      { name: 'renewals-capacity-early-warning', description: 'Use when the MSP wants one forward-looking list of what will expire or run out soon, per client, early enough to quote and schedule.' }
     ],
     agents: [
       { name: 'billing-drift-detector', description: 'Use this agent when an MSP billing team, controller, or account manager needs to run a portfolio-wide sweep for contract-vs-invoice mismatches — surfacing every client where the PSA agreement and the accounting invoice disagree, ranked by dollar impact.' },
@@ -2858,7 +2861,7 @@ export const plugins: Plugin[] = [
       { name: 'questionnaire-autofiller', description: 'Use this agent when a client needs its cyber-insurance renewal or new-business questionnaire drafted using live tool evidence rather than best-guess answers.' }
     ],
     commands: [
-      { name: '/ai-readiness', description: 'Read-only AI governance readiness review for a client, from live evidence in whatever tools are connected, with draft fixes for a tech to approve' },
+      { name: '/ai-readiness', description: 'Read-only AI governance readiness review for a client, from live evidence in whatever tools are connected, with draft fixes for a tech to approve and an opt-in step to file approved ticket drafts' },
       { name: '/drift-report', description: 'Report control and configuration drift since the last known-good baseline for a client or the whole portfolio' },
       { name: '/evidence-pack', description: 'Build a source-cited compliance evidence package for a client against a named framework' },
       { name: '/questionnaire', description: 'Draft evidence-backed answers to the standard cyber-insurance questionnaire for a client' }
@@ -3132,7 +3135,7 @@ export const plugins: Plugin[] = [
       'Aiaas Coach'
     ],
     skills: [
-      { name: 'aiaas-coach', description: 'Coaches an MSP owner, vCIO, service manager, or sales lead through deploying AI as a service to their customer base.' }
+      { name: 'aiaas-coach', description: 'Use when an MSP owner, vCIO, service manager, or sales lead wants coaching on deploying AI as a service to their customer base.' }
     ],
     agents: [],
     commands: [],
