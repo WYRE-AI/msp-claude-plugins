@@ -65,6 +65,105 @@ Record the answers as the **intake record**. Every later step reads from it.
 3. Produce the plan: one row per create, update, and cross-link action, with system, object, action, key fields, tier, and whether it is a write, admin or manual step. For an update or link that touches an existing record, show the target ID and the proposed field changes. Show conflicts and duplicate candidates beside it.
 4. Get the operator's explicit approval, or an edited plan. Execute only approved rows, and keep the approval gate for every new record. Phase 3 cross-link writes are plan rows too, so they need the same approval.
 
+**Example** (vendor-neutral; fake data only — load each vendor skill for real tool names and fields):
+
+```json
+{
+  "client": {
+    "legalName": "Acme Dental LLC",
+    "tradingName": "Acme Dental",
+    "shortCode": "CLIENT-EXAMPLE-01",
+    "primaryDomain": "acme-dental.example"
+  },
+  "duplicates": [
+    {
+      "system": "psa",
+      "matchedOn": "primaryDomain",
+      "candidates": [
+        {
+          "id": "00000000-0000-0000-0000-000000000101",
+          "name": "Acme Dental LLC",
+          "status": "inactive"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000102",
+          "name": "Acme Dental Group",
+          "status": "active"
+        }
+      ],
+      "conflict": "two plausible PSA matches; stop and ask which to adopt"
+    }
+  ],
+  "plan": [
+    {
+      "system": "psa",
+      "object": "company",
+      "action": "update",
+      "targetId": "00000000-0000-0000-0000-000000000101",
+      "proposedChanges": {
+        "status": "active",
+        "shortCode": "CLIENT-EXAMPLE-01",
+        "primaryDomain": "acme-dental.example"
+      },
+      "tier": "write",
+      "stepKind": "write"
+    },
+    {
+      "system": "documentation",
+      "object": "organization",
+      "action": "create",
+      "keyFields": {
+        "name": "Acme Dental LLC",
+        "shortCode": "CLIENT-EXAMPLE-01"
+      },
+      "tier": "write",
+      "stepKind": "write"
+    },
+    {
+      "system": "rmm",
+      "object": "site",
+      "action": "link",
+      "targetId": "00000000-0000-0000-0000-000000000201",
+      "proposedChanges": {
+        "psaCompanyId": "00000000-0000-0000-0000-000000000101"
+      },
+      "tier": "write",
+      "stepKind": "write"
+    },
+    {
+      "system": "m365",
+      "object": "gdapInvitation",
+      "action": "send",
+      "keyFields": {
+        "tenantDomain": "acme-dental.example",
+        "durationDays": 90
+      },
+      "tier": "admin",
+      "stepKind": "manual",
+      "reason": "no connected tool can create the invitation"
+    }
+  ],
+  "ledger": [
+    {
+      "system": "psa",
+      "object": "company",
+      "id": "00000000-0000-0000-0000-000000000101",
+      "substep": "reactivate-and-set-short-code",
+      "status": "Incomplete",
+      "linkedTo": null
+    },
+    {
+      "system": "documentation",
+      "object": "organization",
+      "id": null,
+      "substep": "create",
+      "status": "Manual",
+      "linkedTo": "psa:00000000-0000-0000-0000-000000000101"
+    }
+  ]
+}
+```
+
 ## Phase 2: Build, in dependency order
 
 Order matters because later systems need the IDs from earlier ones. Within a phase, items are independent.
