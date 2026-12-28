@@ -107,13 +107,18 @@ so, rather than assuming untested or silently omitting it.
    screenshot qualification depends on the tier.
 
 4. For each protected system, pull the newest qualifying restore evidence for that
-   tier (type 1, 2 or 4; screenshots count for Tier 3 only when no type 1 or 4
-   restore drill exists — type 2 boot verification is not a drill) and its date for
-   recency, and note the strongest type found, per the ranking in
-   `restore-test-verification`: actual restore > boot verification > screenshot
-   verification > spot-check restore > none. When a Tier 3 system has a type 1 or 4
-   restore drill on record, age it by that drill; do not let a newer screenshot or
-   type 2 boot verification refresh the drill.
+   tier and its date for recency, and note the strongest type found, per the
+   ranking in `restore-test-verification`: actual restore > boot verification >
+   screenshot verification > spot-check restore > none. Qualifying evidence for
+   the Current / Due / Overdue age is tier-specific: Tier 1 and 2 use only type 1
+   or 4 restore drills (type 2 boot verification is not a drill and never makes
+   those systems Current when the drill is overdue, stale, or missing); Tier 3
+   uses type 1, 2 or 4, and screenshots only when no type 1 or 4 restore drill
+   exists. When a system has a type 1 or 4 restore drill on record, age it by
+   that drill; do not let a newer screenshot or type 2 boot verification refresh
+   the drill. Combine backup-platform history with PSA/documentation evidence —
+   a verified recent PSA drill is not overridden by a missing or truncated
+   Unitrends (or other appliance) history page.
 
 5. Classify each system against its cadence with the ordered rules in
    `restore-test-verification`. Check them in this order and stop at the first
@@ -124,14 +129,17 @@ so, rather than assuming untested or silently omitting it.
       restore drill was found; when restore history is incomplete, disclose that
       incomplete history so a drill outside the returned page is not ruled out;
    2. current: newest qualifying evidence within 75% of the window, even if a
-      source's history is incomplete;
+      source's history is incomplete (for Tier 1 and 2, that evidence must be a
+      type 1 or 4 drill);
    3. due: newest qualifying evidence past 75% and within the window, complete
-      history;
+      history (for Tier 1 and 2, that evidence must be a type 1 or 4 drill);
    4. overdue: complete history, and the newest qualifying evidence is past the
-      window or (Tier 1 and 2) only screenshots exist;
+      window or (Tier 1 and 2) no type 1 or 4 drill exists but screenshots or
+      boot verification do;
    5. never-tested: no evidence of any kind, complete history;
    6. unable to verify: anything else (incomplete or unexposed history with no
-      rule above matched).
+      rule above matched — only when no qualifying drill was found in the backup
+      platform or the PSA).
 
 6. Rank findings by tier (Tier 1, then 2, then 3) and within a tier in the order
    never-tested, overdue, unable to verify, due; give continuous-only and current

@@ -111,18 +111,28 @@ an unknown one that looks fine until the moment it matters most.
 ### Restore-test recency per client
 
 Recency is the age of the newest qualifying evidence you can actually find,
-measured against the tier window above. Qualifying evidence is type 1, 2 or 4
-for every tier. Restore drills are type 1 (actual restore) or type 4
-(spot-check restore) only; type 2 is automated boot/virtualization verification,
-not a drill. For Tier 3 only, type 3 (screenshot) is also qualifying — and only
-when no type 1 or 4 restore drill exists, matching the cadence table's
-screenshot-only exception. When a Tier 3 system has a type 1 or 4 restore drill
-on record, age it by that drill evidence; do not let a newer screenshot or
-automated boot verification (type 2) refresh or replace the drill. Use the newest
-qualifying date for the state, even when an older item is a stronger type, and
-report the strongest type found as a separate column. Score it per protected system, then roll up per
-client so a service manager sees which clients have gone longest without proof
-of recovery.
+measured against the tier window above. Restore drills are type 1 (actual
+restore) or type 4 (spot-check restore) only; type 2 is automated
+boot/virtualization verification, not a drill. What counts as qualifying for
+the Current / Due / Overdue age depends on the tier:
+
+- **Tier 1 and Tier 2:** only a type 1 or 4 restore drill counts toward Current,
+  Due, or Overdue. Type 2 boot verification and screenshots are still recovery
+  evidence to report in the strongest-type column, but a recent boot or
+  screenshot never makes a Tier 1 or 2 system Current (or Due) when its restore
+  drill is overdue, stale, or missing. Age those systems by the newest type 1
+  or 4 drill only.
+- **Tier 3:** type 1, 2 or 4 qualify. Type 3 (screenshot) is also qualifying —
+  and only when no type 1 or 4 restore drill exists, matching the cadence
+  table's screenshot-only exception. When a Tier 3 system has a type 1 or 4
+  restore drill on record, age it by that drill evidence; do not let a newer
+  screenshot or automated boot verification (type 2) refresh or replace the
+  drill.
+
+Use the newest qualifying date for the state, even when an older item is a
+stronger type, and report the strongest type found as a separate column. Score
+it per protected system, then roll up per client so a service manager sees which
+clients have gone longest without proof of recovery.
 
 Each system gets exactly one state. Check the rules in this order and stop at
 the first one that matches, so no system can fall into two states:
@@ -132,18 +142,17 @@ the first one that matches, so no system can fall into two states:
 | 1 | Continuous only | Tier 3 only: no type 1, 2 or 4 evidence, and the newest type 3 screenshot verification is within the window. This is always Continuous only regardless of history completeness, and takes precedence over later states. Report that the system is covered by automated verification and that no restore drill was found. When a checked source's restore history is incomplete, disclose that incomplete history so a drill outside the returned page is not ruled out |
 | 2 | Current | Newest qualifying evidence is no older than 75% of the window. Recent evidence stays Current even when a source's history is incomplete |
 | 3 | Due | Newest qualifying evidence is older than 75% of the window and no older than the window, and every checked source returned its complete history |
-| 4 | Overdue | Every checked source returned its complete history, and either the newest qualifying evidence is older than the window or (Tier 1 and 2 only) no type 1, 2 or 4 evidence exists but screenshots do |
+| 4 | Overdue | Every checked source returned its complete history, and either the newest qualifying evidence is older than the window or (Tier 1 and 2 only) no type 1 or 4 restore drill exists but screenshots or boot verification do |
 | 5 | Never tested | No type 1-4 evidence found, and every checked source returned its complete history |
 | 6 | Unable to verify | None of the preceding rules matched: a checked source could not show its full history (see the table below), or the connector exposes no restore history and no other source supplied qualifying evidence. A Tier 3 screenshot-only system with a screenshot within the window resolves to Continuous only before this row can apply |
 
-For Tier 1 and 2, screenshots are not qualifying evidence, so they never make a
-system Current or Due; they only decide between Overdue (complete history) and
-Unable to verify (incomplete history) when no type 1, 2 or 4 evidence exists. A
-recent type 2 boot verification makes the system Current or Due by its own age,
-with or without screenshots. Evidence from the PSA or documentation (a validated
-restore or drill ticket) is qualifying evidence like any other, so a connector
-that exposes no restore history leads to Unable to verify only when those
-sources hold nothing either.
+For Tier 1 and 2, neither screenshots nor type 2 boot verification set Current
+or Due; only a type 1 or 4 restore drill does. When no type 1 or 4 drill exists,
+screenshots (or boot verification) only decide between Overdue (complete
+history) and Unable to verify (incomplete history). Evidence from the PSA or
+documentation (a validated restore or drill ticket) is type 1 or 4 qualifying
+evidence like any other, so a connector that exposes no restore history leads to
+Unable to verify only when those sources hold nothing either.
 
 Client roll-up: the client takes the worst state among its Tier 1 systems, then
 Tier 2, then Tier 3, in the order Never tested, Overdue, Unable to verify, Due,
@@ -159,7 +168,7 @@ Where each kind of evidence lives, since few tools log a manual drill:
 | Evidence | Where to look |
 |---|---|
 | Screenshot or boot verification | `datto_bcdr_list_screenshots` per asset; read the status and timestamp of the newest passing result, and count consecutive failures |
-| Restore or recovery events on appliances | `unitrends_list_job_history` and `unitrends_list_recovery_points`; look for restore-type entries rather than backup runs. Job history returns only the most recent page whatever `since`/`until` say, so older restore jobs may be missing; treat absence there as inconclusive, which makes the system Unable to verify, not Never tested |
+| Restore or recovery events on appliances | `unitrends_list_job_history` and `unitrends_list_recovery_points`; look for restore-type entries rather than backup runs. Job history returns only the most recent page whatever `since`/`until` say, so older restore jobs may be missing — treat a missing Unitrends entry alone as inconclusive, not as Never tested. Combine it with PSA and documentation evidence: a verified recent type 1 or 4 drill in the PSA is not overridden by a truncated or empty Unitrends page. Apply the ordered state rules to the newest verified qualifying drill across all sources; report Unknown / Not found or Never only when no qualifying drill is found in either the backup platform or the PSA |
 | SaaS restores | `spanning_list_audit_log` (the admin audit log, including restores; Read tier), and for Datto SaaS Protection the PSA or documentation record, since the connector exposes backup status but no restore history |
 | Deliberate DR drills and spot-check restores | PSA tickets (search closed tickets with restore, DR test or recovery drill wording against the client) and the client's DR runbook or documentation page in IT Glue or Hudu |
 
