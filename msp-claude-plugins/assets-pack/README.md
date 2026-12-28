@@ -1,10 +1,11 @@
 # IT Asset Lifecycle (`assets-pack`)
 
 Cross-vendor IT asset lifecycle and documentation hygiene for MSPs:
-warranty tracking, end-of-life/end-of-support (EOL/EOS) flagging, hardware
-refresh-cycle planning, and a recurring environment-vs-docs sync, wired to
-whatever RMM platforms and documentation tools you have connected through
-the WYRE MCP Gateway / [Conduit](https://conduit.wyre.ai).
+warranty tracking, end-of-life/end-of-support (EOL/EOS) flagging, patch and
+KEV risk ranking, hardware refresh-cycle planning, and a recurring
+environment-vs-docs sync, wired to whatever RMM platforms and documentation
+tools you have connected through the WYRE MCP Gateway /
+[Conduit](https://conduit.wyre.ai).
 
 This is a **workflow pack**, not a vendor plugin: it doesn't teach any
 single tool's API. It bundles the judgment layer (warranty-data reliability
@@ -30,12 +31,20 @@ useful the more of the following you have connected, but none of them are
 individually required:
 
 - **RMM platforms (device-lifecycle data):** Datto RMM, NinjaOne,
-  Kaseya VSA, ConnectWise Automate, Atera, SuperOps, Syncro, Action1,
-  ImmyBot, and other RMM connectors your org has linked
+  N-central, Kaseya VSA, ConnectWise Automate, Atera, SuperOps, Syncro,
+  Action1, ImmyBot, and other RMM connectors your org has linked
 - **Documentation platforms (warranty-data fallback and doc sync):** IT
-  Glue, Hudu, for manually documented asset records when RMM data is
-  incomplete or stale, and as the documentation side of
+  Glue, Hudu, for manually documented asset/warranty records when RMM data
+  is incomplete or stale, and as the documentation side of
   `environment-doc-sync`
+- **SentinelOne (optional, CVE and endpoint inventory):** the live source of
+  CVE IDs for `patch-eol-kev-risk-ranking` (`search_vulnerabilities`, read
+  tier) and endpoint inventory for OS/EOL when an agent has no RMM record
+  (`search_inventory_items` with endpoint `category` filters, read tier —
+  never `list_inventory_items`)
+- **A CISA KEV catalog you supply (optional):** no connector serves it, so
+  KEV matching in `patch-eol-kev-risk-ranking` reads "not assessed" without
+  a copy of CISA's `known_exploited_vulnerabilities` JSON
 
 A client with only one RMM connected still gets a useful warranty and
 EOL/EOS sweep, even with no documentation platform connected: the pack
@@ -67,6 +76,12 @@ primary source of truth for "what devices exist" on the Observed side.
   Quote Manager, or ConnectWise PSA product catalog when one exists
   (ConnectWise CPQ has no searchable catalog). Drafts the list only; it
   does not create quotes
+- `patch-eol-kev-risk-ranking` : ranks every client's machines, then the
+  clients, by missing patches, OS past end of support, and CISA KEV
+  exposure. Read-only and safe to schedule, composes `eol-eos-flagging`
+  with RMM patch tools and SentinelOne inventory/CVE data, and ends in
+  draft tickets that you create yourself. KEV matching needs a catalog you
+  supply, because no connector serves one
 - `environment-doc-sync`  - recurring per-client compare of live systems
   (RMM, network, M365/Entra, backup, PSA contacts/sites) against the doc
   system (IT Glue, Hudu, or PSA CIs), producing a New/Changed/Gone/Stale
