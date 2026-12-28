@@ -31,7 +31,7 @@
   },
   "totals": {
     "packs": 107,
-    "skills": 496,
+    "skills": 497,
     "commands": 318,
     "agents": 173
   },
@@ -4246,7 +4246,7 @@
     {
       "name": "wyre-gateway",
       "displayName": "Wyre MSP Gateway",
-      "version": "1.4.7",
+      "version": "1.4.8",
       "description": "WYRE MSP Gateway client - cross-vendor orchestration agents (client-360, QBR prep, renewal-risk analysis, security-posture scoring, technician-performance coaching, incident war-room coordination, compliance evidence packaging, onboarding QA, gateway ops). Connects to conduit.wyre.ai.",
       "category": "productivity",
       "tags": [
@@ -5369,8 +5369,8 @@
     {
       "name": "assets-pack",
       "displayName": "IT Asset Lifecycle",
-      "version": "0.2.0",
-      "description": "IT Asset Lifecycle: cross-vendor warranty tracking, end-of-life/end-of-support flagging, hardware refresh-cycle planning, and recurring environment-vs-docs sync across whatever RMM platforms and documentation tools you have connected.",
+      "version": "0.2.4",
+      "description": "IT Asset Lifecycle: cross-vendor warranty tracking, end-of-life/end-of-support flagging, patch and KEV risk ranking, hardware refresh-cycle planning, and recurring environment-vs-docs sync across whatever RMM platforms and documentation tools you have connected.",
       "category": "workflow-pack",
       "tags": [
         "workflow-pack",
@@ -5398,6 +5398,10 @@
         {
           "id": "eol-eos-flagging",
           "path": "msp-claude-plugins/assets-pack/skills/eol-eos-flagging/SKILL.md"
+        },
+        {
+          "id": "patch-eol-kev-risk-ranking",
+          "path": "msp-claude-plugins/assets-pack/skills/patch-eol-kev-risk-ranking/SKILL.md"
         },
         {
           "id": "refresh-cycle-planning",
