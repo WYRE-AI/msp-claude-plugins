@@ -25,7 +25,7 @@ UDF slot such as `udf30`).
 | Platform | Script parameter | Field write | Read-back tool |
 |----------|------------------|-------------|----------------|
 | Datto RMM | `-Rmm datto -Udf N` (Windows). macOS/Linux print stdout only unless the operator maps job output. | Windows: `HKLM\SOFTWARE\CentraStage\CustomN` | `datto_get_device` → `udf.udfN` |
-| NinjaOne | `-Rmm ninjaone -Field ClaudeDesktopDeviceCheck` / `RMM=ninjaone` | `Ninja-Property-Set` (Windows); `ninjarmm-cli set` (macOS/Linux when the CLI is trusted) | `ninjaone_devices_get_custom_fields` |
+| NinjaOne | `-Rmm ninjaone -Field ClaudeDesktopDeviceCheck` / `RMM=ninjaone` | Windows: `Ninja-Property-Set` only when the resolved command path is inside the NinjaOne install directory and not user-writable; otherwise stdout only. macOS/Linux: `ninjarmm-cli set` when the CLI is trusted | `ninjaone_devices_get_custom_fields` |
 | SuperOps | `-Rmm superops` / `RMM=superops` | `Send-CustomField` | `superops_assets_get` → `customFields` |
 | Syncro | `-Rmm syncro` / `RMM=syncro` | `Set-Asset-Field` / `syncro set-asset-field` | `syncro_assets_get` → `properties` |
 | stdout (default) | omit or `-Rmm stdout` | none | operator pastes or maps job output |

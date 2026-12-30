@@ -85,7 +85,7 @@ context. They do not introduce indicators.
 | Generic `device_check` / `DeviceCheck` / bare `finch` substrings | Remain after removal; not Umber Finch-specific (LiteLoaderCC notes) |
 | Chunk file names such as `index.chunk-nracrcbm.js` | Build-specific; not a stable indicator across versions (Wardle) |
 | Claimed MSIX package family names | Not confirmed in Anthropic, LiteLoaderCC, or Wardle write-ups used here |
-| Invented Linux filesystem paths | Anthropic confirms apt updates; exact desktop install layout is not listed in the primary sources above, so Linux discovery uses package metadata plus a search for the confirmed file/string indicators |
+| Invented Linux filesystem paths | Anthropic confirms apt updates; exact desktop install layout is not listed in the primary sources above, so Linux discovery uses package metadata and package-owned file lists only |
 
 ## Secondary context (not used for indicators)
 

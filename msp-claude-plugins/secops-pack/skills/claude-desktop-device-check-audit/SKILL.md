@@ -12,6 +12,27 @@ when_to_use: >-
   Anthropic fraud-prevention test on endpoints, Claude Desktop 20.3155.2,
   umber-finch.bin, Claude Desktop update sweep, or managed endpoints still
   shipping Claude Desktop device-check code.
+allowed-tools:
+  - conduit__search_tools
+  - autotask_search_companies
+  - halopsa_clients_list
+  - cw_search_companies
+  - syncro_customers_list
+  - superops_clients_list
+  - ninjaone_organizations_list
+  - ninjaone_organizations_devices
+  - ninjaone_devices_list
+  - ninjaone_devices_get_custom_fields
+  - atera_customers_list
+  - cwautomate_clients_list
+  - datto_list_sites
+  - datto_list_devices
+  - datto_get_device
+  - datto_find_device
+  - superops_assets_list
+  - superops_assets_get
+  - syncro_assets_list
+  - syncro_assets_get
 ---
 
 # Claude Desktop Device-Check Audit
@@ -119,9 +140,16 @@ If the connected RMM has no custom-field read tool, say endpoint script
 results are not readable through connected MCP tools and stop absence
 claims for that source.
 
-Parse each value only against the UFA1 contract in
-[output-contract.md](references/output-contract.md). Reject malformed
-lines. Default freshness window: 7 days.
+Parse each value only against the exact UFA1 regex in
+[output-contract.md](references/output-contract.md):
+
+```text
+^UFA1;v=1\.0\.0;ts=[0-9]{8}T[0-9]{6}Z;os=(win|mac|lin);st=(ok|partial|error);inst=[01];ver=(none|invalid|[0-9A-Za-z.\-+]{1,32});fixed=(0|1|na);trace=(none|bin|asar|gate|asar,bin|asar,gate|bin,gate|asar,bin,gate);rec=(none|update|remove|unknown);n=[0-9]+$
+```
+
+Bind each accepted line to the RMM device ID it was read from. Do not
+attach a field value to a different device, hostname, or user. Reject
+malformed lines. Default freshness window: 7 days.
 
 ## Step 3: Classify per device
 
@@ -132,7 +160,7 @@ For each device in scope:
 | Not installed | `inst=0` with `st=ok` |
 | Fixed, no traces | `inst=1`, `fixed=1`, `trace=none`, `st=ok` |
 | Needs update | `fixed=0` and/or any confirmed `trace` token (`bin`, `asar`, `gate`) |
-| Unknown | Device not run, field missing/stale/malformed, `st=partial\|error`, `ver=none` with `inst=1`, or `rec=unknown` |
+| Unknown | Device not run, field missing/stale/malformed, unbound device ID, `st=partial\|error`, `ver=none` or `ver=invalid` with `inst=1`, or `rec=unknown` |
 
 Never label an unreached or partial device clean. A trace means the shipped
 build included confirmed module indicators; Anthropic and Wardle both note

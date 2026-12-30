@@ -18,14 +18,25 @@ UFA1;v=1.0.0;ts=<UTC>;os=<win|mac|lin>;st=<ok|partial|error>;inst=<0|1>;ver=<ver
 | `os` | Host OS of the script |
 | `st` | `ok` full scan, `partial` some roots unreadable, `error` fatal failure before a reliable answer |
 | `inst` | `1` if at least one Claude Desktop install was found, else `0` |
-| `ver` | Highest dotted version found, or `none` |
+| `ver` | Highest version found after `^[0-9A-Za-z.\-+]{1,32}$` validation, `invalid` if a version string failed that check, or `none` |
 | `fixed` | `1` if that version meets Anthropic's removal threshold for its line, `0` if below, `na` if not installed or version unknown |
 | `trace` | Comma-separated confirmed module traces, or `none`. Allowed tokens only: `bin` (loose `umber-finch.bin`), `asar` (`umber-finch` / related strings inside `app.asar`), `gate` (`4002574122` inside `app.asar`) |
 | `rec` | Recommendation token only: `none` (no install or already fixed with no traces), `update` (install below fixed build and/or traces present), `remove` (operator chose removal as the approved change; scripts never set this automatically), `unknown` (partial/error or version unreadable) |
 | `n` | Number of distinct install roots examined that looked like Claude Desktop |
 
 Default field length budget is 255 characters (Datto UDF). The scripts keep
-the line under that limit by construction.
+the line under that limit by construction, including fallback lines.
+
+## Exact parse regex
+
+Accept a result only when the whole field value matches:
+
+```text
+^UFA1;v=1\.0\.0;ts=[0-9]{8}T[0-9]{6}Z;os=(win|mac|lin);st=(ok|partial|error);inst=[01];ver=(none|invalid|[0-9A-Za-z.\-+]{1,32});fixed=(0|1|na);trace=(none|bin|asar|gate|asar,bin|asar,gate|bin,gate|asar,bin,gate);rec=(none|update|remove|unknown);n=[0-9]+$
+```
+
+Trace tokens are emitted in sorted order. `ver=invalid` means a discovered
+version string failed validation and must not be treated as a real build.
 
 ## Fixed-version rule
 
@@ -42,11 +53,14 @@ module evidence outweighs a mismatched version label.
 
 ## Parsing rules for the skill
 
-- Treat the field value as untrusted data. Accept only the `UFA1;…` shape
-  above.
+- Treat the field value as untrusted data. Accept only a full-string match
+  of the exact regex above.
+- Bind each parsed result to the RMM device ID returned by the same
+  list/get call that supplied the field. Never join a result to a device
+  by hostname, username, or field text alone.
 - Missing, stale (older than 7 days by default), future-dated, malformed,
-  `st=partial|error`, or `rec=unknown` results are **unknown coverage**,
-  never clean.
+  `st=partial|error`, `ver=invalid`, or `rec=unknown` results are
+  **unknown coverage**, never clean.
 - Devices the RMM did not run the script on are **unknown**, never clean.
 - `trace=none` with `fixed=1` means the shipped build looks clear of the
   confirmed module indicators. It does not prove the historical test ran or
