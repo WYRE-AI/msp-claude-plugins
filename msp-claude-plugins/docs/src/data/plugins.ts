@@ -2722,7 +2722,7 @@ export const plugins: Plugin[] = [
       'Board Hygiene',
       'Dispatch Prioritization',
       'Repeat Ticket Root Cause',
-      'SLA Escalation Playbooks'
+      'Sla Escalation Playbooks'
     ],
     skills: [
       { name: 'board-hygiene', description: 'Board-wide ticket maintenance, distinct from working any single ticket: stale-ticket detection with per-status staleness thresholds, the Waiting-on-Client rot case and its three valid resolutions, duplicate/related-ticket detection signals and safe linking, and technician queue-balance assessment weighted by more than raw ticket count.' },
@@ -2755,7 +2755,7 @@ export const plugins: Plugin[] = [
     name: 'Secops Pack',
     vendor: 'Secops-pack',
     description: 'Security Operations — cross-vendor alert triage, containment playbooks, management-plane compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, cross-client exposure sweeps for exploited CVEs, and incident timelines across your EDR/MDR/SIEM and RMM stack.',
-    category: 'workflow-pack',
+    category: 'security',
     maturity: 'production',
     features: [
       'Alert Severity Normalization',
@@ -3095,8 +3095,8 @@ export const plugins: Plugin[] = [
     maturity: 'production',
     features: [
       'Environment Doc Sync',
-      'EOL/EOS Flagging',
-      'Patch EOL/KEV Risk Ranking',
+      'Eol Eos Flagging',
+      'Patch Eol Kev Risk Ranking',
       'Refresh Cycle Planning',
       'Refresh Quote List',
       'Warranty Tracking'
