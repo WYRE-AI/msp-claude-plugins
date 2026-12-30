@@ -105,12 +105,15 @@ if command -v dpkg-query >/dev/null 2>&1; then
       dotted=$(printf '%s' "$ver" | sed -n 's/.*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p')
       [ -n "$dotted" ] && add_version "$dotted"
       if command -v dpkg >/dev/null 2>&1; then
-        for f in $(dpkg -L "$pkg" 2>/dev/null | grep -E 'umber-finch\.bin$|app\.asar$' || true); do
+        while IFS= read -r f; do
+          [ -n "$f" ] || continue
           case "$f" in
             *umber-finch.bin) regular_file "$f" && add_trace bin ;;
             *app.asar) scan_asar "$f" ;;
           esac
-        done
+        done <<EOF
+$(dpkg -L "$pkg" 2>/dev/null | grep -E 'umber-finch\.bin$|app\.asar$' || true)
+EOF
       fi
     done
     IFS=$oldifs

@@ -312,11 +312,18 @@ try {
         datto {
             if ($MaxLength -gt 255) { throw 'Datto UDF limit is 255' }
             # Datto owns HKLM:\SOFTWARE\CentraStage. Do not create the key if missing.
+            if (-not (Test-Path -LiteralPath 'HKLM:\SOFTWARE\CentraStage')) {
+                throw 'Datto registry key HKLM:\SOFTWARE\CentraStage is not present'
+            }
             New-ItemProperty -Path 'HKLM:\SOFTWARE\CentraStage' -Name "Custom$Udf" -PropertyType String -Value $result -Force -ErrorAction Stop | Out-Null
         }
         ninjaone { Ninja-Property-Set $Field $result | Out-Null }
         syncro {
+            if (-not $env:SyncroModule) { throw 'Syncro module path (SyncroModule) is not set' }
             Import-Module $env:SyncroModule -ErrorAction Stop
+            if (-not (Get-Command -Name Set-Asset-Field -ErrorAction SilentlyContinue)) {
+                throw 'Syncro module does not expose Set-Asset-Field'
+            }
             Set-Asset-Field -Name $Field -Value $result | Out-Null
         }
         superops {
