@@ -28,7 +28,7 @@ $script:Versions = New-Object System.Collections.Generic.List[string]
 $script:SawInvalidVersion = $false
 $script:Traces = New-Object 'System.Collections.Generic.HashSet[string]'
 $script:InspectedRoots = New-Object 'System.Collections.Generic.HashSet[string]'
-$script:VersionPattern = '^[0-9A-Za-z.\-+]{1,32}$'
+$script:VersionPattern = '^[0-9A-Za-z.+-]{1,32}$'
 $script:AsarByteCap = 64 * 1024 * 1024
 $script:AsarTimeMs = 15000
 $script:BinMaxDepth = 6
@@ -43,6 +43,11 @@ function Get-ValidatedVersionText {
     param([string]$Text)
     if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
     $raw = $Text.Trim()
+    if ($raw.IndexOfAny([char[]]@("`n", "`r")) -ge 0) {
+        $script:SawInvalidVersion = $true
+        Write-PartialStatus
+        return $null
+    }
     if ($raw -match $script:VersionPattern) { return $raw }
     $script:SawInvalidVersion = $true
     Write-PartialStatus
@@ -322,7 +327,12 @@ function Inspect-InstallRoot {
 }
 
 function Get-UserProfileRoots {
+    param([switch]$IncludeProfileList)
     $roots = New-Object 'System.Collections.Generic.HashSet[string]'
+    if ($env:USERPROFILE -and (Test-PathComponentsSafe $env:USERPROFILE)) {
+        [void]$roots.Add($env:USERPROFILE)
+    }
+    if (-not $IncludeProfileList) { return $roots }
     try {
         foreach ($key in Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList' -ErrorAction Stop) {
             if ($key.PSChildName -notmatch '^S-1-(5-21|12-1)-[0-9-]+(\.bak)?$') { continue }
@@ -336,9 +346,6 @@ function Get-UserProfileRoots {
     } catch {
         Write-PartialStatus
     }
-    if ($env:USERPROFILE -and (Test-PathComponentsSafe $env:USERPROFILE)) {
-        [void]$roots.Add($env:USERPROFILE)
-    }
     return $roots
 }
 
@@ -348,18 +355,24 @@ function Add-ExpectedRoot {
     if (-not $script:ExpectedRoots.Contains($Path)) { $script:ExpectedRoots.Add($Path) }
 }
 
-foreach ($profile in Get-UserProfileRoots) {
-    Add-ExpectedRoot (Join-Path $profile 'AppData\Local\AnthropicClaude')
-}
+# Expected install roots first (Program Files, then current-user LOCALAPPDATA).
+# ProfileList registry enumeration happens only after those roots are checked.
 foreach ($base in @($env:ProgramFiles, ${env:ProgramFiles(x86)})) {
     if ($base) {
         Add-ExpectedRoot (Join-Path $base 'AnthropicClaude')
         Add-ExpectedRoot (Join-Path $base 'Anthropic')
     }
 }
-
+foreach ($profile in (Get-UserProfileRoots)) {
+    Add-ExpectedRoot (Join-Path $profile 'AppData\Local\AnthropicClaude')
+}
 foreach ($root in @($script:ExpectedRoots)) {
     Inspect-InstallRoot $root
+}
+foreach ($profile in (Get-UserProfileRoots -IncludeProfileList)) {
+    $candidate = Join-Path $profile 'AppData\Local\AnthropicClaude'
+    Add-ExpectedRoot $candidate
+    Inspect-InstallRoot $candidate
 }
 
 $uninstallPaths = @(
@@ -487,15 +500,27 @@ function Test-AclNotUserWritable {
     param([string]$Path)
     try {
         $acl = Get-Acl -LiteralPath $Path -ErrorAction Stop
-        $denySids = @('S-1-1-0', 'S-1-5-11', 'S-1-5-32-545')
+        # Local System, Administrators, TrustedInstaller.
+        $trustedSids = @(
+            'S-1-5-18',
+            'S-1-5-32-544',
+            'S-1-5-80-956008885-3418522649-359149035-3515898538-1740899205'
+        )
+        $writeMask = [int]([IO.FileSystemRights]::Write -bor [IO.FileSystemRights]::Modify -bor [IO.FileSystemRights]::FullControl -bor [IO.FileSystemRights]::WriteData -bor [IO.FileSystemRights]::AppendData -bor [IO.FileSystemRights]::Delete -bor [IO.FileSystemRights]::ChangePermissions -bor [IO.FileSystemRights]::TakeOwnership)
+        $ownerSid = $null
+        try {
+            $ownerSid = $acl.Owner.Translate([Security.Principal.SecurityIdentifier]).Value
+        } catch {
+            return $false
+        }
+        if ($trustedSids -notcontains $ownerSid) { return $false }
         foreach ($ace in $acl.Access) {
             if ($ace.AccessControlType -ne 'Allow') { continue }
-            $sid = $null
-            try { $sid = $ace.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value } catch { continue }
-            if ($denySids -notcontains $sid) { continue }
             $rights = [int]$ace.FileSystemRights
-            $writeMask = [int]([IO.FileSystemRights]::Write -bor [IO.FileSystemRights]::Modify -bor [IO.FileSystemRights]::FullControl -bor [IO.FileSystemRights]::WriteData -bor [IO.FileSystemRights]::AppendData -bor [IO.FileSystemRights]::Delete -bor [IO.FileSystemRights]::ChangePermissions -bor [IO.FileSystemRights]::TakeOwnership)
-            if (($rights -band $writeMask) -ne 0) { return $false }
+            if (($rights -band $writeMask) -eq 0) { continue }
+            $sid = $null
+            try { $sid = $ace.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value } catch { return $false }
+            if ($trustedSids -notcontains $sid) { return $false }
         }
         return $true
     } catch {

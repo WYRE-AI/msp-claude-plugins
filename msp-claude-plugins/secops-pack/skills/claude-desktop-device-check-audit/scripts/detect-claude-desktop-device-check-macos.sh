@@ -16,13 +16,27 @@ TRACES=""
 ASAR_BYTE_CAP=67108864
 ASAR_TIME_SEC=15
 BIN_MAXDEPTH=4
+NL='
+'
+CR=$(printf '\r')
 
 case "$RMM" in
   stdout|datto|ninjaone|syncro|superops|cwautomate|atera|kaseyavsa) ;;
   *) echo "unsupported RMM=$RMM" >&2; exit 2 ;;
 esac
 
-if ! printf '%s' "$FIELD" | grep -Eq '^[A-Za-z][A-Za-z0-9_]{0,63}$'; then
+case "$FIELD" in
+  ''|*[!A-Za-z0-9_]*|[0-9_]*|*"$NL"*|*"$CR"*)
+    echo "invalid FIELD=$FIELD" >&2
+    exit 2
+    ;;
+esac
+case "$FIELD" in
+  [A-Za-z]*) ;;
+  *) echo "invalid FIELD=$FIELD" >&2; exit 2 ;;
+esac
+len=$(printf '%s' "$FIELD" | wc -c | tr -d ' ')
+if [ "$len" -lt 1 ] || [ "$len" -gt 64 ]; then
   echo "invalid FIELD=$FIELD" >&2
   exit 2
 fi
@@ -43,8 +57,29 @@ add_trace() {
   esac
 }
 
+trace_token() {
+  local out="" t
+  for t in asar bin gate; do
+    case ",$TRACES," in
+      *",$t,"*)
+        if [ -n "$out" ]; then out="$out,$t"; else out="$t"; fi
+        ;;
+    esac
+  done
+  if [ -n "$out" ]; then printf '%s' "$out"; else printf '%s' none; fi
+}
+
+# POSIX case + length check. Works on GNU, BSD, and busybox without grep -E.
 valid_version() {
-  printf '%s' "$1" | grep -Eq '^[0-9A-Za-z.\-+]{1,32}$'
+  local v=$1 len
+  case "$v" in
+    *"$NL"*|*"$CR"*|'') return 1 ;;
+  esac
+  case "$v" in
+    *[!0-9A-Za-z.+-]*) return 1 ;;
+  esac
+  len=$(printf '%s' "$v" | wc -c | tr -d ' ')
+  [ "$len" -ge 1 ] && [ "$len" -le 32 ]
 }
 
 add_version() {
@@ -67,12 +102,14 @@ $1"; else VERSIONS="$1"; fi ;;
 
 ver_ge() {
   local IFS=.
+  set -f
   # shellcheck disable=SC2086
   set -- $1
   local a1=${1:-0} b1=${2:-0} c1=${3:-0}
   # shellcheck disable=SC2086
   set -- $2
   local a2=${1:-0} b2=${2:-0} c2=${3:-0}
+  set +f
   if [ "$a1" -ne "$a2" ]; then [ "$a1" -gt "$a2" ]; return $?; fi
   if [ "$b1" -ne "$b2" ]; then [ "$b1" -gt "$b2" ]; return $?; fi
   [ "$c1" -ge "$c2" ]
@@ -93,14 +130,15 @@ is_fixed() {
 best_version() {
   local best="" v
   local oldifs=$IFS
-  IFS='
-'
+  set -f
+  IFS="$NL"
   for v in $VERSIONS; do
     [ -n "$v" ] || continue
     if [ -z "$best" ]; then best=$v; continue; fi
     if ver_ge "$v" "$best"; then best=$v; fi
   done
   IFS=$oldifs
+  set +f
   printf '%s' "$best"
 }
 
@@ -113,10 +151,12 @@ path_components_safe() {
     /*) ;;
     *) return 1 ;;
   esac
+  set -f
   IFS=/
   # shellcheck disable=SC2086
   set -- $path
   IFS=$oldifs
+  set +f
   for part in "$@"; do
     [ -n "$part" ] || continue
     cur="$cur/$part"
@@ -155,41 +195,47 @@ run_deadline() {
 
 scan_asar() {
   local asar=$1
-  local size rc
+  local size rc tmp
   regular_file "$asar" || return 0
-  size=$(/usr/bin/stat -f %z "$asar" 2>/dev/null) || { partial; return 0; }
+  if [ -x /usr/bin/stat ]; then
+    size=$(/usr/bin/stat -f %z "$asar" 2>/dev/null) || size=$(stat -c %s "$asar" 2>/dev/null) || { partial; return 0; }
+  else
+    size=$(stat -c %s "$asar" 2>/dev/null) || { partial; return 0; }
+  fi
   if [ "$size" -gt "$ASAR_BYTE_CAP" ]; then
     partial
   fi
-  run_deadline "$ASAR_TIME_SEC" /bin/sh -c '/usr/bin/head -c "$1" "$2" | LC_ALL=C /usr/bin/grep -a -E -q "umber-finch|umberFinch|sendUmberFinch|umberFinchAsk"' sh "$ASAR_BYTE_CAP" "$asar"
-  rc=$?
-  if [ "$rc" -eq 124 ] || [ "$rc" -eq 142 ]; then
+  tmp=$(mktemp) || { partial; return 0; }
+  if ! run_deadline "$ASAR_TIME_SEC" head -c "$ASAR_BYTE_CAP" "$asar" >"$tmp" 2>/dev/null; then
     partial
-  elif [ "$rc" -eq 0 ]; then
+    rm -f "$tmp"
+    return 0
+  fi
+  if LC_ALL=C grep -a -E -q 'umber-finch|umberFinch|sendUmberFinch|umberFinchAsk' "$tmp"; then
     add_trace asar
-  elif [ "$rc" -ne 1 ]; then
-    partial
   fi
-  run_deadline "$ASAR_TIME_SEC" /bin/sh -c '/usr/bin/head -c "$1" "$2" | LC_ALL=C /usr/bin/grep -a -F -q "4002574122"' sh "$ASAR_BYTE_CAP" "$asar"
-  rc=$?
-  if [ "$rc" -eq 124 ] || [ "$rc" -eq 142 ]; then
-    partial
-  elif [ "$rc" -eq 0 ]; then
+  if LC_ALL=C grep -a -F -q '4002574122' "$tmp"; then
     add_trace gate
-  elif [ "$rc" -ne 1 ]; then
-    partial
   fi
+  rm -f "$tmp"
 }
 
 inspect_app() {
   local app=$1
-  local plist asar ver f find_rc
+  local plist asar ver f find_out deep
   dir_safe "$app" || return 0
   INSTALL_COUNT=$((INSTALL_COUNT + 1))
   plist="$app/Contents/Info.plist"
-  if regular_file "$plist"; then
-    ver=$(plutil -extract CFBundleShortVersionString raw "$plist" 2>/dev/null) || partial
-    add_version "$ver"
+  if [ -n "${UFA_TEST_VERSION+x}" ]; then
+    # Test harness may set UFA_TEST_VERSION (including empty) to bypass plutil.
+    add_version "$UFA_TEST_VERSION"
+  elif regular_file "$plist"; then
+    if command -v plutil >/dev/null 2>&1; then
+      ver=$(plutil -extract CFBundleShortVersionString raw "$plist" 2>/dev/null) || partial
+      add_version "$ver"
+    else
+      partial
+    fi
   else
     partial
   fi
@@ -223,20 +269,29 @@ EOF
 }
 
 # System and per-user Applications only (Wardle: /Applications/Claude.app).
-if [ -e "/Applications/Claude.app" ]; then
-  inspect_app "/Applications/Claude.app"
+# UFA_TEST_APP redirects discovery for the fixture harness.
+if [ -n "${UFA_TEST_APP:-}" ]; then
+  inspect_app "$UFA_TEST_APP"
+else
+  if [ -e "/Applications/Claude.app" ]; then
+    inspect_app "/Applications/Claude.app"
+  fi
+  set -f
+  for home in /Users/*; do
+    set +f
+    [ -e "$home" ] || continue
+    if [ -L "$home" ]; then
+      partial
+      continue
+    fi
+    [ -d "$home" ] || continue
+    if [ -e "$home/Applications/Claude.app" ]; then
+      inspect_app "$home/Applications/Claude.app"
+    fi
+    set -f
+  done
+  set +f
 fi
-for home in /Users/*; do
-  [ -e "$home" ] || continue
-  if [ -L "$home" ]; then
-    partial
-    continue
-  fi
-  [ -d "$home" ] || continue
-  if [ -e "$home/Applications/Claude.app" ]; then
-    inspect_app "$home/Applications/Claude.app"
-  fi
-done
 
 BEST=$(best_version)
 INST=0
@@ -247,8 +302,7 @@ if [ -n "$BEST" ]; then
 elif [ "$SAW_INVALID" -eq 1 ]; then
   VER_TOKEN=invalid
 fi
-TRACE_TOKEN=none
-[ -n "$TRACES" ] && TRACE_TOKEN=$TRACES
+TRACE_TOKEN=$(trace_token)
 
 if [ "$INST" -eq 0 ]; then
   FIXED=na
@@ -322,6 +376,7 @@ case "$RMM" in
 esac
 
 if [ "$STATUS" != ok ]; then
+  TRACE_TOKEN=$(trace_token)
   RESULT="UFA1;v=1.0.0;ts=$TS;os=mac;st=$STATUS;inst=$INST;ver=$VER_TOKEN;fixed=$FIXED;trace=$TRACE_TOKEN;rec=$REC;n=$INSTALL_COUNT"
   if [ "$REC" = none ] && [ "$INST" -eq 1 ]; then
     RESULT="UFA1;v=1.0.0;ts=$TS;os=mac;st=$STATUS;inst=$INST;ver=$VER_TOKEN;fixed=$FIXED;trace=$TRACE_TOKEN;rec=unknown;n=$INSTALL_COUNT"

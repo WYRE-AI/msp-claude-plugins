@@ -18,7 +18,7 @@ UFA1;v=1.0.0;ts=<UTC>;os=<win|mac|lin>;st=<ok|partial|error>;inst=<0|1>;ver=<ver
 | `os` | Host OS of the script |
 | `st` | `ok` full scan, `partial` some roots unreadable, `error` fatal failure before a reliable answer |
 | `inst` | `1` if at least one Claude Desktop install was found, else `0` |
-| `ver` | Highest version found after `^[0-9A-Za-z.\-+]{1,32}$` validation, `invalid` if a version string failed that check, or `none` |
+| `ver` | Highest version found after `^[0-9A-Za-z.+-]{1,32}$` validation (no newlines), `invalid` if a version string failed that check, or `none` |
 | `fixed` | `1` if that version meets Anthropic's removal threshold for its line, `0` if below, `na` if not installed or version unknown |
 | `trace` | Comma-separated confirmed module traces, or `none`. Allowed tokens only: `bin` (loose `umber-finch.bin`), `asar` (`umber-finch` / related strings inside `app.asar`), `gate` (`4002574122` inside `app.asar`) |
 | `rec` | Recommendation token only: `none` (no install or already fixed with no traces), `update` (install below fixed build and/or traces present), `remove` (operator chose removal as the approved change; scripts never set this automatically), `unknown` (partial/error or version unreadable) |
@@ -32,11 +32,12 @@ the line under that limit by construction, including fallback lines.
 Accept a result only when the whole field value matches:
 
 ```text
-^UFA1;v=1\.0\.0;ts=[0-9]{8}T[0-9]{6}Z;os=(win|mac|lin);st=(ok|partial|error);inst=[01];ver=(none|invalid|[0-9A-Za-z.\-+]{1,32});fixed=(0|1|na);trace=(none|bin|asar|gate|asar,bin|asar,gate|bin,gate|asar,bin,gate);rec=(none|update|remove|unknown);n=[0-9]+$
+^UFA1;v=1\.0\.0;ts=[0-9]{8}T[0-9]{6}Z;os=(win|mac|lin);st=(ok|partial|error);inst=[01];ver=(none|invalid|[0-9A-Za-z.+-]{1,32});fixed=(0|1|na);trace=(none|asar|bin|gate|asar,bin|asar,gate|bin,gate|asar,bin,gate);rec=(none|update|remove|unknown);n=[0-9]+$
 ```
 
-Trace tokens are emitted in sorted order. `ver=invalid` means a discovered
-version string failed validation and must not be treated as a real build.
+Trace tokens are always emitted in sorted order (`asar`, then `bin`, then
+`gate`). `ver=invalid` means a discovered version string failed validation
+and must not be treated as a real build.
 
 ## Fixed-version rule
 

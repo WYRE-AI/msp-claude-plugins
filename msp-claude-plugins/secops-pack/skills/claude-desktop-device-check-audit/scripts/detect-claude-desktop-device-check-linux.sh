@@ -19,13 +19,27 @@ TRACES=""
 SCANNED_ASAR=""
 ASAR_BYTE_CAP=67108864
 ASAR_TIME_SEC=15
+NL='
+'
+CR=$(printf '\r')
 
 case "$RMM" in
   stdout|datto|ninjaone|syncro|superops|cwautomate|atera|kaseyavsa) ;;
   *) echo "unsupported RMM=$RMM" >&2; exit 2 ;;
 esac
 
-if ! printf '%s' "$FIELD" | grep -Eq '^[A-Za-z][A-Za-z0-9_]{0,63}$'; then
+case "$FIELD" in
+  ''|*[!A-Za-z0-9_]*|[0-9_]*|*"$NL"*|*"$CR"*)
+    echo "invalid FIELD=$FIELD" >&2
+    exit 2
+    ;;
+esac
+case "$FIELD" in
+  [A-Za-z]*) ;;
+  *) echo "invalid FIELD=$FIELD" >&2; exit 2 ;;
+esac
+len=$(printf '%s' "$FIELD" | wc -c | tr -d ' ')
+if [ "$len" -lt 1 ] || [ "$len" -gt 64 ]; then
   echo "invalid FIELD=$FIELD" >&2
   exit 2
 fi
@@ -46,8 +60,30 @@ add_trace() {
   esac
 }
 
+# Sorted canonical trace token list for the output contract.
+trace_token() {
+  out=""
+  for t in asar bin gate; do
+    case ",$TRACES," in
+      *",$t,"*)
+        if [ -n "$out" ]; then out="$out,$t"; else out="$t"; fi
+        ;;
+    esac
+  done
+  if [ -n "$out" ]; then printf '%s' "$out"; else printf '%s' none; fi
+}
+
+# POSIX case + length check. Works on GNU, BSD, and busybox without grep -E.
 valid_version() {
-  printf '%s' "$1" | grep -Eq '^[0-9A-Za-z.\-+]{1,32}$'
+  v=$1
+  case "$v" in
+    *"$NL"*|*"$CR"*|'') return 1 ;;
+  esac
+  case "$v" in
+    *[!0-9A-Za-z.+-]*) return 1 ;;
+  esac
+  len=$(printf '%s' "$v" | wc -c | tr -d ' ')
+  [ "$len" -ge 1 ] && [ "$len" -le 32 ]
 }
 
 add_version() {
@@ -69,8 +105,10 @@ $1"; else VERSIONS="$1"; fi ;;
 }
 
 ver_ge() {
+  set -f
   a1=$(printf '%s' "$1" | cut -d. -f1); b1=$(printf '%s' "$1" | cut -d. -f2); c1=$(printf '%s' "$1" | cut -d. -f3)
   a2=$(printf '%s' "$2" | cut -d. -f1); b2=$(printf '%s' "$2" | cut -d. -f2); c2=$(printf '%s' "$2" | cut -d. -f3)
+  set +f
   a1=${a1:-0}; b1=${b1:-0}; c1=${c1:-0}
   a2=${a2:-0}; b2=${b2:-0}; c2=${c2:-0}
   if [ "$a1" -ne "$a2" ]; then [ "$a1" -gt "$a2" ]; return $?; fi
@@ -92,14 +130,15 @@ is_fixed() {
 best_version() {
   best=""
   oldifs=$IFS
-  IFS='
-'
+  set -f
+  IFS="$NL"
   for v in $VERSIONS; do
     [ -n "$v" ] || continue
     if [ -z "$best" ]; then best=$v; continue; fi
     if ver_ge "$v" "$best"; then best=$v; fi
   done
   IFS=$oldifs
+  set +f
   printf '%s' "$best"
 }
 
@@ -112,10 +151,12 @@ path_components_safe() {
     *) return 1 ;;
   esac
   oldifs=$IFS
+  set -f
   IFS=/
   # shellcheck disable=SC2086
   set -- $path
   IFS=$oldifs
+  set +f
   for part in "$@"; do
     [ -n "$part" ] || continue
     cur="$cur/$part"
@@ -146,6 +187,7 @@ run_deadline() {
 scan_asar() {
   asar=$1
   size=0
+  tmp=""
   case "
 $SCANNED_ASAR
 " in
@@ -160,24 +202,19 @@ $asar"
   if [ "$size" -gt "$ASAR_BYTE_CAP" ]; then
     partial
   fi
-  run_deadline "$ASAR_TIME_SEC" sh -c 'head -c "$1" "$2" | LC_ALL=C grep -a -E -q "umber-finch|umberFinch|sendUmberFinch|umberFinchAsk"' sh "$ASAR_BYTE_CAP" "$asar"
-  rc=$?
-  if [ "$rc" -eq 124 ]; then
+  tmp=$(mktemp) || { partial; return 0; }
+  if ! run_deadline "$ASAR_TIME_SEC" head -c "$ASAR_BYTE_CAP" "$asar" >"$tmp" 2>/dev/null; then
     partial
-  elif [ "$rc" -eq 0 ]; then
+    rm -f "$tmp"
+    return 0
+  fi
+  if LC_ALL=C grep -a -E -q 'umber-finch|umberFinch|sendUmberFinch|umberFinchAsk' "$tmp"; then
     add_trace asar
-  elif [ "$rc" -ne 1 ]; then
-    partial
   fi
-  run_deadline "$ASAR_TIME_SEC" sh -c 'head -c "$1" "$2" | LC_ALL=C grep -a -F -q "4002574122"' sh "$ASAR_BYTE_CAP" "$asar"
-  rc=$?
-  if [ "$rc" -eq 124 ]; then
-    partial
-  elif [ "$rc" -eq 0 ]; then
+  if LC_ALL=C grep -a -F -q '4002574122' "$tmp"; then
     add_trace gate
-  elif [ "$rc" -ne 1 ]; then
-    partial
   fi
+  rm -f "$tmp"
 }
 
 consider_owned_file() {
@@ -207,16 +244,35 @@ extract_dotted() {
   printf '%s' "$1" | sed -n 's/.*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p'
 }
 
-# Package manager discovery only (Anthropic: apt update && apt upgrade on Linux).
-if command -v dpkg-query >/dev/null 2>&1; then
+scan_test_root() {
+  root=$1
+  verfile=$root/VERSION
+  INSTALL_COUNT=$((INSTALL_COUNT + 1))
+  if [ -f "$verfile" ] && [ ! -L "$verfile" ]; then
+    ver=$(cat "$verfile")
+    add_version "$ver"
+  else
+    partial
+  fi
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    consider_owned_file "$f"
+  done <<EOF
+$(find -P "$root" \( -type f -o -type l \) \( -name 'umber-finch.bin' -o -name 'app.asar' \) 2>/dev/null || true)
+EOF
+}
+
+if [ -n "${UFA_TEST_ROOT:-}" ]; then
+  scan_test_root "$UFA_TEST_ROOT"
+elif command -v dpkg-query >/dev/null 2>&1; then
   if ! dpkg-query -W -f='${Package}\n' >/dev/null 2>&1; then
     partial
   fi
   pkgs=$(dpkg-query -W -f='${Package}\t${Status}\t${Version}\n' 2>/dev/null | awk -F '\t' '/^claude/ && $2 ~ /installed/ {print $1 "\t" $3}')
   if [ -n "$pkgs" ]; then
     oldifs=$IFS
-    IFS='
-'
+    set -f
+    IFS="$NL"
     for line in $pkgs; do
       pkg=$(printf '%s' "$line" | cut -f1)
       ver=$(printf '%s' "$line" | cut -f2)
@@ -241,6 +297,7 @@ EOF
       fi
     done
     IFS=$oldifs
+    set +f
   fi
 elif command -v rpm >/dev/null 2>&1; then
   if command -v timeout >/dev/null 2>&1; then
@@ -250,8 +307,8 @@ elif command -v rpm >/dev/null 2>&1; then
     rpms=""
   fi
   oldifs=$IFS
-  IFS='
-'
+  set -f
+  IFS="$NL"
   for pkg in $rpms; do
     [ -n "$pkg" ] || continue
     INSTALL_COUNT=$((INSTALL_COUNT + 1))
@@ -278,6 +335,7 @@ $(printf '%s\n' "$file_list" | grep -E 'umber-finch\.bin$|app\.asar$' || true)
 EOF
   done
   IFS=$oldifs
+  set +f
 else
   partial
 fi
@@ -292,8 +350,7 @@ if [ -n "$BEST" ]; then
 elif [ "$SAW_INVALID" -eq 1 ]; then
   VER_TOKEN=invalid
 fi
-TRACE_TOKEN=none
-[ -n "$TRACES" ] && TRACE_TOKEN=$TRACES
+TRACE_TOKEN=$(trace_token)
 
 if [ "$INST" -eq 0 ]; then
   FIXED=na
@@ -367,6 +424,7 @@ esac
 if [ "$STATUS" != ok ]; then
   rec_out=$REC
   if [ "$REC" = none ] && [ "$INST" -eq 1 ]; then rec_out=unknown; fi
+  TRACE_TOKEN=$(trace_token)
   RESULT="UFA1;v=1.0.0;ts=$TS;os=lin;st=$STATUS;inst=$INST;ver=$VER_TOKEN;fixed=$FIXED;trace=$TRACE_TOKEN;rec=$rec_out;n=$INSTALL_COUNT"
   len=$(printf '%s' "$RESULT" | wc -c | tr -d ' ')
   if [ "$len" -gt "$MAX_LEN" ]; then

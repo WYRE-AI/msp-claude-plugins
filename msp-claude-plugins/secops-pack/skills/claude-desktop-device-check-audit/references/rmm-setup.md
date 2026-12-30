@@ -44,3 +44,17 @@ tools.
 - Pilot on a small device set before portfolio rollout.
 - Keep the field value as the single `UFA1;…` line. Do not append ticket
   notes or usernames.
+
+## Shell fixture tests
+
+From the repository root:
+
+```sh
+sh msp-claude-plugins/secops-pack/skills/claude-desktop-device-check-audit/scripts/tests/run-shell-detector-tests.sh
+```
+
+The harness builds fake Claude installs in a temp directory, runs the Linux
+and macOS detector scripts against them, and checks that every result line
+matches the exact regex in `output-contract.md` with the expected `ver=` and
+`st=` values. CI runs the same command from `.github/workflows/validate.yml`.
+PowerShell Pester tests are not required in CI.

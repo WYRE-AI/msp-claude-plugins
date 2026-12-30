@@ -144,8 +144,9 @@ Parse each value only against the exact UFA1 regex in
 [output-contract.md](references/output-contract.md):
 
 ```text
-^UFA1;v=1\.0\.0;ts=[0-9]{8}T[0-9]{6}Z;os=(win|mac|lin);st=(ok|partial|error);inst=[01];ver=(none|invalid|[0-9A-Za-z.\-+]{1,32});fixed=(0|1|na);trace=(none|bin|asar|gate|asar,bin|asar,gate|bin,gate|asar,bin,gate);rec=(none|update|remove|unknown);n=[0-9]+$
+^UFA1;v=1\.0\.0;ts=[0-9]{8}T[0-9]{6}Z;os=(win|mac|lin);st=(ok|partial|error);inst=[01];ver=(none|invalid|[0-9A-Za-z.+-]{1,32});fixed=(0|1|na);trace=(none|asar|bin|gate|asar,bin|asar,gate|bin,gate|asar,bin,gate);rec=(none|update|remove|unknown);n=[0-9]+$
 ```
+
 
 Bind each accepted line to the RMM device ID it was read from. Do not
 attach a field value to a different device, hostname, or user. Reject
