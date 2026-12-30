@@ -57,7 +57,11 @@ pack reports what it can verify and calls out, explicitly, what it can't.
   `exposure-sweep` (which clients run an exploited firewall, VPN, NAS, or
   runtime version: classify against the advisory, rank internet-facing
   first, hand the operator a compromise or version check, draft PSA
-  tickets for approval, and diff the next run)
+  tickets for approval, and diff the next run),
+  `claude-desktop-device-check-audit` (RMM-deployable read-only checks for
+  Claude Desktop builds that still ship Anthropic's Umber Finch device-check
+  module, with custom-field read-back and per-client update-or-remove
+  recommendations)
 - **Agents** — `overnight-alert-summarizer`, `incident-timeline-builder`,
   `tenant-exposure-ranker`
 - **Commands** — `/secops-pack:portfolio-sweep`, `/secops-pack:incident-report`,

@@ -2722,7 +2722,7 @@ export const plugins: Plugin[] = [
       'Board Hygiene',
       'Dispatch Prioritization',
       'Repeat Ticket Root Cause',
-      'SLA Escalation Playbooks'
+      'Sla Escalation Playbooks'
     ],
     skills: [
       { name: 'board-hygiene', description: 'Board-wide ticket maintenance, distinct from working any single ticket: stale-ticket detection with per-status staleness thresholds, the Waiting-on-Client rot case and its three valid resolutions, duplicate/related-ticket detection signals and safe linking, and technician queue-balance assessment weighted by more than raw ticket count.' },
@@ -2754,12 +2754,13 @@ export const plugins: Plugin[] = [
     id: 'secops-pack',
     name: 'Secops Pack',
     vendor: 'Secops-pack',
-    description: 'Security Operations — cross-vendor alert triage, containment playbooks, management-plane compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, cross-client exposure sweeps for exploited CVEs, and incident timelines across your EDR/MDR/SIEM and RMM stack.',
+    description: 'Security Operations - cross-vendor alert triage, containment playbooks, management-plane compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, cross-client exposure sweeps for exploited CVEs, Claude Desktop Umber Finch device-check audits, and incident timelines across your EDR/MDR/SIEM and RMM stack.',
     category: 'workflow-pack',
     maturity: 'production',
     features: [
       'Alert Severity Normalization',
       'Bec Response',
+      'Claude Desktop Device Check Audit',
       'Containment Playbooks',
       'Exposure Sweep',
       'Msp Tool Compromise Response',
@@ -2769,6 +2770,7 @@ export const plugins: Plugin[] = [
     skills: [
       { name: 'alert-severity-normalization', description: 'A common Critical/High/Medium/Low normalized severity model for security alerts, incidents, and findings, with the judgment axes (confidence, mitigation state, blast radius) that place a record in a tier and the mapping from each vendor\'s native terminology — Huntress incident status, SentinelOne threat confidence, Blumira finding priority, CIPP alert queue severity, Blackpoint Cyber SOC severity, SaaS Alerts risk level — plus how to discover which security vendors are actually connected.' },
       { name: 'bec-response', description: 'Business Email Compromise detection and first response: the signals that reveal it in CIPP/M365 audit logs, mailbox and forwarding rules, and connected email security vendor alerts; the order-dependent response sequence (session revocation, forwarding-rule audit, mailbox rule and delegate cleanup, password reset, MFA re-enrollment, lateral-spread check, recipient notification); and what a defensible incident timeline must capture for insurance or bank-fraud claims.' },
+      { name: 'claude-desktop-device-check-audit', description: 'Use when an MSP must check managed endpoints, through its RMM, for Claude Desktop builds that still ship Anthropic\'s Umber Finch device-check module (a fraud-prevention test Anthropic says ran Dec 15-27, 2026).' },
       { name: 'containment-playbooks', description: 'Ordered first-response containment sequences for the most common MSP incident classes — compromised account, malware/ransomware detection, business email compromise, and exposed credential — including why the order matters, which connected tool family (RMM, EDR, CIPP/Entra, PSA, documentation) handles each step, and the evidence-preservation principles that apply across all of them.' },
       { name: 'exposure-sweep', description: 'Use when a CVE, CISA KEV entry, or vendor advisory means the MSP must answer "which clients run this?" across the whole book.' },
       { name: 'msp-tool-compromise-response', description: 'Cross-tool investigation of a suspected or vendor-disclosed compromise of an MSP management-plane platform (RMM, remote access, or similar automation).' },
@@ -3095,8 +3097,8 @@ export const plugins: Plugin[] = [
     maturity: 'production',
     features: [
       'Environment Doc Sync',
-      'EOL/EOS Flagging',
-      'Patch EOL/KEV Risk Ranking',
+      'Eol Eos Flagging',
+      'Patch Eol Kev Risk Ranking',
       'Refresh Cycle Planning',
       'Refresh Quote List',
       'Warranty Tracking'

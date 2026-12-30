@@ -5,6 +5,10 @@ All notable changes to the MSP Claude Plugin Marketplace will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.61.0] - 2026-12-30
+
+- **Marketplace 1.61.0, `secops-pack` 0.1.14: Claude Desktop Umber Finch device-check audit.** Adds a read-only skill (`claude-desktop-device-check-audit`) that walks an MSP through scoping clients, having the operator deploy Windows/macOS/Linux RMM scripts, reading UFA1 custom-field results back, and producing a per-client report of installed Claude Desktop versions, fixed-build status (`20.3155.2` stable / `20.9373.0+` latest / `19.39161.8+` staggered), confirmed module traces (`umber-finch.bin`, selected `app.asar` strings), and update-or-remove recommendations. Offline or unread devices stay unknown. Indicators are limited to Anthropic, LiteLoaderCC, and Patrick Wardle primary sources.
+
 ## [Unreleased]
 
 ### Added
