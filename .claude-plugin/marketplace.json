@@ -1074,7 +1074,7 @@
       "name": "awareness-pack",
       "source": "./msp-claude-plugins/awareness-pack",
       "description": "Security Awareness & Training \u2014 cross-vendor training completion tracking, phishing simulation results, and per-user risk scoring across whatever security-awareness training tools you have connected.",
-      "category": "workflow-pack",
+      "category": "security",
       "tags": [
         "workflow-pack",
         "security-awareness",

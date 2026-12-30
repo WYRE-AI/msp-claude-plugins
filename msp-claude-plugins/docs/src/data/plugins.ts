@@ -3019,7 +3019,7 @@ export const plugins: Plugin[] = [
     name: 'Awareness Pack',
     vendor: 'Awareness-pack',
     description: 'Security Awareness & Training — cross-vendor training completion tracking, phishing simulation results, and per-user risk scoring across whatever security-awareness training tools you have connected.',
-    category: 'workflow-pack',
+    category: 'security',
     maturity: 'beta',
     features: [
       'Phishing Simulation Analysis',
