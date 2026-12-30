@@ -137,13 +137,15 @@ function Test-RegularFile {
 function Test-InsideExpectedRoot {
     param([string]$Path)
     if ([string]::IsNullOrWhiteSpace($Path)) { return $false }
-    if (-not (Test-PathComponentsSafe $Path)) { return $false }
+    # String prefix check first. Do not probe the filesystem (or follow a
+    # registry-sourced path) until the path is under an expected root.
     try {
         $full = [System.IO.Path]::GetFullPath($Path).TrimEnd('\')
     } catch {
         Write-PartialStatus
         return $false
     }
+    $inside = $false
     foreach ($root in $script:ExpectedRoots) {
         if ([string]::IsNullOrWhiteSpace($root)) { continue }
         try {
@@ -151,11 +153,13 @@ function Test-InsideExpectedRoot {
         } catch {
             continue
         }
-        if ($full.Equals($rootFull, [StringComparison]::OrdinalIgnoreCase)) { return $true }
+        if ($full.Equals($rootFull, [StringComparison]::OrdinalIgnoreCase)) { $inside = $true; break }
         $prefix = $rootFull + '\'
-        if ($full.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { return $true }
+        if ($full.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { $inside = $true; break }
     }
-    return $false
+    if (-not $inside) { return $false }
+    if (-not (Test-PathComponentsSafe $Path)) { return $false }
+    return $true
 }
 
 function Get-BoundedChildren {

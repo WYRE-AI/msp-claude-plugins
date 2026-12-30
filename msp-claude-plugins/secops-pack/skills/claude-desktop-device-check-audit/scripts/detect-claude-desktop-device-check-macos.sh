@@ -19,6 +19,30 @@ BIN_MAXDEPTH=4
 NL='
 '
 CR=$(printf '\r')
+ASAR_TMP=""
+NOGLOB_STACK=""
+
+cleanup_asar_tmp() {
+  if [ -n "$ASAR_TMP" ]; then
+    rm -f "$ASAR_TMP"
+    ASAR_TMP=""
+  fi
+}
+trap 'cleanup_asar_tmp' EXIT INT TERM
+
+# Nest-safe noglob: push/pop prior -f state. Never wrap path globs with this.
+noglob_on() {
+  case $- in
+    *f*) NOGLOB_STACK="${NOGLOB_STACK}1" ;;
+    *) set -f; NOGLOB_STACK="${NOGLOB_STACK}0" ;;
+  esac
+}
+noglob_off() {
+  case "$NOGLOB_STACK" in
+    *0) set +f ;;
+  esac
+  NOGLOB_STACK=${NOGLOB_STACK%?}
+}
 
 case "$RMM" in
   stdout|datto|ninjaone|syncro|superops|cwautomate|atera|kaseyavsa) ;;
@@ -102,14 +126,14 @@ $1"; else VERSIONS="$1"; fi ;;
 
 ver_ge() {
   local IFS=.
-  set -f
+  noglob_on
   # shellcheck disable=SC2086
   set -- $1
   local a1=${1:-0} b1=${2:-0} c1=${3:-0}
   # shellcheck disable=SC2086
   set -- $2
   local a2=${1:-0} b2=${2:-0} c2=${3:-0}
-  set +f
+  noglob_off
   if [ "$a1" -ne "$a2" ]; then [ "$a1" -gt "$a2" ]; return $?; fi
   if [ "$b1" -ne "$b2" ]; then [ "$b1" -gt "$b2" ]; return $?; fi
   [ "$c1" -ge "$c2" ]
@@ -130,7 +154,7 @@ is_fixed() {
 best_version() {
   local best="" v
   local oldifs=$IFS
-  set -f
+  noglob_on
   IFS="$NL"
   for v in $VERSIONS; do
     [ -n "$v" ] || continue
@@ -138,7 +162,7 @@ best_version() {
     if ver_ge "$v" "$best"; then best=$v; fi
   done
   IFS=$oldifs
-  set +f
+  noglob_off
   printf '%s' "$best"
 }
 
@@ -151,12 +175,12 @@ path_components_safe() {
     /*) ;;
     *) return 1 ;;
   esac
-  set -f
+  noglob_on
   IFS=/
   # shellcheck disable=SC2086
   set -- $path
   IFS=$oldifs
-  set +f
+  noglob_off
   for part in "$@"; do
     [ -n "$part" ] || continue
     cur="$cur/$part"
@@ -205,19 +229,20 @@ scan_asar() {
   if [ "$size" -gt "$ASAR_BYTE_CAP" ]; then
     partial
   fi
-  tmp=$(mktemp) || { partial; return 0; }
-  if ! run_deadline "$ASAR_TIME_SEC" head -c "$ASAR_BYTE_CAP" "$asar" >"$tmp" 2>/dev/null; then
+  cleanup_asar_tmp
+  ASAR_TMP=$(mktemp) || { partial; return 0; }
+  if ! run_deadline "$ASAR_TIME_SEC" head -c "$ASAR_BYTE_CAP" "$asar" >"$ASAR_TMP" 2>/dev/null; then
     partial
-    rm -f "$tmp"
+    cleanup_asar_tmp
     return 0
   fi
-  if LC_ALL=C grep -a -E -q 'umber-finch|umberFinch|sendUmberFinch|umberFinchAsk' "$tmp"; then
+  if LC_ALL=C grep -a -E -q 'umber-finch|umberFinch|sendUmberFinch|umberFinchAsk' "$ASAR_TMP"; then
     add_trace asar
   fi
-  if LC_ALL=C grep -a -F -q '4002574122' "$tmp"; then
+  if LC_ALL=C grep -a -F -q '4002574122' "$ASAR_TMP"; then
     add_trace gate
   fi
-  rm -f "$tmp"
+  cleanup_asar_tmp
 }
 
 inspect_app() {
@@ -226,8 +251,8 @@ inspect_app() {
   dir_safe "$app" || return 0
   INSTALL_COUNT=$((INSTALL_COUNT + 1))
   plist="$app/Contents/Info.plist"
-  if [ -n "${UFA_TEST_VERSION+x}" ]; then
-    # Test harness may set UFA_TEST_VERSION (including empty) to bypass plutil.
+  if [ "${CDDC_TEST_MODE:-}" = 1 ] && [ -n "${UFA_TEST_VERSION+x}" ]; then
+    # Fixture harness may set UFA_TEST_VERSION (including empty) to bypass plutil.
     add_version "$UFA_TEST_VERSION"
   elif regular_file "$plist"; then
     if command -v plutil >/dev/null 2>&1; then
@@ -269,16 +294,22 @@ EOF
 }
 
 # System and per-user Applications only (Wardle: /Applications/Claude.app).
-# UFA_TEST_APP redirects discovery for the fixture harness.
-if [ -n "${UFA_TEST_APP:-}" ]; then
+# Test overrides require CDDC_TEST_MODE=1 so deployed jobs cannot retarget roots.
+APPS_ROOT=/Applications
+USERS_ROOT=/Users
+if [ "${CDDC_TEST_MODE:-}" = 1 ]; then
+  if [ -n "${CDDC_APPS_ROOT:-}" ]; then APPS_ROOT=$CDDC_APPS_ROOT; fi
+  if [ -n "${CDDC_USERS_ROOT:-}" ]; then USERS_ROOT=$CDDC_USERS_ROOT; fi
+fi
+
+if [ "${CDDC_TEST_MODE:-}" = 1 ] && [ -n "${UFA_TEST_APP:-}" ] && [ -z "${CDDC_USERS_ROOT:-}" ]; then
   inspect_app "$UFA_TEST_APP"
 else
-  if [ -e "/Applications/Claude.app" ]; then
-    inspect_app "/Applications/Claude.app"
+  if [ -e "$APPS_ROOT/Claude.app" ]; then
+    inspect_app "$APPS_ROOT/Claude.app"
   fi
-  set -f
-  for home in /Users/*; do
-    set +f
+  # Globbing must stay enabled: do not call noglob_on around this loop.
+  for home in "$USERS_ROOT"/*; do
     [ -e "$home" ] || continue
     if [ -L "$home" ]; then
       partial
@@ -288,9 +319,7 @@ else
     if [ -e "$home/Applications/Claude.app" ]; then
       inspect_app "$home/Applications/Claude.app"
     fi
-    set -f
   done
-  set +f
 fi
 
 BEST=$(best_version)

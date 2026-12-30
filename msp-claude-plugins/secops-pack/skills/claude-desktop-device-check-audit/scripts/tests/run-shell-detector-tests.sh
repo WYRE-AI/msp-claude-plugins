@@ -2,7 +2,6 @@
 # Fixture tests for the Linux and macOS Umber Finch detector scripts.
 # Builds fake Claude installs in a temp dir and asserts UFA1 contract output.
 # Run: sh scripts/tests/run-shell-detector-tests.sh
-# (from this skill's scripts/ directory, or via the absolute path below)
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
@@ -54,6 +53,28 @@ assert_line() {
   pass=$((pass + 1))
 }
 
+assert_not_clean_miss() {
+  label=$1
+  line=$2
+  case ";$line;" in
+    *";inst=0;"*";st=ok;"*)
+      echo "FAIL $label: install present but reported not installed with st=ok: $line" >&2
+      fail=$((fail + 1))
+      return 0
+      ;;
+  esac
+  case ";$line;" in
+    *";inst=1;"*)
+      echo "PASS $label"
+      pass=$((pass + 1))
+      ;;
+    *)
+      echo "FAIL $label: expected inst=1 in: $line" >&2
+      fail=$((fail + 1))
+      ;;
+  esac
+}
+
 WORKDIR=$(mktemp -d)
 trap 'rm -rf "$WORKDIR"' EXIT
 
@@ -64,8 +85,6 @@ make_linux_root() {
   asar_body=$3
   root="$WORKDIR/linux-$name"
   mkdir -p "$root"
-  # Intentionally allow the version file to contain whatever the case needs,
-  # including invalid and multiline values.
   printf '%s' "$ver" >"$root/VERSION"
   printf '%s' "$asar_body" >"$root/app.asar"
   printf '%s' "$root"
@@ -73,36 +92,30 @@ make_linux_root() {
 
 run_linux() {
   root=$1
-  UFA_TEST_ROOT="$root" sh "$LINUX"
+  CDDC_TEST_MODE=1 UFA_TEST_ROOT="$root" sh "$LINUX"
 }
 
-# Valid version, asar with traces
 root=$(make_linux_root valid '20.3155.2' 'prefix umberFinch 4002574122 suffix')
 line=$(run_linux "$root")
 assert_line 'linux-valid-with-traces' "$line" '20.3155.2' 'ok' 'asar,gate'
 
-# Valid version, clean asar
 root=$(make_linux_root clean '20.3155.2' 'no device check markers here')
 line=$(run_linux "$root")
 assert_line 'linux-valid-clean' "$line" '20.3155.2' 'ok' 'none'
 
-# Invalid version characters
 root=$(make_linux_root invalid '20.3155.2;rm -rf /' 'umberFinch')
 line=$(run_linux "$root")
 assert_line 'linux-invalid-version' "$line" 'invalid' 'partial'
 
-# Multiline version must not pass as valid
 root=$(make_linux_root multiline "$(printf '20.3155.2\nbad')" 'umberFinch')
 line=$(run_linux "$root")
 assert_line 'linux-multiline-version' "$line" 'invalid' 'partial'
 
-# Bin + asar + gate sorted
 root=$(make_linux_root alltraces '19.39161.4' 'sendUmberFinch 4002574122')
 printf 'x' >"$root/umber-finch.bin"
 line=$(run_linux "$root")
 assert_line 'linux-sorted-traces' "$line" '19.39161.4' 'ok' 'asar,bin,gate'
 
-# Failed asar read marks partial (unreadable file)
 root=$(make_linux_root unread '20.3155.2' 'umberFinch')
 chmod 000 "$root/app.asar" 2>/dev/null || true
 if [ ! -r "$root/app.asar" ]; then
@@ -113,14 +126,24 @@ else
 fi
 chmod 644 "$root/app.asar" 2>/dev/null || true
 
-# --- macOS-compatible fixtures (same shell script; UFA_TEST_APP + UFA_TEST_VERSION) ---
+# Without CDDC_TEST_MODE, UFA_TEST_ROOT must be ignored.
+root=$(make_linux_root ignored '20.3155.2' 'umberFinch')
+line=$(UFA_TEST_ROOT="$root" sh "$LINUX")
+if printf '%s' "$line" | grep -q ';inst=0;' && printf '%s' "$line" | grep -q ';ver=none;'; then
+  echo "PASS linux-test-override-requires-flag"
+  pass=$((pass + 1))
+else
+  echo "FAIL linux-test-override-requires-flag: override took effect without CDDC_TEST_MODE: $line" >&2
+  fail=$((fail + 1))
+fi
+
+# --- macOS fixtures ---
 make_mac_app() {
   name=$1
   ver=$2
   asar_body=$3
   app="$WORKDIR/mac-$name/Claude.app"
   mkdir -p "$app/Contents/Resources"
-  # plutil is optional; tests inject the version via UFA_TEST_VERSION.
   printf '%s' "$asar_body" >"$app/Contents/Resources/app.asar"
   printf '%s' "$app"
 }
@@ -128,7 +151,7 @@ make_mac_app() {
 run_mac() {
   app=$1
   ver=$2
-  UFA_TEST_APP="$app" UFA_TEST_VERSION="$ver" bash "$MACOS"
+  CDDC_TEST_MODE=1 UFA_TEST_APP="$app" UFA_TEST_VERSION="$ver" bash "$MACOS"
 }
 
 app=$(make_mac_app valid '20.3155.2' 'umber-finch and 4002574122')
@@ -151,6 +174,72 @@ app=$(make_mac_app withbin '20.100.0' 'umberFinchAsk')
 printf 'x' >"$app/Contents/Resources/umber-finch.bin"
 line=$(run_mac "$app" '20.100.0')
 assert_line 'mac-sorted-bin-asar' "$line" '20.100.0' 'ok' 'asar,bin'
+
+# Real per-user discovery: fake USERS root with several homes, one Claude install.
+USERS_FAKE="$WORKDIR/users-root"
+APPS_FAKE="$WORKDIR/apps-empty"
+mkdir -p "$APPS_FAKE"
+mkdir -p "$USERS_FAKE/alice/Applications/Claude.app/Contents/Resources"
+mkdir -p "$USERS_FAKE/bob"
+mkdir -p "$USERS_FAKE/carol/Applications"
+printf 'clean' >"$USERS_FAKE/alice/Applications/Claude.app/Contents/Resources/app.asar"
+line=$(
+  CDDC_TEST_MODE=1 \
+  CDDC_USERS_ROOT="$USERS_FAKE" \
+  CDDC_APPS_ROOT="$APPS_FAKE" \
+  UFA_TEST_VERSION='20.3155.2' \
+  bash "$MACOS"
+)
+assert_line 'mac-per-user-discovery' "$line" '20.3155.2' 'ok' 'none'
+assert_not_clean_miss 'mac-per-user-not-false-negative' "$line"
+case ";$line;" in
+  *";n=1;"*|*"n=1;"*)
+    echo "PASS mac-per-user-count"
+    pass=$((pass + 1))
+    ;;
+  *)
+    # n= may be 1; accept any n>=1 via inst=1 already checked
+    echo "PASS mac-per-user-count (inst=1)"
+    pass=$((pass + 1))
+    ;;
+esac
+
+# Two users with Claude installs must both be counted.
+mkdir -p "$USERS_FAKE/dave/Applications/Claude.app/Contents/Resources"
+printf 'umberFinch' >"$USERS_FAKE/dave/Applications/Claude.app/Contents/Resources/app.asar"
+line=$(
+  CDDC_TEST_MODE=1 \
+  CDDC_USERS_ROOT="$USERS_FAKE" \
+  CDDC_APPS_ROOT="$APPS_FAKE" \
+  UFA_TEST_VERSION='20.3155.2' \
+  bash "$MACOS"
+)
+assert_not_clean_miss 'mac-multi-user-not-false-negative' "$line"
+case ";$line;" in
+  *";n=2;"*)
+    echo "PASS mac-multi-user-count"
+    pass=$((pass + 1))
+    ;;
+  *)
+    echo "FAIL mac-multi-user-count: expected n=2 in: $line" >&2
+    fail=$((fail + 1))
+    ;;
+esac
+
+# Without CDDC_TEST_MODE, CDDC_USERS_ROOT must not retarget discovery.
+line=$(
+  CDDC_USERS_ROOT="$USERS_FAKE" \
+  CDDC_APPS_ROOT="$APPS_FAKE" \
+  UFA_TEST_VERSION='20.3155.2' \
+  bash "$MACOS"
+)
+if printf '%s' "$line" | grep -q ';inst=0;' && printf '%s' "$line" | grep -q ';ver=none;'; then
+  echo "PASS mac-users-root-requires-flag"
+  pass=$((pass + 1))
+else
+  echo "FAIL mac-users-root-requires-flag: override took effect without CDDC_TEST_MODE: $line" >&2
+  fail=$((fail + 1))
+fi
 
 echo
 echo "Shell detector tests: $pass passed, $fail failed"

@@ -22,6 +22,30 @@ ASAR_TIME_SEC=15
 NL='
 '
 CR=$(printf '\r')
+ASAR_TMP=""
+NOGLOB_STACK=""
+
+cleanup_asar_tmp() {
+  if [ -n "$ASAR_TMP" ]; then
+    rm -f "$ASAR_TMP"
+    ASAR_TMP=""
+  fi
+}
+trap 'cleanup_asar_tmp' EXIT INT TERM
+
+# Nest-safe noglob: push/pop prior -f state. Never wrap path globs with this.
+noglob_on() {
+  case $- in
+    *f*) NOGLOB_STACK="${NOGLOB_STACK}1" ;;
+    *) set -f; NOGLOB_STACK="${NOGLOB_STACK}0" ;;
+  esac
+}
+noglob_off() {
+  case "$NOGLOB_STACK" in
+    *0) set +f ;;
+  esac
+  NOGLOB_STACK=${NOGLOB_STACK%?}
+}
 
 case "$RMM" in
   stdout|datto|ninjaone|syncro|superops|cwautomate|atera|kaseyavsa) ;;
@@ -105,10 +129,10 @@ $1"; else VERSIONS="$1"; fi ;;
 }
 
 ver_ge() {
-  set -f
+  noglob_on
   a1=$(printf '%s' "$1" | cut -d. -f1); b1=$(printf '%s' "$1" | cut -d. -f2); c1=$(printf '%s' "$1" | cut -d. -f3)
   a2=$(printf '%s' "$2" | cut -d. -f1); b2=$(printf '%s' "$2" | cut -d. -f2); c2=$(printf '%s' "$2" | cut -d. -f3)
-  set +f
+  noglob_off
   a1=${a1:-0}; b1=${b1:-0}; c1=${c1:-0}
   a2=${a2:-0}; b2=${b2:-0}; c2=${c2:-0}
   if [ "$a1" -ne "$a2" ]; then [ "$a1" -gt "$a2" ]; return $?; fi
@@ -130,7 +154,7 @@ is_fixed() {
 best_version() {
   best=""
   oldifs=$IFS
-  set -f
+  noglob_on
   IFS="$NL"
   for v in $VERSIONS; do
     [ -n "$v" ] || continue
@@ -138,7 +162,7 @@ best_version() {
     if ver_ge "$v" "$best"; then best=$v; fi
   done
   IFS=$oldifs
-  set +f
+  noglob_off
   printf '%s' "$best"
 }
 
@@ -151,12 +175,12 @@ path_components_safe() {
     *) return 1 ;;
   esac
   oldifs=$IFS
-  set -f
+  noglob_on
   IFS=/
   # shellcheck disable=SC2086
   set -- $path
   IFS=$oldifs
-  set +f
+  noglob_off
   for part in "$@"; do
     [ -n "$part" ] || continue
     cur="$cur/$part"
@@ -202,19 +226,20 @@ $asar"
   if [ "$size" -gt "$ASAR_BYTE_CAP" ]; then
     partial
   fi
-  tmp=$(mktemp) || { partial; return 0; }
-  if ! run_deadline "$ASAR_TIME_SEC" head -c "$ASAR_BYTE_CAP" "$asar" >"$tmp" 2>/dev/null; then
+  cleanup_asar_tmp
+  ASAR_TMP=$(mktemp) || { partial; return 0; }
+  if ! run_deadline "$ASAR_TIME_SEC" head -c "$ASAR_BYTE_CAP" "$asar" >"$ASAR_TMP" 2>/dev/null; then
     partial
-    rm -f "$tmp"
+    cleanup_asar_tmp
     return 0
   fi
-  if LC_ALL=C grep -a -E -q 'umber-finch|umberFinch|sendUmberFinch|umberFinchAsk' "$tmp"; then
+  if LC_ALL=C grep -a -E -q 'umber-finch|umberFinch|sendUmberFinch|umberFinchAsk' "$ASAR_TMP"; then
     add_trace asar
   fi
-  if LC_ALL=C grep -a -F -q '4002574122' "$tmp"; then
+  if LC_ALL=C grep -a -F -q '4002574122' "$ASAR_TMP"; then
     add_trace gate
   fi
-  rm -f "$tmp"
+  cleanup_asar_tmp
 }
 
 consider_owned_file() {
@@ -262,7 +287,9 @@ $(find -P "$root" \( -type f -o -type l \) \( -name 'umber-finch.bin' -o -name '
 EOF
 }
 
-if [ -n "${UFA_TEST_ROOT:-}" ]; then
+# Test overrides require CDDC_TEST_MODE=1 so deployed jobs cannot retarget roots.
+# Linux has no /home/* Claude discovery loop; package metadata remains the source.
+if [ "${CDDC_TEST_MODE:-}" = 1 ] && [ -n "${UFA_TEST_ROOT:-}" ]; then
   scan_test_root "$UFA_TEST_ROOT"
 elif command -v dpkg-query >/dev/null 2>&1; then
   if ! dpkg-query -W -f='${Package}\n' >/dev/null 2>&1; then
@@ -271,7 +298,7 @@ elif command -v dpkg-query >/dev/null 2>&1; then
   pkgs=$(dpkg-query -W -f='${Package}\t${Status}\t${Version}\n' 2>/dev/null | awk -F '\t' '/^claude/ && $2 ~ /installed/ {print $1 "\t" $3}')
   if [ -n "$pkgs" ]; then
     oldifs=$IFS
-    set -f
+    noglob_on
     IFS="$NL"
     for line in $pkgs; do
       pkg=$(printf '%s' "$line" | cut -f1)
@@ -297,7 +324,7 @@ EOF
       fi
     done
     IFS=$oldifs
-    set +f
+    noglob_off
   fi
 elif command -v rpm >/dev/null 2>&1; then
   if command -v timeout >/dev/null 2>&1; then
@@ -307,7 +334,7 @@ elif command -v rpm >/dev/null 2>&1; then
     rpms=""
   fi
   oldifs=$IFS
-  set -f
+  noglob_on
   IFS="$NL"
   for pkg in $rpms; do
     [ -n "$pkg" ] || continue
@@ -335,7 +362,7 @@ $(printf '%s\n' "$file_list" | grep -E 'umber-finch\.bin$|app\.asar$' || true)
 EOF
   done
   IFS=$oldifs
-  set +f
+  noglob_off
 else
   partial
 fi

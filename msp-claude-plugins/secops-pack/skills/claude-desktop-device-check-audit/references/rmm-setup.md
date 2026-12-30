@@ -53,8 +53,10 @@ From the repository root:
 sh msp-claude-plugins/secops-pack/skills/claude-desktop-device-check-audit/scripts/tests/run-shell-detector-tests.sh
 ```
 
-The harness builds fake Claude installs in a temp directory, runs the Linux
-and macOS detector scripts against them, and checks that every result line
-matches the exact regex in `output-contract.md` with the expected `ver=` and
-`st=` values. CI runs the same command from `.github/workflows/validate.yml`.
-PowerShell Pester tests are not required in CI.
+The harness sets `CDDC_TEST_MODE=1` and builds fake Claude installs in a temp
+directory, including a fake per-user home root for macOS discovery. It runs
+the Linux and macOS detector scripts and checks that every result line matches
+the exact regex in `output-contract.md` with the expected `ver=` and `st=`
+values. Test-only path overrides are ignored unless `CDDC_TEST_MODE=1`. CI
+runs the same command from `.github/workflows/validate.yml`. PowerShell
+Pester tests are not required in CI.
