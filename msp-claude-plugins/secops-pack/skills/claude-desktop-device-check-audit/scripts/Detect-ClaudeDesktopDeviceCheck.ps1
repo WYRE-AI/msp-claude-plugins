@@ -83,13 +83,9 @@ function Test-AsarIndicators {
         try {
             $buffer = New-Object byte[] (1024 * 1024)
             $carry = New-Object byte[] 0
-            $needles = @(
-                [Text.Encoding]::ASCII.GetBytes('umber-finch'),
-                [Text.Encoding]::ASCII.GetBytes('umberFinch'),
-                [Text.Encoding]::ASCII.GetBytes('sendUmberFinch'),
-                [Text.Encoding]::ASCII.GetBytes('umberFinchAsk'),
-                [Text.Encoding]::ASCII.GetBytes('4002574122')
-            )
+            $needles = @('umber-finch', 'umberFinch', 'sendUmberFinch', 'umberFinchAsk', '4002574122')
+            $maxNeedle = ($needles | ForEach-Object { $_.Length } | Measure-Object -Maximum).Maximum
+            $latin1 = [Text.Encoding]::GetEncoding(28591)
             $foundUmber = $false
             $foundGate = $false
             $maxBytes = 200 * 1024 * 1024
@@ -101,7 +97,8 @@ function Test-AsarIndicators {
                 $chunk = New-Object byte[] ($carry.Length + $n)
                 [Array]::Copy($carry, 0, $chunk, 0, $carry.Length)
                 [Array]::Copy($buffer, 0, $chunk, $carry.Length, $n)
-                $text = [Text.Encoding]::ASCII.GetString($chunk)
+                # Latin-1 maps every byte 1:1 so ASCII needles are found in binary asar data.
+                $text = $latin1.GetString($chunk)
                 if (-not $foundUmber) {
                     if ($text.Contains('umber-finch') -or $text.Contains('umberFinch') -or $text.Contains('sendUmberFinch') -or $text.Contains('umberFinchAsk')) {
                         $foundUmber = $true
@@ -113,7 +110,7 @@ function Test-AsarIndicators {
                     [void]$script:Traces.Add('gate')
                 }
                 if ($foundUmber -and $foundGate) { break }
-                $keep = [Math]::Min(64, $chunk.Length)
+                $keep = [Math]::Min([Math]::Max($maxNeedle - 1, 0), $chunk.Length)
                 $carry = New-Object byte[] $keep
                 [Array]::Copy($chunk, $chunk.Length - $keep, $carry, 0, $keep)
             }
@@ -121,8 +118,6 @@ function Test-AsarIndicators {
         } finally {
             $stream.Dispose()
         }
-        # Silence unused variable warning for needles reserved for future exact-byte scans.
-        $null = $needles
     } catch {
         Write-PartialStatus
     }
@@ -152,7 +147,7 @@ function Get-VersionFromRoot {
             $fv = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe).ProductVersion
             if ($fv) { $candidates.Add(($fv -split '[+\s]')[0]) }
         }
-        Get-ChildItem -LiteralPath $Root -Filter 'AnthropicClaude-*-full.nupkg' -File -Recurse -Depth 3 -ErrorAction SilentlyContinue |
+        Get-ChildItem -LiteralPath $Root -Filter 'AnthropicClaude-*-full.nupkg' -File -Recurse -ErrorAction SilentlyContinue |
             ForEach-Object {
                 if ($_.Name -match 'AnthropicClaude-(\d+(?:\.\d+){1,3})-full\.nupkg$') { $candidates.Add($Matches[1]) }
             }
@@ -230,14 +225,15 @@ try {
 
 foreach ($pattern in $uninstallPaths) {
     try {
-        Get-ItemProperty $pattern -ErrorAction SilentlyContinue | ForEach-Object {
-            $name = [string]$_.DisplayName
-            $publisher = [string]$_.Publisher
-            if ($name -notmatch '^Claude(\s|$)') { return }
-            if ($publisher -and $publisher -notmatch 'Anthropic') { return }
-            $loc = [string]$_.InstallLocation
+        $props = @(Get-ItemProperty $pattern -ErrorAction SilentlyContinue)
+        foreach ($entry in $props) {
+            $name = [string]$entry.DisplayName
+            $publisher = [string]$entry.Publisher
+            if ($name -notmatch '^Claude(\s|$)') { continue }
+            if ($publisher -and $publisher -notmatch 'Anthropic') { continue }
+            $loc = [string]$entry.InstallLocation
             if ($loc) { Inspect-InstallRoot $loc.TrimEnd('\') }
-            $verText = [string]$_.DisplayVersion
+            $verText = [string]$entry.DisplayVersion
             $v = ConvertTo-VersionObject $verText
             if ($null -ne $v) {
                 $script:InstallCount = [Math]::Max($script:InstallCount, 1)
@@ -251,9 +247,9 @@ foreach ($pattern in $uninstallPaths) {
 
 # MSIX / AppX packages whose name or package family contains Claude (no invented family ID).
 try {
-    $packages = Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue | Where-Object {
+    $packages = @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue | Where-Object {
         ($_.Name -match 'Claude') -or ($_.PackageFullName -match 'Claude')
-    }
+    })
     foreach ($pkg in $packages) {
         $script:InstallCount++
         $v = ConvertTo-VersionObject ([string]$pkg.Version)
@@ -311,25 +307,31 @@ if ($result.Length -gt $MaxLength) {
     $result = "UFA1;v=1.0.0;ts=$ts;os=win;st=partial;inst=$inst;ver=$verToken;fixed=$fixed;trace=none;rec=unknown;n=$script:InstallCount"
 }
 
-switch ($Rmm) {
-    datto {
-        if ($MaxLength -gt 255) { throw 'Datto UDF limit is 255' }
-        New-ItemProperty -Path 'HKLM:\SOFTWARE\CentraStage' -Name "Custom$Udf" -PropertyType String -Value $result -Force | Out-Null
-    }
-    ninjaone { Ninja-Property-Set $Field $result | Out-Null }
-    syncro {
-        Import-Module $env:SyncroModule
-        Set-Asset-Field -Name $Field -Value $result | Out-Null
-    }
-    superops {
-        if (-not (Get-Command Send-CustomField -ErrorAction SilentlyContinue)) {
-            $moduleVariable = Get-Variable -Name SuperOpsModule -ErrorAction SilentlyContinue
-            if (-not $moduleVariable) { throw 'SuperOps module variable is unavailable' }
-            Import-Module $moduleVariable.Value
+try {
+    switch ($Rmm) {
+        datto {
+            if ($MaxLength -gt 255) { throw 'Datto UDF limit is 255' }
+            # Datto owns HKLM:\SOFTWARE\CentraStage. Do not create the key if missing.
+            New-ItemProperty -Path 'HKLM:\SOFTWARE\CentraStage' -Name "Custom$Udf" -PropertyType String -Value $result -Force -ErrorAction Stop | Out-Null
         }
-        Send-CustomField -CustomFieldName $Field -Value $result | Out-Null
+        ninjaone { Ninja-Property-Set $Field $result | Out-Null }
+        syncro {
+            Import-Module $env:SyncroModule -ErrorAction Stop
+            Set-Asset-Field -Name $Field -Value $result | Out-Null
+        }
+        superops {
+            if (-not (Get-Command Send-CustomField -ErrorAction SilentlyContinue)) {
+                $moduleVariable = Get-Variable -Name SuperOpsModule -ErrorAction SilentlyContinue
+                if (-not $moduleVariable) { throw 'SuperOps module variable is unavailable' }
+                Import-Module $moduleVariable.Value -ErrorAction Stop
+            }
+            Send-CustomField -CustomFieldName $Field -Value $result | Out-Null
+        }
+        default { }
     }
-    default { }
+} catch {
+    Write-PartialStatus
+    $result = "UFA1;v=1.0.0;ts=$ts;os=win;st=$script:ScanStatus;inst=$inst;ver=$verToken;fixed=$fixed;trace=$traceToken;rec=unknown;n=$script:InstallCount"
 }
 
 Write-Output $result
