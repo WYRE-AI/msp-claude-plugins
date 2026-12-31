@@ -13,6 +13,7 @@ FIELD=${FIELD:-ClaudeDesktopDeviceCheck}
 MAX_LEN=${MAX_LEN:-255}
 STATUS=ok
 INSTALL_COUNT=0
+VERSIONED_INSTALLS=0
 VERSIONS=""
 SAW_INVALID=0
 TRACES=""
@@ -31,7 +32,9 @@ cleanup_asar_tmp() {
     ASAR_TMP=""
   fi
 }
-trap 'cleanup_asar_tmp' EXIT INT TERM
+trap 'cleanup_asar_tmp' EXIT
+trap 'cleanup_asar_tmp; exit 130' INT
+trap 'cleanup_asar_tmp; exit 143' TERM
 
 # Nest-safe noglob: push/pop prior -f state. Never wrap path globs with this.
 noglob_on() {
@@ -111,12 +114,13 @@ valid_version() {
 }
 
 add_version() {
-  [ -n "$1" ] || return 0
+  [ -n "$1" ] || return 1
   if ! valid_version "$1"; then
     SAW_INVALID=1
     partial
-    return 0
+    return 1
   fi
+  VERSIONED_INSTALLS=$((VERSIONED_INSTALLS + 1))
   case "
 $VERSIONS
 " in
@@ -126,6 +130,29 @@ $1
     *) if [ -n "$VERSIONS" ]; then VERSIONS="$VERSIONS
 $1"; else VERSIONS="$1"; fi ;;
   esac
+  return 0
+}
+
+# fixed=1 only when every discovered install has a readable fixed version.
+all_installs_fixed() {
+  [ "$SAW_INVALID" -eq 0 ] || return 1
+  [ "$INSTALL_COUNT" -gt 0 ] || return 1
+  [ "$VERSIONED_INSTALLS" -ge "$INSTALL_COUNT" ] || return 1
+  [ -n "$VERSIONS" ] || return 1
+  oldifs=$IFS
+  noglob_on
+  IFS="$NL"
+  for v in $VERSIONS; do
+    [ -n "$v" ] || continue
+    if ! is_fixed "$v"; then
+      IFS=$oldifs
+      noglob_off
+      return 1
+    fi
+  done
+  IFS=$oldifs
+  noglob_off
+  return 0
 }
 
 ver_ge() {
@@ -266,7 +293,8 @@ consider_owned_file() {
 }
 
 extract_dotted() {
-  printf '%s' "$1" | sed -n 's/.*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p'
+  # Anchor at start; optional Debian epoch. Avoid greedy .* eating leading digits.
+  printf '%s' "$1" | sed -n 's/^\([0-9][0-9]*:\)\{0,1\}\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\2/p'
 }
 
 scan_test_root() {
@@ -295,7 +323,7 @@ elif command -v dpkg-query >/dev/null 2>&1; then
   if ! dpkg-query -W -f='${Package}\n' >/dev/null 2>&1; then
     partial
   fi
-  pkgs=$(dpkg-query -W -f='${Package}\t${Status}\t${Version}\n' 2>/dev/null | awk -F '\t' '/^claude/ && $2 ~ /installed/ {print $1 "\t" $3}')
+  pkgs=$(dpkg-query -W -f='${Package}\t${Status}\t${Version}\n' 2>/dev/null | awk -F '\t' '$1 == "claude-desktop" && $2 ~ /installed/ {print $1 "\t" $3}')
   if [ -n "$pkgs" ]; then
     oldifs=$IFS
     noglob_on
@@ -327,42 +355,47 @@ EOF
     noglob_off
   fi
 elif command -v rpm >/dev/null 2>&1; then
+  # Exact Desktop package name only. Anthropic docs do not publish an RPM name;
+  # do not match claude* (that would count Claude Code).
+  pkg=claude-desktop
   if command -v timeout >/dev/null 2>&1; then
-    rpms=$(timeout 5 rpm -qa 'claude*' 2>/dev/null) || partial
-  else
-    partial
-    rpms=""
-  fi
-  oldifs=$IFS
-  noglob_on
-  IFS="$NL"
-  for pkg in $rpms; do
-    [ -n "$pkg" ] || continue
-    INSTALL_COUNT=$((INSTALL_COUNT + 1))
-    if command -v timeout >/dev/null 2>&1; then
+    if timeout 5 rpm -q "$pkg" >/dev/null 2>&1; then
+      INSTALL_COUNT=$((INSTALL_COUNT + 1))
       ver=$(timeout 5 rpm -q --qf '%{VERSION}' "$pkg" 2>/dev/null) || partial
       file_list=$(timeout 5 rpm -ql "$pkg" 2>/dev/null) || partial
-    else
-      partial
-      ver=""
-      file_list=""
-    fi
-    dotted=$(extract_dotted "$ver")
-    if [ -n "$dotted" ]; then
-      add_version "$dotted"
-    elif [ -n "$ver" ]; then
-      add_version "$ver"
-    else
-      partial
-    fi
-    while IFS= read -r f; do
-      consider_owned_file "$f"
-    done <<EOF
+      dotted=$(extract_dotted "$ver")
+      if [ -n "$dotted" ]; then
+        add_version "$dotted"
+      elif [ -n "$ver" ]; then
+        add_version "$ver"
+      else
+        partial
+      fi
+      while IFS= read -r f; do
+        consider_owned_file "$f"
+      done <<EOF
 $(printf '%s\n' "$file_list" | grep -E 'umber-finch\.bin$|app\.asar$' || true)
 EOF
-  done
-  IFS=$oldifs
-  noglob_off
+    fi
+  else
+    if rpm -q "$pkg" >/dev/null 2>&1; then
+      partial
+      INSTALL_COUNT=$((INSTALL_COUNT + 1))
+      ver=$(rpm -q --qf '%{VERSION}' "$pkg" 2>/dev/null) || true
+      file_list=$(rpm -ql "$pkg" 2>/dev/null) || true
+      dotted=$(extract_dotted "$ver")
+      if [ -n "$dotted" ]; then
+        add_version "$dotted"
+      elif [ -n "$ver" ]; then
+        add_version "$ver"
+      fi
+      while IFS= read -r f; do
+        consider_owned_file "$f"
+      done <<EOF
+$(printf '%s\n' "$file_list" | grep -E 'umber-finch\.bin$|app\.asar$' || true)
+EOF
+    fi
+  fi
 else
   partial
 fi
@@ -387,7 +420,7 @@ elif [ -z "$BEST" ]; then
   REC=unknown
   [ -n "$TRACES" ] && REC=update
 else
-  if is_fixed "$BEST"; then FIXED=1; else FIXED=0; fi
+  if all_installs_fixed; then FIXED=1; else FIXED=0; fi
   if [ "$FIXED" = "0" ] || [ -n "$TRACES" ]; then REC=update; else REC=none; fi
 fi
 if [ "$STATUS" != ok ] && [ "$REC" = none ] && [ "$INST" -eq 1 ]; then REC=unknown; fi
@@ -420,6 +453,20 @@ trusted_cli() {
   return 0
 }
 
+# Same owner/write checks as trusted_cli, but no execute bit (module is sourced).
+trusted_module() {
+  path_components_safe "$1" || return 1
+  [ -f "$1" ] && [ ! -L "$1" ] || return 1
+  for node in "$1" "${1%/*}"; do
+    meta=$(ls -ldn "$node" 2>/dev/null) || return 1
+    mode=${meta%% *}
+    uid=$(printf '%s\n' "$meta" | awk '{print $3}')
+    [ "$uid" = 0 ] || return 1
+    case "$mode" in ?????w????*|????????w?*) return 1 ;; esac
+  done
+  return 0
+}
+
 case "$RMM" in
   ninjaone)
     cli=/opt/NinjaRMMAgent/programdata/ninjarmm-cli
@@ -434,9 +481,14 @@ case "$RMM" in
       echo 'SuperOps adapter requires Bash and the RMM-provided module' >&2
       exit 3
     fi
-    # shellcheck disable=SC1090
-    . "$SuperOpsModule" 2>/dev/null
-    Send-CustomField "$FIELD" "$RESULT" >/dev/null || partial
+    if trusted_module "$SuperOpsModule"; then
+      # shellcheck disable=SC1090
+      . "$SuperOpsModule" 2>/dev/null
+      Send-CustomField "$FIELD" "$RESULT" >/dev/null || partial
+    else
+      echo 'SuperOps module missing or not root-owned/protected; not writing field (stdout only)' >&2
+      partial
+    fi
     ;;
   syncro)
     if [ -z "${BASH_VERSION:-}" ]; then

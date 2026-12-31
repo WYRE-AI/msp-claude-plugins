@@ -19,7 +19,7 @@ UFA1;v=1.0.0;ts=<UTC>;os=<win|mac|lin>;st=<ok|partial|error>;inst=<0|1>;ver=<ver
 | `st` | `ok` full scan, `partial` some roots unreadable, `error` fatal failure before a reliable answer |
 | `inst` | `1` if at least one Claude Desktop install was found, else `0` |
 | `ver` | Highest version found after `^[0-9A-Za-z.+-]{1,32}$` validation (no newlines), `invalid` if a version string failed that check, or `none` |
-| `fixed` | `1` if that version meets Anthropic's removal threshold for its line, `0` if below, `na` if not installed or version unknown |
+| `fixed` | `1` only when every discovered install has a readable version that meets Anthropic's removal threshold for its line, `0` if any install is below the threshold or has an unreadable version while others are readable, `na` if not installed or no usable version was found |
 | `trace` | Comma-separated confirmed module traces, or `none`. Allowed tokens only: `bin` (loose `umber-finch.bin`), `asar` (`umber-finch` / related strings inside `app.asar`), `gate` (`4002574122` inside `app.asar`) |
 | `rec` | Recommendation token only: `none` (no install or already fixed with no traces), `update` (install below fixed build and/or traces present), `remove` (operator chose removal as the approved change; scripts never set this automatically), `unknown` (partial/error or version unreadable) |
 | `n` | Number of distinct install roots examined that looked like Claude Desktop |
@@ -47,6 +47,12 @@ From Anthropic's help article:
 - Version line `20.x` and above: fixed at `20.3155.2` or higher (covers
   stable `20.3155.2` and later builds, including latest-channel builds that
   Anthropic lists as `20.9373.0+`)
+
+`ver` remains the highest discovered version. `fixed=1` requires every
+discovered install to meet the threshold above. An install with an
+unreadable or invalid version must not yield `fixed=1`. On Windows, the
+active version of each install root is used so older Squirrel `app-*`
+directories under the same root do not count as separate installs.
 
 Presence of a confirmed trace (`bin`, `asar`, or `gate`) always forces
 `rec=update` even if the version string looks current, because the on-disk

@@ -10,6 +10,7 @@ FIELD=${FIELD:-ClaudeDesktopDeviceCheck}
 MAX_LEN=${MAX_LEN:-255}
 STATUS=ok
 INSTALL_COUNT=0
+VERSIONED_INSTALLS=0
 VERSIONS=""
 SAW_INVALID=0
 TRACES=""
@@ -28,7 +29,9 @@ cleanup_asar_tmp() {
     ASAR_TMP=""
   fi
 }
-trap 'cleanup_asar_tmp' EXIT INT TERM
+trap 'cleanup_asar_tmp' EXIT
+trap 'cleanup_asar_tmp; exit 130' INT
+trap 'cleanup_asar_tmp; exit 143' TERM
 
 # Nest-safe noglob: push/pop prior -f state. Never wrap path globs with this.
 noglob_on() {
@@ -107,12 +110,13 @@ valid_version() {
 }
 
 add_version() {
-  [ -n "$1" ] || return 0
+  [ -n "$1" ] || return 1
   if ! valid_version "$1"; then
     SAW_INVALID=1
     partial
-    return 0
+    return 1
   fi
+  VERSIONED_INSTALLS=$((VERSIONED_INSTALLS + 1))
   case "
 $VERSIONS
 " in
@@ -122,16 +126,40 @@ $1
     *) if [ -n "$VERSIONS" ]; then VERSIONS="$VERSIONS
 $1"; else VERSIONS="$1"; fi ;;
   esac
+  return 0
+}
+
+# fixed=1 only when every discovered install has a readable fixed version.
+all_installs_fixed() {
+  [ "$SAW_INVALID" -eq 0 ] || return 1
+  [ "$INSTALL_COUNT" -gt 0 ] || return 1
+  [ "$VERSIONED_INSTALLS" -ge "$INSTALL_COUNT" ] || return 1
+  [ -n "$VERSIONS" ] || return 1
+  oldifs=$IFS
+  noglob_on
+  IFS="$NL"
+  for v in $VERSIONS; do
+    [ -n "$v" ] || continue
+    if ! is_fixed "$v"; then
+      IFS=$oldifs
+      noglob_off
+      return 1
+    fi
+  done
+  IFS=$oldifs
+  noglob_off
+  return 0
 }
 
 ver_ge() {
+  local left=$1 right=$2
   local IFS=.
   noglob_on
   # shellcheck disable=SC2086
-  set -- $1
+  set -- $left
   local a1=${1:-0} b1=${2:-0} c1=${3:-0}
   # shellcheck disable=SC2086
-  set -- $2
+  set -- $right
   local a2=${1:-0} b2=${2:-0} c2=${3:-0}
   noglob_off
   if [ "$a1" -ne "$a2" ]; then [ "$a1" -gt "$a2" ]; return $?; fi
@@ -247,7 +275,7 @@ scan_asar() {
 
 inspect_app() {
   local app=$1
-  local plist asar ver f find_out deep
+  local plist asar ver f find_out
   dir_safe "$app" || return 0
   INSTALL_COUNT=$((INSTALL_COUNT + 1))
   plist="$app/Contents/Info.plist"
@@ -282,8 +310,9 @@ inspect_app() {
     done <<EOF
 $find_out
 EOF
-    deep=$(find -P "$app/Contents/Resources" -mindepth "$BIN_MAXDEPTH" -type d 2>/dev/null | head -n 1)
-    [ -n "$deep" ] && partial
+    # Do not mark partial for deep native-module directories. Standard Claude
+    # Desktop trees have app.asar.unpacked/node_modules/@ant/... below
+    # BIN_MAXDEPTH; those directories alone must not force st=partial.
   fi
   asar="$app/Contents/Resources/app.asar"
   if regular_file "$asar"; then
@@ -341,7 +370,7 @@ elif [ -z "$BEST" ]; then
   REC=unknown
   [ -n "$TRACES" ] && REC=update
 else
-  if is_fixed "$BEST"; then FIXED=1; else FIXED=0; fi
+  if all_installs_fixed; then FIXED=1; else FIXED=0; fi
   if [ "$FIXED" = "0" ] || [ -n "$TRACES" ]; then REC=update; else REC=none; fi
 fi
 if [ "$STATUS" != ok ] && [ "$REC" = none ] && [ "$INST" -eq 1 ]; then REC=unknown; fi
@@ -371,6 +400,20 @@ trusted_cli() {
   return 0
 }
 
+# Same owner/write checks as trusted_cli, but no execute bit (module is sourced).
+trusted_module() {
+  path_components_safe "$1" || return 1
+  [ -f "$1" ] && [ ! -L "$1" ] || return 1
+  for node in "$1" "${1%/*}"; do
+    meta=$(ls -ldn "$node" 2>/dev/null) || return 1
+    mode=${meta%% *}
+    uid=$(printf '%s\n' "$meta" | awk '{print $3}')
+    [ "$uid" = 0 ] || return 1
+    case "$mode" in ?????w????*|????????w?*) return 1 ;; esac
+  done
+  return 0
+}
+
 case "$RMM" in
   ninjaone)
     cli=/Applications/NinjaRMMAgent/programdata/ninjarmm-cli
@@ -385,13 +428,13 @@ case "$RMM" in
       echo 'SuperOps adapter requires Bash and the RMM-provided module' >&2
       exit 3
     fi
-    if ! trusted_cli "$SuperOpsModule" && ! { path_components_safe "$SuperOpsModule" && [ -f "$SuperOpsModule" ] && [ ! -L "$SuperOpsModule" ]; }; then
-      echo 'SuperOps module missing or path not safe; not writing field (stdout only)' >&2
-      partial
-    else
+    if trusted_module "$SuperOpsModule"; then
       # shellcheck disable=SC1090
       . "$SuperOpsModule" 2>/dev/null
       Send-CustomField "$FIELD" "$RESULT" >/dev/null || partial
+    else
+      echo 'SuperOps module missing or not root-owned/protected; not writing field (stdout only)' >&2
+      partial
     fi
     ;;
   syncro)

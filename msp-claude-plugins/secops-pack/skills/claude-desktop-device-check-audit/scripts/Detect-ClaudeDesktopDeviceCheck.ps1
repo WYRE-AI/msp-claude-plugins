@@ -24,6 +24,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Continue'
 $script:ScanStatus = 'ok'
 $script:InstallCount = 0
+$script:VersionedInstalls = 0
+$script:MissingInstallVersion = $false
 $script:Versions = New-Object System.Collections.Generic.List[string]
 $script:SawInvalidVersion = $false
 $script:Traces = New-Object 'System.Collections.Generic.HashSet[string]'
@@ -283,7 +285,10 @@ function Get-VersionFromRoot {
             $fv = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe).ProductVersion
             if ($fv) { $candidates.Add(($fv -split '[+\s]')[0]) }
         }
-        foreach ($file in (Get-BoundedChildren -Root $Root -MaxDepth $script:NupkgMaxDepth)) {
+        # Squirrel update packages live under packages\; scanning the whole
+        # install root to depth 3 marks partial on app.asar.unpacked trees.
+        $packagesRoot = Join-Path $Root 'packages'
+        foreach ($file in (Get-BoundedChildren -Root $packagesRoot -MaxDepth $script:NupkgMaxDepth)) {
             if ($file.Name -match '^AnthropicClaude-(\d+(?:\.\d+){1,3})-full\.nupkg$') {
                 $candidates.Add($Matches[1])
             }
@@ -315,7 +320,12 @@ function Inspect-InstallRoot {
     if (-not $script:InspectedRoots.Add($full)) { return }
     $script:InstallCount++
     $ver = Get-VersionFromRoot $full
-    if ($null -ne $ver) { $script:Versions.Add($ver.Text) }
+    if ($null -ne $ver) {
+        $script:Versions.Add($ver.Text)
+        $script:VersionedInstalls++
+    } else {
+        $script:MissingInstallVersion = $true
+    }
     $asarSeen = 0
     foreach ($file in (Get-BoundedChildren -Root $full -MaxDepth $script:BinMaxDepth)) {
         if ($file.Name -eq 'umber-finch.bin' -and (Test-RegularFile $file.FullName)) {
@@ -384,9 +394,9 @@ $uninstallPaths = @(
     'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
 )
 try {
-    Get-ChildItem 'HKU:' -ErrorAction Stop | ForEach-Object {
-        $p = Join-Path $_.PSPath 'Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
-        $uninstallPaths += $p
+    foreach ($hive in @(Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction Stop)) {
+        $key = "Registry::$($hive.Name)\Software\Microsoft\Windows\CurrentVersion\Uninstall"
+        if (Test-Path -LiteralPath $key -ErrorAction Stop) { $uninstallPaths += "$key\*" }
     }
 } catch {
     Write-PartialStatus
@@ -406,17 +416,38 @@ foreach ($pattern in $uninstallPaths) {
             if ($entry.PSObject.Properties['DisplayVersion']) { $verText = [string]$entry.DisplayVersion }
             if ($name -notmatch '^Claude(\s|$)') { continue }
             if ($publisher -and $publisher -notmatch 'Anthropic') { continue }
-            if ($verText) {
-                $v = ConvertTo-VersionObject $verText
-                if ($null -ne $v) {
-                    $script:InstallCount = [Math]::Max($script:InstallCount, 1)
-                    $script:Versions.Add($v.Text)
-                }
-            }
             if ($loc) {
                 $trimmed = $loc.TrimEnd('\')
                 if (Test-InsideExpectedRoot $trimmed) {
                     Inspect-InstallRoot $trimmed
+                } else {
+                    $script:InstallCount = [Math]::Max($script:InstallCount, 1)
+                    Write-PartialStatus
+                    if ($verText) {
+                        $v = ConvertTo-VersionObject $verText
+                        if ($null -ne $v) {
+                            $script:Versions.Add($v.Text)
+                            $script:VersionedInstalls++
+                        } else {
+                            $script:MissingInstallVersion = $true
+                        }
+                    } else {
+                        $script:MissingInstallVersion = $true
+                    }
+                }
+            } else {
+                $script:InstallCount = [Math]::Max($script:InstallCount, 1)
+                if ($script:InspectedRoots.Count -eq 0) { Write-PartialStatus }
+                if ($verText) {
+                    $v = ConvertTo-VersionObject $verText
+                    if ($null -ne $v) {
+                        $script:Versions.Add($v.Text)
+                        $script:VersionedInstalls++
+                    } else {
+                        $script:MissingInstallVersion = $true
+                    }
+                } else {
+                    $script:MissingInstallVersion = $true
                 }
             }
         }
@@ -425,20 +456,63 @@ foreach ($pattern in $uninstallPaths) {
     }
 }
 
+function Test-WindowsAppsInstallLocation {
+    param([string]$Location)
+    if ([string]::IsNullOrWhiteSpace($Location)) { return $false }
+    if ([string]::IsNullOrWhiteSpace($env:ProgramFiles)) { return $false }
+    try {
+        $full = [System.IO.Path]::GetFullPath($Location).TrimEnd('\')
+        $appsRoot = [System.IO.Path]::GetFullPath((Join-Path $env:ProgramFiles 'WindowsApps')).TrimEnd('\')
+    } catch {
+        return $false
+    }
+    $parent = [System.IO.Path]::GetDirectoryName($full)
+    if (-not $parent) { return $false }
+    return $parent.Equals($appsRoot, [StringComparison]::OrdinalIgnoreCase)
+}
+
+function Add-MsixInstallLocation {
+    param(
+        $Package
+    )
+    $publisher = ''
+    if ($Package.PSObject.Properties['Publisher']) { $publisher = [string]$Package.Publisher }
+    if ($publisher -and $publisher -notmatch 'Anthropic|CN=Anthropic') {
+        # Still count Claude-named packages from other publishers as partial.
+        Write-PartialStatus
+        return
+    }
+    $loc = [string]$Package.InstallLocation
+    if ($loc -and (Test-WindowsAppsInstallLocation $loc)) {
+        Add-ExpectedRoot $loc.TrimEnd('\')
+        Inspect-InstallRoot $loc.TrimEnd('\')
+        return
+    }
+    if ($loc -and (Test-InsideExpectedRoot $loc)) {
+        Inspect-InstallRoot $loc
+        return
+    }
+    Write-PartialStatus
+}
+
 try {
     $packages = @(Get-AppxPackage -AllUsers -ErrorAction Stop | Where-Object {
         ($_.Name -match 'Claude') -or ($_.PackageFullName -match 'Claude')
     })
     foreach ($pkg in $packages) {
-        $script:InstallCount++
-        $pkgVer = [string]$pkg.Version
-        if ($pkgVer -match '^(\d+\.\d+\.\d+)') { $pkgVer = $Matches[1] }
-        $v = ConvertTo-VersionObject $pkgVer
-        if ($null -ne $v) { $script:Versions.Add($v.Text) }
-        if ($pkg.InstallLocation -and (Test-InsideExpectedRoot $pkg.InstallLocation)) {
-            Inspect-InstallRoot $pkg.InstallLocation
-        } else {
-            Write-PartialStatus
+        $before = $script:InstallCount
+        Add-MsixInstallLocation $pkg
+        if ($script:InstallCount -eq $before) {
+            $script:InstallCount++
+            $pkgVer = [string]$pkg.Version
+            if ($pkgVer -match '^(\d+\.\d+\.\d+)') { $pkgVer = $Matches[1] }
+            $v = ConvertTo-VersionObject $pkgVer
+            if ($null -ne $v) {
+                $script:Versions.Add($v.Text)
+                $script:VersionedInstalls++
+            } else {
+                $script:MissingInstallVersion = $true
+            }
         }
     }
 } catch {
@@ -446,15 +520,19 @@ try {
         Get-AppxPackage -ErrorAction Stop | Where-Object {
             ($_.Name -match 'Claude') -or ($_.PackageFullName -match 'Claude')
         } | ForEach-Object {
-            $script:InstallCount++
-            $pkgVer = [string]$_.Version
-            if ($pkgVer -match '^(\d+\.\d+\.\d+)') { $pkgVer = $Matches[1] }
-            $v = ConvertTo-VersionObject $pkgVer
-            if ($null -ne $v) { $script:Versions.Add($v.Text) }
-            if ($_.InstallLocation -and (Test-InsideExpectedRoot $_.InstallLocation)) {
-                Inspect-InstallRoot $_.InstallLocation
-            } else {
-                Write-PartialStatus
+            $before = $script:InstallCount
+            Add-MsixInstallLocation $_
+            if ($script:InstallCount -eq $before) {
+                $script:InstallCount++
+                $pkgVer = [string]$_.Version
+                if ($pkgVer -match '^(\d+\.\d+\.\d+)') { $pkgVer = $Matches[1] }
+                $v = ConvertTo-VersionObject $pkgVer
+                if ($null -ne $v) {
+                    $script:Versions.Add($v.Text)
+                    $script:VersionedInstalls++
+                } else {
+                    $script:MissingInstallVersion = $true
+                }
             }
         }
     } catch {
@@ -463,10 +541,18 @@ try {
 }
 
 $best = $null
+$allFixed = $true
 foreach ($text in $script:Versions) {
     $v = ConvertTo-VersionObject $text
+    if ($null -eq $v) {
+        $allFixed = $false
+        continue
+    }
     if ((Compare-VersionObjects $v $best) -gt 0) { $best = $v }
+    if (-not (Test-IsFixedVersion $v)) { $allFixed = $false }
 }
+if ($script:SawInvalidVersion -or $script:MissingInstallVersion) { $allFixed = $false }
+if ($script:InstallCount -gt 0 -and $script:VersionedInstalls -lt $script:InstallCount) { $allFixed = $false }
 
 $inst = if ($script:InstallCount -gt 0) { 1 } else { 0 }
 $verToken = if ($null -ne $best) { $best.Text } elseif ($script:SawInvalidVersion) { 'invalid' } else { 'none' }
@@ -480,10 +566,9 @@ if ($inst -eq 0) {
     $traceToken = if ($script:Traces.Count -gt 0) { (($script:Traces | Sort-Object) -join ',') } else { 'none' }
     if ($script:Traces.Count -gt 0) { $rec = 'update' }
 } else {
-    $isFixed = Test-IsFixedVersion $best
-    $fixed = if ($isFixed) { '1' } else { '0' }
+    $fixed = if ($allFixed) { '1' } else { '0' }
     $traceToken = if ($script:Traces.Count -gt 0) { (($script:Traces | Sort-Object) -join ',') } else { 'none' }
-    if (-not $isFixed -or $script:Traces.Count -gt 0) { $rec = 'update' }
+    if (-not $allFixed -or $script:Traces.Count -gt 0) { $rec = 'update' }
     else { $rec = 'none' }
 }
 
@@ -504,22 +589,27 @@ function Test-AclNotUserWritable {
     param([string]$Path)
     try {
         $acl = Get-Acl -LiteralPath $Path -ErrorAction Stop
-        # Local System, Administrators, TrustedInstaller.
+        # Local System, Administrators, TrustedInstaller (TRUSTEDINSTALLER service SID).
         $trustedSids = @(
             'S-1-5-18',
             'S-1-5-32-544',
-            'S-1-5-80-956008885-3418522649-359149035-3515898538-1740899205'
+            'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
         )
-        $writeMask = [int]([IO.FileSystemRights]::Write -bor [IO.FileSystemRights]::Modify -bor [IO.FileSystemRights]::FullControl -bor [IO.FileSystemRights]::WriteData -bor [IO.FileSystemRights]::AppendData -bor [IO.FileSystemRights]::Delete -bor [IO.FileSystemRights]::ChangePermissions -bor [IO.FileSystemRights]::TakeOwnership)
+        # Individual write rights only. Modify/FullControl include read bits and
+        # would match ReadAndExecute ACEs under Program Files.
+        $writeMask = [int]([IO.FileSystemRights]::Write -bor [IO.FileSystemRights]::Delete -bor [IO.FileSystemRights]::DeleteSubdirectoriesAndFiles -bor [IO.FileSystemRights]::ChangePermissions -bor [IO.FileSystemRights]::TakeOwnership)
+        # GENERIC_WRITE and GENERIC_ALL (unmapped ACE bits)
+        $writeMask = $writeMask -bor 0x40000000 -bor 0x10000000
         $ownerSid = $null
         try {
-            $ownerSid = $acl.Owner.Translate([Security.Principal.SecurityIdentifier]).Value
+            $ownerSid = $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
         } catch {
             return $false
         }
         if ($trustedSids -notcontains $ownerSid) { return $false }
         foreach ($ace in $acl.Access) {
             if ($ace.AccessControlType -ne 'Allow') { continue }
+            if (($ace.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly) -ne 0) { continue }
             $rights = [int]$ace.FileSystemRights
             if (($rights -band $writeMask) -eq 0) { continue }
             $sid = $null
@@ -553,7 +643,10 @@ function Test-TrustedNinjaPropertySet {
     }
     $allowed = @()
     foreach ($base in @($env:ProgramFiles, ${env:ProgramFiles(x86)})) {
-        if ($base) { $allowed += (Join-Path $base 'NinjaRMMAgent') }
+        if ($base) {
+            $allowed += (Join-Path $base 'NinjaRMMAgent')
+            $allowed += (Join-Path $base 'WindowsPowerShell\Modules\NJCliPSh')
+        }
     }
     $inside = $false
     foreach ($dir in $allowed) {
