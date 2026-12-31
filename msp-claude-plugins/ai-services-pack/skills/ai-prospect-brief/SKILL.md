@@ -35,7 +35,7 @@ ticket text, staff names, customer free text, or raw PSA exports.
 
 ## Contract
 
-These four filenames and their version keys are a contract with Conduit Fixer
+These five filenames and their version keys are a contract with Conduit Fixer
 and the prospect-pack generator. Renaming a file, removing a field, or changing
 a weight needs a version bump, a CHANGELOG line marked "Contract change", and a
 note to Conduit Fixer before the PR is undrafted.
@@ -43,8 +43,9 @@ note to Conduit Fixer before the PR is undrafted.
 | File | Role | Version key |
 |---|---|---|
 | `SKILL.md` | Entry point and interactive guardrails | (pack version) |
-| `generation-contract.md` | Inputs, outputs, types, length limits | `contract_version` (currently 3) |
+| `generation-contract.md` | Inputs, outputs, types, length limits | `contract_version` (currently 4) |
 | `claims-policy.md` | Allowed and forbidden claims (C1 to Cn) | (cite rule ids) |
+| `voice.md` | Tone and copy hygiene | (Angela style override) |
 | `prospect-fit.md` | Ranking signals, weights, reason templates | `rubric_version` (currently 2) |
 
 Pinned consumers record a content digest of these files. A digest mismatch must
@@ -56,14 +57,16 @@ Read these when generating or when a person asks what the skill produces:
 
 - `generation-contract.md`: ClientRollup inputs; DeckContent, PlanContent,
   SiteContent, and reason-line outputs; placeholders `{{client}}`,
-  `{{msp}}`, and `{{msp_contact}}`; `contract_version: 3`.
+  `{{msp}}`, and `{{msp_contact}}`; `contract_version: 4`.
 - `claims-policy.md`: Allowed claim patterns, forbidden claims, hedging, and
   numbered safety rules C1 to Cn for Marketing's style checker.
+- `voice.md`: Warm, plain-spoken, no fear. Speak at the audience's level for
+  non-technical SMB owners, and explain needed jargon in everyday words the
+  first time it appears. Headline case for slide titles, sentence case for
+  body. Oxford comma, no em dashes, CMOS 17 numbers, no exclamation points.
+  Angela's per-MSP style defaults override this file.
 - `prospect-fit.md`: Machine-readable fit rubric (`rubric_version: 2`),
   eligibility floor, small-number suppression, and reason templates.
-
-Tone follows the MSP's own style defaults when provided; otherwise write
-plainly and avoid fear-based language.
 
 ## Interactive workflow (person-run)
 
@@ -86,7 +89,8 @@ plainly and avoid fear-based language.
    substitution happens outside the model after MSP approval. The renderer
    must reject any unknown `{{...}}` token.
 6. Lint every surface, including speaker notes (they ship in exported decks),
-   against `claims-policy.md`. Fix every block finding before showing the draft.
+   against `claims-policy.md` and `voice.md`. Fix every block finding before
+   showing the draft.
 7. Label the result clearly as a draft for MSP review. Do not send, publish, or
    share with a client.
 
@@ -94,8 +98,8 @@ plainly and avoid fear-based language.
 
 Automation loads the sibling files by stable filename, passes a sealed
 ClientRollup, and must honor `contract_version` and `rubric_version`. Output
-shapes are defined only in `generation-contract.md`. Claims rules apply
-unchanged, including to speaker notes.
+shapes are defined only in `generation-contract.md`. Claims and voice rules
+apply unchanged, including to speaker notes.
 
 ## Hard rules
 

@@ -41,14 +41,15 @@ The coach modules sit next to its `SKILL.md`:
 
 ### `ai-prospect-brief` contract files
 
-All four files sit flat next to its `SKILL.md` (Conduit sync ignores
+All five files sit flat next to its `SKILL.md` (Conduit sync ignores
 subfolders):
 
 | File | Role | Version key |
 |---|---|---|
 | `SKILL.md` | Entry point and interactive guardrails | (pack version) |
-| `generation-contract.md` | Inputs, outputs, types, length limits | `contract_version` (3) |
+| `generation-contract.md` | Inputs, outputs, types, length limits | `contract_version` (4) |
 | `claims-policy.md` | Allowed and forbidden claims (C1 to C16) | (cite rule ids) |
+| `voice.md` | Tone and copy hygiene | (Angela style override) |
 | `prospect-fit.md` | Ranking signals, weights, reason templates | `rubric_version` (2) |
 
 **Contract:** renaming a file, removing a field, or changing a weight needs a
