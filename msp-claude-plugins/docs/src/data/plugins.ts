@@ -122,7 +122,7 @@ export const plugins: Plugin[] = [
     maturity: 'alpha',
     features: [
       'Chat Delivery Adapters',
-      'Psa Tool Map',
+      'PSA Tool Map',
       'Ticket Triage Agent'
     ],
     skills: [
@@ -381,7 +381,7 @@ export const plugins: Plugin[] = [
     features: [
       'Agent Monitoring',
       'Findings',
-      'Msp',
+      'MSP',
       'Resolutions',
       'User Management'
     ],
@@ -511,7 +511,7 @@ export const plugins: Plugin[] = [
     features: [
       'Contacts Companies',
       'Knowledge Base',
-      'Sla Business Hours',
+      'SLA Business Hours',
       'Ticketing'
     ],
     skills: [
@@ -1877,7 +1877,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'saas-alerts',
-    name: 'Saas Alerts',
+    name: 'SaaS Alerts',
     vendor: 'SaaS Alerts',
     description: 'SaaS Alerts - SaaS security monitoring and alerting for M365 / Google Workspace: alerts, events, anomaly detection, multi-tenant response',
     category: 'security',
@@ -1983,7 +1983,7 @@ export const plugins: Plugin[] = [
     features: [
       'Agents And Teams',
       'Appointment Types',
-      'Psa Integration',
+      'PSA Integration',
       'Resources',
       'Scheduling'
     ],
@@ -2083,7 +2083,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'datto-bcdr',
-    name: 'Datto Bcdr',
+    name: 'Datto BCDR',
     vendor: 'Kaseya',
     description: 'Datto BCDR (SIRIS / Alto) - backup status, screenshot verification, recovery points (scaffolding)',
     category: 'bcdr',
@@ -2127,7 +2127,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'datto-saas-protection',
-    name: 'Datto Saas Protection',
+    name: 'Datto SaaS Protection',
     vendor: 'Kaseya',
     description: 'Datto SaaS Protection (Backupify) - M365 / Google Workspace seat coverage, backup health, and seat licensing',
     category: 'bcdr',
@@ -2722,7 +2722,7 @@ export const plugins: Plugin[] = [
       'Board Hygiene',
       'Dispatch Prioritization',
       'Repeat Ticket Root Cause',
-      'Sla Escalation Playbooks'
+      'SLA Escalation Playbooks'
     ],
     skills: [
       { name: 'board-hygiene', description: 'Board-wide ticket maintenance, distinct from working any single ticket: stale-ticket detection with per-status staleness thresholds, the Waiting-on-Client rot case and its three valid resolutions, duplicate/related-ticket detection signals and safe linking, and technician queue-balance assessment weighted by more than raw ticket count.' },
@@ -2754,18 +2754,18 @@ export const plugins: Plugin[] = [
     id: 'secops-pack',
     name: 'Secops Pack',
     vendor: 'Secops-pack',
-    description: 'Security Operations - cross-vendor alert triage, containment playbooks, management-plane compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, cross-client exposure sweeps for exploited CVEs, Claude Desktop Umber Finch device-check audits, and incident timelines across your EDR/MDR/SIEM and RMM stack.',
-    category: 'workflow-pack',
+    description: 'Security Operations — cross-vendor alert triage, containment playbooks, management-plane compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, cross-client exposure sweeps for exploited CVEs, Claude Desktop Umber Finch device-check audits, and incident timelines across your EDR/MDR/SIEM and RMM stack.',
+    category: 'security',
     maturity: 'production',
     features: [
       'Alert Severity Normalization',
-      'Bec Response',
+      'BEC Response',
       'Claude Desktop Device Check Audit',
       'Containment Playbooks',
       'Exposure Sweep',
-      'Msp Tool Compromise Response',
+      'MSP Tool Compromise Response',
       'Screenconnect Session Hijack Response',
-      'Shadow Ai'
+      'Shadow AI'
     ],
     skills: [
       { name: 'alert-severity-normalization', description: 'A common Critical/High/Medium/Low normalized severity model for security alerts, incidents, and findings, with the judgment axes (confidence, mitigation state, blast radius) that place a record in a tier and the mapping from each vendor\'s native terminology — Huntress incident status, SentinelOne threat confidence, Blumira finding priority, CIPP alert queue severity, Blackpoint Cyber SOC severity, SaaS Alerts risk level — plus how to discover which security vendors are actually connected.' },
@@ -2846,7 +2846,7 @@ export const plugins: Plugin[] = [
     category: 'workflow-pack',
     maturity: 'beta',
     features: [
-      'Ai Governance Readiness',
+      'AI Governance Readiness',
       'Evidence Mapping',
       'Insurance Questionnaires',
       'Standards Drift'
@@ -3021,7 +3021,7 @@ export const plugins: Plugin[] = [
     name: 'Awareness Pack',
     vendor: 'Awareness-pack',
     description: 'Security Awareness & Training — cross-vendor training completion tracking, phishing simulation results, and per-user risk scoring across whatever security-awareness training tools you have connected.',
-    category: 'workflow-pack',
+    category: 'security',
     maturity: 'beta',
     features: [
       'Phishing Simulation Analysis',
@@ -3097,8 +3097,8 @@ export const plugins: Plugin[] = [
     maturity: 'production',
     features: [
       'Environment Doc Sync',
-      'Eol Eos Flagging',
-      'Patch Eol Kev Risk Ranking',
+      'EOL/EOS Flagging',
+      'Patch EOL/KEV Risk Ranking',
       'Refresh Cycle Planning',
       'Refresh Quote List',
       'Warranty Tracking'
@@ -3133,7 +3133,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'ai-services-pack',
-    name: 'Ai Services Pack',
+    name: 'AI Services Pack',
     vendor: 'Ai-services-pack',
     description: 'AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews.',
     category: 'workflow-pack',
@@ -3300,7 +3300,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'ai-org-admin',
-    name: 'Ai Org Admin',
+    name: 'AI Org Admin',
     vendor: 'Anthropic-admin',
     description: 'Anthropic Admin API - read-only review of a client\'s Anthropic org: seats, workspaces, API keys, spend, Claude Code adoption, and the compliance activity feed',
     category: 'productivity',
@@ -3404,7 +3404,7 @@ export const plugins: Plugin[] = [
     maturity: 'beta',
     features: [
       'Backup Health',
-      'Edr Incidents',
+      'EDR Incidents',
       'Protection Coverage',
       'Tenants And Usage'
     ],
@@ -3502,7 +3502,7 @@ export const plugins: Plugin[] = [
     features: [
       'Monitoring Coverage',
       'Problem Triage',
-      'Sla Reporting'
+      'SLA Reporting'
     ],
     skills: [
       { name: 'monitoring-coverage', description: 'Monitoring-coverage and collector-health review for a customer\'s Zabbix: disabled and unreachable hosts, hosts with no templates or triggers, templates linked to nothing, site proxies that stopped reporting, proxy group HA state, maintenance windows that never end, and disabled web scenarios.' },
@@ -3531,7 +3531,7 @@ export const plugins: Plugin[] = [
     category: 'security',
     maturity: 'beta',
     features: [
-      'Msp Billing',
+      'MSP Billing',
       'Offboarding Review',
       'Privileged Access',
       'Security Posture'
@@ -3665,7 +3665,7 @@ export const plugins: Plugin[] = [
     features: [
       'Backup Health Triage',
       'Protection Coverage',
-      'Spanning Saas Backup'
+      'Spanning SaaS Backup'
     ],
     skills: [
       { name: 'backup-health-triage', description: 'The cross-customer backup health sweep in Unitrends UniView: failed and warning backup jobs, failed replication, open BackupIQ alerts, offline appliances and low appliance storage, how to tell a one-off failure from a protection gap, and how to rank the findings into a technician work queue.' },
@@ -3725,9 +3725,9 @@ export const plugins: Plugin[] = [
     category: 'productivity',
     maturity: 'beta',
     features: [
-      'Csat Qbr Summary',
+      'CSAT QBR Summary',
       'Detractor Follow Up',
-      'Technician Csat'
+      'Technician CSAT'
     ],
     skills: [
       { name: 'csat-qbr-summary', description: 'Building a per-client customer-satisfaction section for a QBR or account review from SmileBack: resolving the client, pulling a quarter of CSAT reviews and NPS responses, computing satisfaction, response rate and NPS with period-over-period change, reading project survey results, picking representative comments, and the sample-size and data-protection caveats that keep the numbers honest.' },
@@ -3757,7 +3757,7 @@ export const plugins: Plugin[] = [
     maturity: 'beta',
     features: [
       'Alignment Reviews',
-      'Qbr Prep',
+      'QBR Prep',
       'Roadmap'
     ],
     skills: [
@@ -3781,7 +3781,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'alga-psa',
-    name: 'Alga Psa',
+    name: 'Alga PSA',
     vendor: 'Alga-psa',
     description: 'Alga PSA - read-only ticket triage, client reviews, time sheet and invoice checks, and project status on your own Alga instance',
     category: 'psa',
