@@ -1877,7 +1877,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'saas-alerts',
-    name: 'SAAS Alerts',
+    name: 'SaaS Alerts',
     vendor: 'SaaS Alerts',
     description: 'SaaS Alerts - SaaS security monitoring and alerting for M365 / Google Workspace: alerts, events, anomaly detection, multi-tenant response',
     category: 'security',
@@ -2127,7 +2127,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'datto-saas-protection',
-    name: 'Datto SAAS Protection',
+    name: 'Datto SaaS Protection',
     vendor: 'Kaseya',
     description: 'Datto SaaS Protection (Backupify) - M365 / Google Workspace seat coverage, backup health, and seat licensing',
     category: 'bcdr',
@@ -3663,7 +3663,7 @@ export const plugins: Plugin[] = [
     features: [
       'Backup Health Triage',
       'Protection Coverage',
-      'Spanning SAAS Backup'
+      'Spanning SaaS Backup'
     ],
     skills: [
       { name: 'backup-health-triage', description: 'The cross-customer backup health sweep in Unitrends UniView: failed and warning backup jobs, failed replication, open BackupIQ alerts, offline appliances and low appliance storage, how to tell a one-off failure from a protection gap, and how to rank the findings into a technician work queue.' },
@@ -3723,9 +3723,9 @@ export const plugins: Plugin[] = [
     category: 'productivity',
     maturity: 'beta',
     features: [
-      'Csat QBR Summary',
+      'CSAT QBR Summary',
       'Detractor Follow Up',
-      'Technician Csat'
+      'Technician CSAT'
     ],
     skills: [
       { name: 'csat-qbr-summary', description: 'Building a per-client customer-satisfaction section for a QBR or account review from SmileBack: resolving the client, pulling a quarter of CSAT reviews and NPS responses, computing satisfaction, response rate and NPS with period-over-period change, reading project survey results, picking representative comments, and the sample-size and data-protection caveats that keep the numbers honest.' },

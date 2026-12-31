@@ -5,6 +5,7 @@
   "scripts": {
     "generate": "tsx scripts/generate-plugins.ts && tsx scripts/generate-og-image.ts",
     "prebuild": "tsx scripts/generate-plugins.ts && tsx scripts/generate-og-image.ts",
+    "test:humanize": "tsx scripts/humanize.test.ts",
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",

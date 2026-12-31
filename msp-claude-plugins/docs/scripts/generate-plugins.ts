@@ -7,6 +7,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { humanize } from './humanize.ts';
 
 // ── Paths ──────────────────────────────────────────────────────────────
 const DOCS_DIR = path.resolve(import.meta.dirname, '..');
@@ -95,41 +96,6 @@ function deriveVendor(sourcePath: string): string {
 
 function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-/**
- * Tokens that should stay fully uppercase when a skill slug is humanized
- * into a docs feature label (e.g. sla-escalation-playbooks → "SLA …").
- * Consecutive acronyms are joined with "/" so eol-eos / eol-kev become
- * "EOL/EOS" and "EOL/KEV" rather than spaced title case.
- */
-const ACRONYMS = new Set([
-  'sla', 'eol', 'eos', 'kev', 'msp', 'rmm', 'psa', 'm365', 'api',
-  'crm', 'ai', 'bcdr', 'saas', 'cpq', 'edr', 'mdr', 'siem', 'vpn',
-  'dns', 'ssl', 'tls', 'qbr', 'mfa', 'bec', 'cve', 'gdap',
-]);
-
-/** Convert a slug like "api-patterns" to "API Patterns". */
-function humanize(slug: string): string {
-  const parts = slug.split('-').filter(Boolean);
-  const words: string[] = [];
-  for (let i = 0; i < parts.length; i++) {
-    const raw = parts[i];
-    const lower = raw.toLowerCase();
-    const word = ACRONYMS.has(lower)
-      ? lower.toUpperCase()
-      : raw.charAt(0).toUpperCase() + raw.slice(1);
-    if (
-      words.length > 0 &&
-      ACRONYMS.has(parts[i - 1].toLowerCase()) &&
-      ACRONYMS.has(lower)
-    ) {
-      words[words.length - 1] = `${words[words.length - 1]}/${word}`;
-    } else {
-      words.push(word);
-    }
-  }
-  return words.join(' ');
 }
 
 // ── Display name derivation ────────────────────────────────────────────
