@@ -55,7 +55,7 @@ For GET requests, use `page` and `pageSize` query parameters:
 
 ```http
 GET /api/v1/environments?page=1&pageSize=100
-X-ROAR-API-KEY: {api_key}
+X-ROAR-API-KEY: <base64-encoded Access Key ID>:<Access Key Secret>
 ```
 
 ### POST Request Pagination

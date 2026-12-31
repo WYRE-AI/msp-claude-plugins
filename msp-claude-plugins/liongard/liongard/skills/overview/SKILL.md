@@ -3,9 +3,9 @@ name: "Liongard Overview"
 description: >
   Liongard platform fundamentals: the entity model (environments, agents,
   inspectors, launchpoints, systems, detections, metrics, timeline,
-  dataprints, asset inventory), X-ROAR-API-KEY authentication against
-  instance-scoped URLs, the split between the v1 and v2 APIs, and the
-  shared pagination, filtering, and rate-limit conventions.
+  dataprints, asset inventory), MCP authentication through the Liongard
+  gateway, the split between the v1 and v2 APIs, and the shared pagination,
+  filtering, and rate-limit conventions.
 when_to_use: >-
   When orienting in the Liongard/ROAR API for the first time, resolving Liongard
   terminology, setting up credentials, or deciding which API version and shared
@@ -115,11 +115,27 @@ Asset Inventory (v2) provides identity and device profile management across all 
 
 ## Authentication
 
-Liongard uses API key authentication via the `X-ROAR-API-KEY` header:
+Liongard uses API key authentication. The Access Key ID and Access Key Secret
+are generated from **Profile > Account Settings > Access Tokens > Generate New
+Token**, then copied to the Liongard portal. The secret is shown only once.
+
+### Conduit
+
+Use the Liongard MCP connector through Conduit. Conduit stores the Access Key
+ID and Access Key Secret and injects them into MCP calls, so the technician
+does not configure `LIONGARD_INSTANCE` or `LIONGARD_API_KEY`.
+
+### Self-Hosted Gateway
+
+Register the self-hosted gateway as an MCP server in the client, for example
+`claude mcp add --transport http liongard https://your-gateway-domain/v1/liongard/mcp`.
+The gateway holds the Liongard credentials, not the technician's MCP client.
+
+### Direct API Authentication
 
 ```http
 GET /api/v1/environments
-X-ROAR-API-KEY: YOUR_API_KEY
+X-ROAR-API-KEY: BASE64("<Access Key ID>:<Access Key Secret>")
 Content-Type: application/json
 ```
 
@@ -127,7 +143,7 @@ Content-Type: application/json
 
 | Header | Value | Description |
 |--------|-------|-------------|
-| `X-ROAR-API-KEY` | `{api_key}` | API key from Liongard portal |
+| `X-ROAR-API-KEY` | `<base64-encoded Access Key ID>:<Access Key Secret>` | Generated Access Key from Liongard |
 | `Content-Type` | `application/json` | For POST/PUT requests |
 
 ### Instance-Based URLs
@@ -147,22 +163,23 @@ https://acmemsp.app.liongard.com/api/v1/environments
 ### Obtaining API Credentials
 
 1. Log into your Liongard instance
-2. Navigate to **Settings > Access Keys**
-3. Click **Create Access Key**
-4. Copy the API key (store securely)
-5. Note your instance name from the URL
+2. Open the profile menu and go to **Account Settings > Access Tokens**
+3. Click **Generate New Token**
+4. Copy the Access Key ID and Access Key Secret; the secret is shown only once
+5. Store the secret in Conduit's connection or the self-hosted gateway
+6. Note the instance name from the URL
 
-### Environment Variable Setup
+### Local MCP Configuration
 
-```bash
-export LIONGARD_INSTANCE="yourcompany"
-export LIONGARD_API_KEY="your-api-key-here"
-```
+Conduit and self-hosted gateway MCP servers provide authenticated Liongard
+tool calls. Do not set `LIONGARD_INSTANCE` or `LIONGARD_API_KEY` for these
+deployments.
 
 ### Security Best Practices
 
-1. **Never commit API keys** - Use environment variables or secret managers
-2. **Rotate keys periodically** - Generate new keys on a regular schedule
+1. **Never commit API keys** - Use Conduit, a self-hosted gateway, or a
+   secrets manager
+2. **Rotate keys periodically** - Generate new tokens on a regular schedule
 3. **Monitor usage** - Watch for unauthorized access patterns
 
 ## API Patterns
@@ -178,6 +195,22 @@ conventions worth knowing up front:
 - **Rate limits are undocumented; 300 requests/minute is the safe working ceiling.** Honor `Retry-After` on 429 and add jitter to backoff.
 
 See [references/examples.md](references/examples.md) for reusable pagination, retry-with-backoff, and error-handling client implementations, and [references/errors.md](references/errors.md) for the HTTP status code table.
+
+## MCP Tools
+
+When calls are made through Conduit or a self-hosted gateway, use the
+Liongard MCP tools rather than direct REST calls:
+
+- `liongard_environments_count` — environment count
+- `liongard_environments_list` — paginated environment listing
+- `liongard_environments_get` — environment by ID
+- `liongard_agents_list` — paginated agent listing
+- `liongard_inspections_launchpoints` — paginated launchpoint listing
+- `liongard_systems_list` — paginated system listing
+- `liongard_detections_list` — paginated detection queries
+
+List tools use `page` and `pageSize`. Detection queries use `startDate`,
+`endDate`, and filters; loop while the response reports `HasMoreRows`.
 
 ## Common MSP Workflows
 

@@ -10,63 +10,38 @@ Generate a comprehensive summary of a specific Liongard environment, including r
 
 ## Prerequisites
 
-- Valid Liongard API key configured
-- Liongard instance name configured
+- A configured Conduit Liongard connection, or a registered self-hosted gateway
+- Credentials are stored by Conduit or the gateway, not in local environment variables
 - User must have read permissions
+- `liongard_detections_list` requires the Conduit `admin` tier; a read-tier
+  operator should receive a partial summary when detections are denied
 - Environment must exist in Liongard
 
 ## Steps
 
 1. **Look up environment by ID or name**
-   - If numeric, fetch directly by ID
-   ```bash
-   curl -s "https://${LIONGARD_INSTANCE}.app.liongard.com/api/v1/environments/{id}" \
-     -H "X-ROAR-API-KEY: ${LIONGARD_API_KEY}" \
-     -H "Content-Type: application/json"
-   ```
-   - If text, search environments by name
-   ```bash
-   curl -s "https://${LIONGARD_INSTANCE}.app.liongard.com/api/v1/environments?page=1&pageSize=100" \
-     -H "X-ROAR-API-KEY: ${LIONGARD_API_KEY}" \
-     -H "Content-Type: application/json"
-   ```
-   - Filter results for matching name
+   - If numeric, call `liongard_environments_get` with the environment ID
+   - If text, call `liongard_environments_list` with `page` and `pageSize`,
+     then filter the returned environments by name
    - Suggest similar names if no exact match found
 
 2. **Get agents for the environment**
-   ```bash
-   curl -s "https://${LIONGARD_INSTANCE}.app.liongard.com/api/v1/agents?environmentId={id}" \
-     -H "X-ROAR-API-KEY: ${LIONGARD_API_KEY}" \
-     -H "Content-Type: application/json"
-   ```
+   - Call `liongard_agents_list` with `page` and `pageSize`
+   - Filter the returned agents by the environment ID
 
 3. **Get launchpoints for the environment**
-   ```bash
-   curl -s "https://${LIONGARD_INSTANCE}.app.liongard.com/api/v1/launchpoints?environmentId={id}&page=1&pageSize=500" \
-     -H "X-ROAR-API-KEY: ${LIONGARD_API_KEY}" \
-     -H "Content-Type: application/json"
-   ```
+   - Call `liongard_inspections_launchpoints` with `page` and `pageSize`
+   - Filter the returned launchpoints by the environment ID
 
 4. **Get systems for the environment**
-   ```bash
-   curl -s "https://${LIONGARD_INSTANCE}.app.liongard.com/api/v1/systems?environmentId={id}&page=1&pageSize=500" \
-     -H "X-ROAR-API-KEY: ${LIONGARD_API_KEY}" \
-     -H "Content-Type: application/json"
-   ```
+   - Call `liongard_systems_list` with `page` and `pageSize`
+   - Filter the returned systems by the environment ID
 
 5. **Get recent detections for the environment**
-   ```bash
-   curl -s -X POST "https://${LIONGARD_INSTANCE}.app.liongard.com/api/v1/detections" \
-     -H "X-ROAR-API-KEY: ${LIONGARD_API_KEY}" \
-     -H "Content-Type: application/json" \
-     -d '{
-       "Pagination": {"Page": 1, "PageSize": 20},
-       "conditions": [
-         {"path": "EnvironmentID", "op": "eq", "value": <env_id>}
-       ],
-       "orderBy": [{"path": "DetectedOn", "direction": "desc"}]
-     }'
-   ```
+   - Call `liongard_detections_list` with `startDate`, `endDate`, and an
+     environment filter
+   - Use `page` and `pageSize`; loop while the response reports `HasMoreRows`
+   - Summarize detections by severity
 
 6. **Format comprehensive summary with tables**
    - Environment details
@@ -207,12 +182,17 @@ Use /liongard-health-check to verify connectivity.
 ```
 Authentication failed
 
-Please verify your Liongard credentials:
-- LIONGARD_INSTANCE: Your instance subdomain
-- LIONGARD_API_KEY: Your API key
+Please verify the Conduit connection or self-hosted gateway credential.
 
-Obtain credentials from Liongard Settings > Access Keys.
+If the connection is valid, regenerate the Liongard token from
+**Profile > Account Settings > Access Tokens** and update the connection or gateway.
 ```
+
+### Admin Access Required
+
+If `liongard_detections_list` is denied, return a partial environment summary
+with the available agent, launchpoint, and system data. Mark the detection
+section as unavailable and do not present the partial result as complete.
 
 ### Rate Limited
 
@@ -254,34 +234,26 @@ This environment appears to be newly created. Next steps:
 
 ## API Reference
 
-### GET /api/v1/environments/{id}
+### `liongard_environments_get`
 
 Returns a single environment by ID.
 
-### GET /api/v1/agents
+### `liongard_agents_list`
 
-Query parameters:
-- `environmentId={id}` - Filter by environment
+`Returns agents with pagination.`
 
-### GET /api/v1/launchpoints
+### `liongard_inspections_launchpoints`
 
-Query parameters:
-- `environmentId={id}` - Filter by environment
-- `page={n}` - Page number
-- `pageSize={n}` - Results per page
+`Returns launchpoints with pagination.`
 
-### GET /api/v1/systems
+### `liongard_systems_list`
 
-Query parameters:
-- `environmentId={id}` - Filter by environment
-- `page={n}` - Page number
-- `pageSize={n}` - Results per page
+`Returns systems with pagination.`
 
-### POST /api/v1/detections
+### `liongard_detections_list`
 
-Body parameters:
-- `Pagination` - Page and PageSize
-- `conditions` - Filter conditions array
+Returns detections with `startDate`, `endDate`, and filters. Detections are
+classified `admin`.
 
 ## Related Commands
 

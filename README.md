@@ -204,7 +204,7 @@ Each plugin uses environment variables for authentication. See the plugin's READ
 - [Atera](msp-claude-plugins/atera/atera/README.md) — X-API-KEY header
 - [SuperOps.ai](msp-claude-plugins/superops/superops-ai/README.md) — Bearer token
 - [HaloPSA](msp-claude-plugins/halopsa/halopsa/README.md) — OAuth 2.0 client credentials
-- [Liongard](msp-claude-plugins/liongard/liongard/README.md) — Access Key ID + Secret (X-ROAR-API-KEY)
+- [Liongard](msp-claude-plugins/liongard/liongard/README.md) — Access Key ID + Secret (gateway-managed MCP auth)
 - [ConnectWise Manage](msp-claude-plugins/connectwise/manage/README.md) — Public/private key + client ID
 - [ConnectWise Automate](msp-claude-plugins/connectwise/automate/README.md) — Integrator credentials
 - [NinjaOne](msp-claude-plugins/ninjaone/ninjaone-rmm/README.md) — OAuth 2.0 client credentials
