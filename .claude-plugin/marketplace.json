@@ -974,7 +974,7 @@
       "name": "secops-pack",
       "source": "./msp-claude-plugins/secops-pack",
       "description": "Security Operations \u2014 cross-vendor alert triage, containment playbooks, management-plane compromise investigation, ScreenConnect panel-abuse / rogue remote-access client response, cross-client exposure sweeps for exploited CVEs, and incident timelines across your EDR/MDR/SIEM and RMM stack.",
-      "category": "workflow-pack",
+      "category": "security",
       "tags": [
         "workflow-pack",
         "security",
@@ -1074,7 +1074,7 @@
       "name": "awareness-pack",
       "source": "./msp-claude-plugins/awareness-pack",
       "description": "Security Awareness & Training \u2014 cross-vendor training completion tracking, phishing simulation results, and per-user risk scoring across whatever security-awareness training tools you have connected.",
-      "category": "workflow-pack",
+      "category": "security",
       "tags": [
         "workflow-pack",
         "security-awareness",
