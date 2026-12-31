@@ -1,13 +1,12 @@
 ---
-contract_version: 2
+contract_version: 3
 illustrative_numbers: false
 ---
 
 # Generation contract
 
 Machine-readable input and output shapes for `ai-prospect-brief`. Consumers pin
-this file by digest with `SKILL.md`, `claims-policy.md`, `voice.md`, and
-`prospect-fit.md`.
+this file by digest with `SKILL.md`, `claims-policy.md`, and `prospect-fit.md`.
 
 Field paths match Conduit `ClientRollup` leaf keys from
 `src/prospect-pack/boundary/rollup-schema.ts` (conduit#2900). Changing a field
@@ -115,7 +114,7 @@ mailbox.
 
 | Field | Type | Limit |
 |---|---|---|
-| `reason` | string | One sentence, max 160 characters. Prefer a Marketing-approved template from `prospect-fit.md`, optionally polished under `claims-policy.md` and `voice.md`. |
+| `reason` | string | One sentence, max 160 characters. Prefer a Marketing-approved template from `prospect-fit.md`, optionally polished under `claims-policy.md`. |
 
 ## Output: DeckContent
 
@@ -127,7 +126,7 @@ Six to eight slides.
 | `slides[].title` | string | Headline case. Max 70 characters |
 | `slides[].bullets` | string[] | One to four bullets. Each bullet max 120 characters. Sentence case |
 | `slides[].stat` | object or null | Optional. `{ label: string(max 40), value: string(max 24), rollup_field: string }` where `rollup_field` is a namespaced ClientRollup leaf path marked Allowed for client copy, and `value` is that field's enum member |
-| `slides[].speaker_note` | string or null | Optional. Max 280 characters. Speaker notes ship in exported decks, so `claims-policy.md` and `voice.md` apply in full |
+| `slides[].speaker_note` | string or null | Optional. Max 280 characters. Speaker notes ship in exported decks, so `claims-policy.md` applies in full |
 
 ## Output: PlanContent
 

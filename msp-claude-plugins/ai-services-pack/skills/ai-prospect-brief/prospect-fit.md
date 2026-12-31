@@ -135,7 +135,7 @@ scoring:
     Choose one Marketing-approved template from the top signals, fill {band}
     from the rollup enum member, keep {{client}} as a placeholder until
     substitution outside the model, then optionally polish under
-    claims-policy.md and voice.md.
+    claims-policy.md.
 weight_sum_check: 1.00
 ```
 
