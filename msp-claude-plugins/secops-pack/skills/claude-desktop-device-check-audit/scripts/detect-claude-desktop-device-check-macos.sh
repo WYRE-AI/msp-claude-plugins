@@ -310,9 +310,10 @@ inspect_app() {
     done <<EOF
 $find_out
 EOF
-    # Do not mark partial for deep native-module directories. Standard Claude
-    # Desktop trees have app.asar.unpacked/node_modules/@ant/... below
-    # BIN_MAXDEPTH; those directories alone must not force st=partial.
+    # Deep native-module trees under node_modules must not force st=partial.
+    # Any other directory below BIN_MAXDEPTH was not searched for umber-finch.bin.
+    deep_dir=$(find -P "$app/Contents/Resources" -mindepth $((BIN_MAXDEPTH + 1)) -type d -not -path '*/node_modules/*' -not -path '*/node_modules' 2>/dev/null | head -n 1)
+    [ -z "$deep_dir" ] || partial
   fi
   asar="$app/Contents/Resources/app.asar"
   if regular_file "$asar"; then

@@ -358,43 +358,41 @@ elif command -v rpm >/dev/null 2>&1; then
   # Exact Desktop package name only. Anthropic docs do not publish an RPM name;
   # do not match claude* (that would count Claude Code).
   pkg=claude-desktop
+  # rpm -q exits 0 when installed, 1 when absent. Any other code (including
+  # timeout 124) means the query did not finish; mark partial, never inst=0.
   if command -v timeout >/dev/null 2>&1; then
-    if timeout 5 rpm -q "$pkg" >/dev/null 2>&1; then
-      INSTALL_COUNT=$((INSTALL_COUNT + 1))
+    timeout 5 rpm -q "$pkg" >/dev/null 2>&1
+    rpm_rc=$?
+  else
+    rpm -q "$pkg" >/dev/null 2>&1
+    rpm_rc=$?
+  fi
+  if [ "$rpm_rc" -ne 0 ] && [ "$rpm_rc" -ne 1 ]; then
+    partial
+  elif [ "$rpm_rc" -eq 0 ]; then
+    INSTALL_COUNT=$((INSTALL_COUNT + 1))
+    if command -v timeout >/dev/null 2>&1; then
       ver=$(timeout 5 rpm -q --qf '%{VERSION}' "$pkg" 2>/dev/null) || partial
       file_list=$(timeout 5 rpm -ql "$pkg" 2>/dev/null) || partial
-      dotted=$(extract_dotted "$ver")
-      if [ -n "$dotted" ]; then
-        add_version "$dotted"
-      elif [ -n "$ver" ]; then
-        add_version "$ver"
-      else
-        partial
-      fi
-      while IFS= read -r f; do
-        consider_owned_file "$f"
-      done <<EOF
-$(printf '%s\n' "$file_list" | grep -E 'umber-finch\.bin$|app\.asar$' || true)
-EOF
-    fi
-  else
-    if rpm -q "$pkg" >/dev/null 2>&1; then
+    else
+      # No timeout(1): still enumerate, but coverage is incomplete.
       partial
-      INSTALL_COUNT=$((INSTALL_COUNT + 1))
       ver=$(rpm -q --qf '%{VERSION}' "$pkg" 2>/dev/null) || true
       file_list=$(rpm -ql "$pkg" 2>/dev/null) || true
-      dotted=$(extract_dotted "$ver")
-      if [ -n "$dotted" ]; then
-        add_version "$dotted"
-      elif [ -n "$ver" ]; then
-        add_version "$ver"
-      fi
-      while IFS= read -r f; do
-        consider_owned_file "$f"
-      done <<EOF
+    fi
+    dotted=$(extract_dotted "$ver")
+    if [ -n "$dotted" ]; then
+      add_version "$dotted"
+    elif [ -n "$ver" ]; then
+      add_version "$ver"
+    else
+      partial
+    fi
+    while IFS= read -r f; do
+      consider_owned_file "$f"
+    done <<EOF
 $(printf '%s\n' "$file_list" | grep -E 'umber-finch\.bin$|app\.asar$' || true)
 EOF
-    fi
   fi
 else
   partial

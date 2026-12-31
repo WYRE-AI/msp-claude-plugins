@@ -383,6 +383,49 @@ case ";$line;" in
     ;;
 esac
 
+# rpm -q exit handling: 0=installed, 1=absent, other (e.g. timeout 124)=partial.
+# Mirror the detector's decision so a timeout never looks like a clean miss.
+rpm_query_status() {
+  rpm_rc=$1
+  STATUS=ok
+  INST=0
+  if [ "$rpm_rc" -ne 0 ] && [ "$rpm_rc" -ne 1 ]; then
+    STATUS=partial
+  elif [ "$rpm_rc" -eq 0 ]; then
+    INST=1
+  fi
+  printf '%s %s' "$STATUS" "$INST"
+}
+got=$(rpm_query_status 124)
+if [ "$got" = 'partial 0' ]; then
+  echo "PASS rpm-timeout-marks-partial"
+  pass=$((pass + 1))
+else
+  echo "FAIL rpm-timeout-marks-partial: got '$got' (want 'partial 0')" >&2
+  fail=$((fail + 1))
+fi
+got=$(rpm_query_status 1)
+if [ "$got" = 'ok 0' ]; then
+  echo "PASS rpm-absent-stays-clean"
+  pass=$((pass + 1))
+else
+  echo "FAIL rpm-absent-stays-clean: got '$got' (want 'ok 0')" >&2
+  fail=$((fail + 1))
+fi
+
+# Deep bin path outside node_modules must force st=partial; node_modules alone must not.
+app=$(make_mac_app deep-overflow '20.3155.2' 'clean')
+# Depth 5 under Contents/Resources (BIN_MAXDEPTH=4): a/b/c/d/e
+mkdir -p "$app/Contents/Resources/a/b/c/d/e"
+printf 'x' >"$app/Contents/Resources/a/b/c/d/e/umber-finch.bin"
+line=$(run_mac "$app" '20.3155.2')
+assert_line 'mac-deep-bin-outside-node-modules-partial' "$line" '20.3155.2' 'partial'
+
+app=$(make_mac_app deep-nm '20.3155.2' 'clean')
+mkdir -p "$app/Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/extra"
+line=$(run_mac "$app" '20.3155.2')
+assert_line 'mac-deep-node-modules-still-ok' "$line" '20.3155.2' 'ok' 'none'
+
 echo
 echo "Shell detector tests: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

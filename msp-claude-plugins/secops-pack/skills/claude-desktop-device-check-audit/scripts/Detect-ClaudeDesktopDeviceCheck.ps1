@@ -280,9 +280,13 @@ function Get-VersionFromRoot {
             }
             if ($dir.Name -match '^app-(\d+(?:\.\d+){1,3})$') { $candidates.Add($Matches[1]) }
         }
-        $exe = Join-Path $Root 'Claude.exe'
-        if (Test-RegularFile $exe) {
-            $fv = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe).ProductVersion
+        foreach ($exeRel in @('Claude.exe', 'app\Claude.exe')) {
+            $exe = Join-Path $Root $exeRel
+            if (-not (Test-RegularFile $exe)) { continue }
+            $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
+            $pv = $info.ProductVersion
+            if ($pv) { $candidates.Add(($pv -split '[+\s]')[0]) }
+            $fv = $info.FileVersion
             if ($fv) { $candidates.Add(($fv -split '[+\s]')[0]) }
         }
         # Squirrel update packages live under packages\; scanning the whole
@@ -471,6 +475,19 @@ function Test-WindowsAppsInstallLocation {
     return $parent.Equals($appsRoot, [StringComparison]::OrdinalIgnoreCase)
 }
 
+function Add-MsixPackageVersionFallback {
+    param($Package)
+    $pkgVer = [string]$Package.Version
+    if ($pkgVer -match '^(\d+\.\d+\.\d+)') { $pkgVer = $Matches[1] }
+    $v = ConvertTo-VersionObject $pkgVer
+    if ($null -ne $v) {
+        $script:Versions.Add($v.Text)
+        $script:VersionedInstalls++
+        return $true
+    }
+    return $false
+}
+
 function Add-MsixInstallLocation {
     param(
         $Package
@@ -484,12 +501,29 @@ function Add-MsixInstallLocation {
     }
     $loc = [string]$Package.InstallLocation
     if ($loc -and (Test-WindowsAppsInstallLocation $loc)) {
+        $beforeCount = $script:InstallCount
+        $beforeVersioned = $script:VersionedInstalls
+        $beforeMissing = $script:MissingInstallVersion
         Add-ExpectedRoot $loc.TrimEnd('\')
         Inspect-InstallRoot $loc.TrimEnd('\')
+        # Prefer app\Claude.exe via Get-VersionFromRoot; fall back to package Version.
+        if ($script:InstallCount -gt $beforeCount -and $script:VersionedInstalls -eq $beforeVersioned) {
+            if (Add-MsixPackageVersionFallback $Package) {
+                if (-not $beforeMissing) { $script:MissingInstallVersion = $false }
+            }
+        }
         return
     }
     if ($loc -and (Test-InsideExpectedRoot $loc)) {
+        $beforeCount = $script:InstallCount
+        $beforeVersioned = $script:VersionedInstalls
+        $beforeMissing = $script:MissingInstallVersion
         Inspect-InstallRoot $loc
+        if ($script:InstallCount -gt $beforeCount -and $script:VersionedInstalls -eq $beforeVersioned) {
+            if (Add-MsixPackageVersionFallback $Package) {
+                if (-not $beforeMissing) { $script:MissingInstallVersion = $false }
+            }
+        }
         return
     }
     Write-PartialStatus
