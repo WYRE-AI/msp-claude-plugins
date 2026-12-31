@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`@wyre-ai/mcp-clef-guardrails` replaces `@wyre-ai/mcp-jev-guardrails`.** Migrates the shared MCP tool-call guardrails library from TypeSafe/Jev (`@typesafe-ai/sdk`) to Cloudflare Workers AI Clef (`@cf/cloudflare/clef`). Package path is now `packages/mcp-clef-guardrails`. Question map and `decide()` thresholds are unchanged; the client calls the Workers AI REST System One endpoint with `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` (or `CLOUDFLARE_AUTH_TOKEN`). No TypeSafe/Jev dependency remains.
+
 ### Added
 
 - **Marketplace 1.60.0, `assets-pack` 0.2.4: Patch, EOL and KEV Risk Ranking ([WYREAI-1627](https://linear.app/wyre-ai/issue/WYREAI-1627/conduit-skill-backlog-patch-eol-and-kev-risk-ranking)).** Adds a read-only skill that ranks each client's machines, then the clients, by missing patches (Datto RMM, SuperOps, Kaseya VSA patch tools), OS past end of support (via EOL/EOS Flagging), and exposure to CISA KEV, using SentinelOne endpoint inventory (`search_inventory_items` with `filters`/`skip`/`fetch_fields`; never admin-tier `list_inventory_items`) and CVE data (`search_vulnerabilities` with cursor pagination). Safe to schedule, and ends in draft tickets the operator creates. No Conduit connector serves the KEV catalog, so KEV matching uses an operator-supplied catalog and reads "not assessed" without one. EOL/EOS Flagging gains a reciprocal anti-trigger. The skill defines open CVE statuses, maps SentinelOne sites to RMM clients, and adds a No findings tier. The `assets-pack` README and plugin description now list the new capability and its optional SentinelOne and KEV catalog inputs.

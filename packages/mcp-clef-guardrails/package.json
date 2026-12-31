@@ -1,7 +1,7 @@
 {
-  "name": "@wyre-ai/mcp-jev-guardrails",
-  "version": "0.1.0",
-  "description": "Fleet-wide TypeSafe/Jev question map and decide() composition for MCP tool-call guardrails.",
+  "name": "@wyre-ai/mcp-clef-guardrails",
+  "version": "0.2.0",
+  "description": "Fleet-wide Cloudflare Workers AI Clef question map and decide() composition for MCP tool-call guardrails.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -24,12 +24,13 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/WYRE-AI/msp-claude-plugins.git",
-    "directory": "packages/mcp-jev-guardrails"
+    "directory": "packages/mcp-clef-guardrails"
   },
   "keywords": [
     "mcp",
-    "typesafe",
-    "jev",
+    "cloudflare",
+    "workers-ai",
+    "clef",
     "guardrails",
     "conduit"
   ],
@@ -38,10 +39,7 @@
   "bugs": {
     "url": "https://github.com/WYRE-AI/msp-claude-plugins/issues"
   },
-  "homepage": "https://github.com/WYRE-AI/msp-claude-plugins/tree/main/packages/mcp-jev-guardrails",
-  "dependencies": {
-    "@typesafe-ai/sdk": "^0.6.0"
-  },
+  "homepage": "https://github.com/WYRE-AI/msp-claude-plugins/tree/main/packages/mcp-clef-guardrails",
   "devDependencies": {
     "@types/node": "^20.11.0",
     "typescript": "^5.3.3",

@@ -1,6 +1,6 @@
 /**
  * Shared MCP tool-call guardrail state.
- * Conduit and *-mcp servers should send this shape to TypeSafe/Jev.
+ * Conduit and *-mcp servers should send this shape to Cloudflare Workers AI Clef.
  */
 export type GuardState = {
   tool_call: { name: string; arguments?: unknown; server?: string };
@@ -45,7 +45,7 @@ export type ChoiceLike<T extends string> = {
 };
 
 /**
- * Answers `decide()` reads. Accepts raw TypeSafe SDK responses or unwrapped numbers.
+ * Answers `decide()` reads. Accepts raw Clef System One responses or unwrapped numbers.
  * `next_action` is recorded on the result and never consulted for routing.
  */
 export type ToolCallAnswers = {
