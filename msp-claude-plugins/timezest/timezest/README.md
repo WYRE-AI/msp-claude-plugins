@@ -53,8 +53,12 @@ Connect TimeZest once in the Conduit web UI (**Connections → TimeZest**). Cond
 
 Provided by the TimeZest MCP server through the WYRE MCP Gateway:
 
-### Navigation
-- `timezest_navigate`, `timezest_back`, `timezest_status`
+Conduit exposes TimeZest's functional tools directly; there is no navigation
+entrypoint, so there is no callable tool for it. Conduit has no callable
+`timezest_navigate` or `timezest_back`; it refuses them for every caller and they
+are not callable. Use `conduit__my_access` to see which tools you can call.
+
+- `timezest_status`
 
 ### Agents
 - `timezest_agents_list`, `timezest_agents_get`
