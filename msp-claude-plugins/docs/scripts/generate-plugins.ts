@@ -7,6 +7,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { humanize } from './humanize.ts';
 
 // ── Paths ──────────────────────────────────────────────────────────────
 const DOCS_DIR = path.resolve(import.meta.dirname, '..');
@@ -95,14 +96,6 @@ function deriveVendor(sourcePath: string): string {
 
 function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-/** Convert a slug like "api-patterns" to "Api Patterns" */
-function humanize(slug: string): string {
-  return slug
-    .split('-')
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
 }
 
 // ── Display name derivation ────────────────────────────────────────────
@@ -298,7 +291,7 @@ function deriveFeatures(skills: SkillEntry[]): string[] {
     .map(name => {
       // Common renames for better display
       const renameMap: Record<string, string> = {
-        'Crm': 'CRM Operations',
+        'CRM': 'CRM Operations',
         'Tickets': 'Ticket Management',
         'Devices': 'Device Management',
         'Alerts': 'Alert Handling',
@@ -347,7 +340,7 @@ function deriveFeatures(skills: SkillEntry[]): string[] {
         'Licensing': 'License Auditing',
         'Security': 'Security Posture',
         'Oncall': 'On-Call Scheduling',
-        'Purple Ai': 'Purple AI Threat Hunting',
+        'Purple AI': 'Purple AI Threat Hunting',
         'Vulnerabilities': 'Vulnerability Management',
         'Misconfigurations': 'Cloud Security Posture',
         'Inventory': 'Asset Inventory',
