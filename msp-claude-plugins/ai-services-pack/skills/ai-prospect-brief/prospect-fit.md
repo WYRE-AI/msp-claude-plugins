@@ -45,8 +45,10 @@ signals:
     weight: 0.30
     why: A higher share of repeatable request types is a clearer fit for a careful AI pilot.
     reason_templates:
-      - "A large share of {{client}} requests sit in repeatable categories ({band}), so a focused pilot could aim at that mix."
-      - "{{client}} shows a {band} repeatable-request share, which is a practical place to start an AI assist pilot."
+      - text: "A large share of {{client}} requests sit in repeatable categories ({band}), so a focused pilot could aim at that mix."
+        permit_bands: ["50-74", "75-100"]
+      - text: "{{client}} shows a {band} repeatable-request share, which is a practical place to start an AI assist pilot."
+        permit_bands: ["25-49", "50-74", "75-100"]
     coach_stage: B
     readiness_checks: ["1.3", "2.1"]
   - id: volume_per_seat_vs_msp_median
@@ -77,10 +79,13 @@ signals:
     rollup_field: volume.trend_pct_band
     direction: higher_is_better
     weight: 0.10
-    why: Rising ticket volume can justify a pilot that aims to absorb repeatable work before headcount grows.
+    why: Rising ticket volume can justify a pilot that aims to assist with repeatable work while volume grows.
     reason_templates:
-      - "{{client}}'s request trend is {band}, so a pilot could aim to ease growth in the repeatable share of that load."
-      - "With a {band} trend, {{client}} is a timely place to test AI assist on work that is already climbing."
+      - text: "{{client}}'s request trend is {band}, so a pilot could aim to ease growth in the repeatable share of that load."
+        permit_bands: ["up_10_to_25", "up_more_than_25"]
+      - text: "With a {band} trend, {{client}} is a timely place to test AI assist on work that is already climbing."
+        permit_bands: ["up_10_to_25", "up_more_than_25"]
+    reason_templates_omit_bands: ["unknown", "flat", "down_more_than_10"]
     coach_stage: B
     readiness_checks: ["2.1", "4.1"]
   - id: after_hours_load
@@ -107,8 +112,10 @@ signals:
       commercial.has_recurring_agreement false as a hard miss for this signal.
       Score commercial.agreement_age_band unknown as neutral, not a miss.
     reason_templates:
-      - "{{client}} is on a recurring agreement in the {band} tenure band, so a ninety-day AI assist pilot can sit inside an existing relationship."
-      - "With agreement tenure at {band}, {{client}} is a steady place to aim a pilot at outcomes you already review together."
+      - text: "{{client}} is on a recurring agreement in the {band} tenure band, so a ninety-day AI assist pilot can sit inside an existing relationship."
+        permit_bands: ["under_1y", "1_to_3y", "3_to_5y", "over_5y"]
+      - text: "With agreement tenure at {band}, {{client}} is a steady place for a ninety-day AI assist pilot with a scheduled review."
+        permit_bands: ["1_to_3y", "3_to_5y", "over_5y"]
     reason_templates_omit_bands: ["unknown"]
     operator_notes: >
       When commercial.agreement_age_band is unknown, omit the reason line for
@@ -123,8 +130,11 @@ signals:
     weight: 0.05
     why: Lower reopen rates usually mean cleaner handoffs, which makes pilot measurement fairer.
     reason_templates:
-      - "{{client}}'s reopen rate band is {band}, a steadier base for measuring whether a pilot helps first-touch resolution."
-      - "With reopens at {band}, {{client}} offers a clearer before-and-after read on a careful AI assist pilot."
+      - text: "{{client}}'s reopen rate band is {band}, a steadier base for measuring whether a pilot helps first-touch resolution."
+        permit_bands: ["0-24", "25-49"]
+      - text: "With reopens at {band}, {{client}} offers a clearer before-and-after read on a careful AI assist pilot."
+        permit_bands: ["0-24", "25-49"]
+    reason_templates_omit_bands: ["50-74", "75-100"]
     coach_stage: B
     readiness_checks: ["4.1"]
 scoring:
@@ -132,10 +142,12 @@ scoring:
   tie_break: stable_hash_of_run_id
   top_signals_stored: 3
   reason_line: >
-    Choose one Marketing-approved template from the top signals, fill {band}
-    from the rollup enum member, keep {{client}} as a placeholder until
-    substitution outside the model, then optionally polish under
-    claims-policy.md and voice.md.
+    Must choose one Marketing-approved template from the top signals whose
+    permit_bands include the input value (and that is not listed in
+    reason_templates_omit_bands), fill {band} from the rollup enum member,
+    keep {{client}} as a placeholder until substitution outside the model,
+    then optionally polish under claims-policy.md and voice.md. Skip any
+    template that would be misleading for the input value.
 weight_sum_check: 1.00
 ```
 
@@ -173,5 +185,8 @@ notes, or reason lines.
 
 Reason templates are client-facing once the MSP approves them. Fill `{band}`
 from the rollup enum only. Keep `{{client}}` until substitution outside the
-model. Angela should review these templates because they ship into prospect
-copy.
+model. Each interpretive template lists `permit_bands`; use it only when the
+input value is in that list. For `volume.trend_pct_band`, treat `unknown` like
+`commercial.agreement_age_band` unknown: omit the client-facing reason line
+and never render the raw enum member. Angela should review these templates
+because they ship into prospect copy.

@@ -1,7 +1,8 @@
 # AI Services Pack (`ai-services-pack`)
 
-A vendor-neutral pack that helps MSPs deliver AI as a service. It works with
-any MSP of any size, any PSA, any RMM, and any AI tools.
+A vendor-neutral pack that helps MSPs deliver AI as a service. It is written
+for common MSP tooling mixes (PSA, RMM, and AI tools) and does not claim
+compatibility with every product or every size of practice.
 
 It is one of the industry workflow packs described in the repo
 [ROADMAP.md](../../ROADMAP.md): job-shaped rather than tool-shaped. It calls no
@@ -18,8 +19,8 @@ generation spec for draft prospect materials.
 - **Skill** `ai-prospect-brief` (AI Prospect Brief). A headless generation
   spec that turns a sealed ClientRollup (bands and enums only) into draft
   DeckContent, PlanContent, SiteContent, and a one-line fit reason. Interactive
-  use is safe: if a person runs it, it asks only for a rolled-up profile and
-  never for ticket text or names. Every output is a draft the MSP reviews,
+  use is restricted: if a person runs it, it asks only for a rolled-up profile
+  and never for ticket text or names. Every output is a draft the MSP reviews,
   edits, approves, and owns.
 
 ### `aiaas-coach` modules
@@ -47,8 +48,8 @@ subfolders):
 | File | Role | Version key |
 |---|---|---|
 | `SKILL.md` | Entry point and interactive guardrails | (pack version) |
-| `generation-contract.md` | Inputs, outputs, types, length limits | `contract_version` (4) |
-| `claims-policy.md` | Allowed and forbidden claims (C1 to C16) | (cite rule ids) |
+| `generation-contract.md` | Inputs, outputs, types, length limits | `contract_version` (5) |
+| `claims-policy.md` | Allowed and forbidden claims (C1 to C22) | (cite rule ids) |
 | `voice.md` | Tone and copy hygiene | (Angela style override) |
 | `prospect-fit.md` | Ranking signals, weights, reason templates | `rubric_version` (2) |
 

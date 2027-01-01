@@ -1,5 +1,5 @@
 ---
-contract_version: 4
+contract_version: 5
 illustrative_numbers: false
 ---
 
@@ -62,12 +62,17 @@ example `25-49 tickets a month`, never a free-form count.
 | Field | Type | Allowed bands | Client copy |
 |---|---|---|---|
 | `volume.tickets_per_month_band` | enum | `0`, `1-4`, `5-9`, `10-24`, `25-49`, `50-99`, `100-149`, `150-199`, `200-299`, `300-499`, `500+` | Allowed |
-| `volume.trend_pct_band` | enum | `down_more_than_10`, `flat`, `up_10_to_25`, `up_more_than_25` | Allowed |
+| `volume.trend_pct_band` | enum | `down_more_than_10`, `flat`, `up_10_to_25`, `up_more_than_25`, `unknown` | Allowed. Score `unknown` as neutral and omit the client-facing reason line for that band. Do not present `flat` as measured when the prior period is unknown. |
 | `volume.after_hours_share_band` | enum | `0-24`, `25-49`, `50-74`, `75-100` | Allowed |
 | `volume.reopen_rate_band` | enum | `0-24`, `25-49`, `50-74`, `75-100` | Allowed |
 
 Producer note for `volume.tickets_per_month_band`: values are rounded to two
 significant figures before banding. Negative or non-finite values map to `0`.
+
+Producer note for `volume.trend_pct_band`: unknown, missing, or non-positive
+prior-period ticket counts map to `unknown`, not `flat`. Do not treat `flat` as
+measured when history is missing. Omit `unknown` from client-facing reason
+lines and never render the raw enum member.
 
 ### Mix (`mix`)
 
@@ -115,7 +120,7 @@ mailbox.
 
 | Field | Type | Limit |
 |---|---|---|
-| `reason` | string | One sentence, max 160 characters. Prefer a Marketing-approved template from `prospect-fit.md`, optionally polished under `claims-policy.md` and `voice.md`. |
+| `reason` | string | One sentence, max 160 characters. Must come from a Marketing-approved template from `prospect-fit.md` (or a polish that preserves its facts), optionally polished under `claims-policy.md` and `voice.md`. Use a template only when every statement in it is true for the input value. |
 
 ## Output: DeckContent
 
