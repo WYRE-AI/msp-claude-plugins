@@ -234,7 +234,7 @@ Query active servers/workstations for a company and split by whether `rmmDeviceI
 | 400 | Invalid configuration type | Query ConfigurationItemTypes first |
 | 400 | Duplicate reference number | Reference numbers must be unique |
 | 404 | Configuration item not found | Verify CI ID exists |
-| 409 | Cannot delete active CI | Retire or inactivate first |
+| 409 | Cannot delete active CI | Retire or deactivate first |
 
 ### Validation Errors
 

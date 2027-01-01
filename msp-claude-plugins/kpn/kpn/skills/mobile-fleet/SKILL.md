@@ -10,7 +10,7 @@ description: >
 when_to_use: >-
   When looking up a customer's KPN business-mobile lines: who has which number
   or SIM, what a line is using, which blocks are set, or which numbers can be
-  ported. Use when: kpn zakelijk mobiel, kpn mobile usage, kpn sim, iccid,
+  ported. Use when: kpn zakelijk mobile, kpn mobile usage, kpn sim, iccid,
   esim, lost phone, kpn bundle, number porting, mobile subscribers.
 ---
 
