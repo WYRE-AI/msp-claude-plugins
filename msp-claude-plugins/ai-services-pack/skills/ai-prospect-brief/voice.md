@@ -68,8 +68,8 @@ coordinating conjunctions lowercase unless they start the title.
 
 ## Brand voice boundaries
 
-- Client-facing copy may use `{{msp}}` and `{{client}}` only, until the MSP
-  substitutes approved strings.
+- Client-facing copy may use `{{msp}}`, `{{client}}`, and `{{msp_contact}}`
+  only, until the MSP substitutes approved strings.
 - Do not name the platform, marketplace, or engineering products in rendered
   output.
 - Follow `claims-policy.md` for guarantees, fear framing, and number trace.
