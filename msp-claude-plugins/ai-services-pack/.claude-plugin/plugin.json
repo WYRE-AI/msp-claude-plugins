@@ -1,8 +1,8 @@
 {
   "name": "ai-services-pack",
   "displayName": "AI Services Pack",
-  "description": "A vendor-neutral coach that teaches MSPs how to deliver AI as a service: customer conversations, shadow AI investigations, acceptable use policies, governing agents and models, spend limits, workshops, pricing, recurring AI reviews, and customer-built apps.",
-  "version": "0.1.0",
+  "description": "A vendor-neutral pack for MSPs delivering AI as a service: an interactive coach for customer conversations and packaging, plus a headless generation spec for draft prospect briefs the MSP reviews and owns.",
+  "version": "0.2.0",
   "author": {
     "name": "MSP Claude Plugins Community"
   },

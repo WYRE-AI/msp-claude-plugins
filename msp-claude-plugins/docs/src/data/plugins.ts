@@ -3133,13 +3133,15 @@ export const plugins: Plugin[] = [
     id: 'ai-services-pack',
     name: 'AI Services Pack',
     vendor: 'Ai-services-pack',
-    description: 'AI Services: a vendor-neutral coach that teaches MSPs how to deliver AI as a service, from the first customer conversation to pricing, governance, and recurring AI reviews.',
+    description: 'AI Services: a vendor-neutral pack for delivering AI as a service, including the interactive AIaaS coach and a headless AI prospect brief generation spec (draft deck, 90-day plan, site copy, and fit reason).',
     category: 'workflow-pack',
     maturity: 'alpha',
     features: [
+      'AI Prospect Brief',
       'Aiaas Coach'
     ],
     skills: [
+      { name: 'ai-prospect-brief', description: 'Use when generating a pre-sale AI prospect brief from a sealed ClientRollup: a draft deck, 90-day plan, microsite copy, and a one-line fit reason for the MSP to review, edit, approve, and own.' },
       { name: 'aiaas-coach', description: 'Use when an MSP owner, vCIO, service manager, or sales lead wants coaching on deploying AI as a service to their customer base.' }
     ],
     agents: [],
