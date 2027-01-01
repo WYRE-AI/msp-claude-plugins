@@ -151,7 +151,7 @@ kaseya/it-glue/
 
 **Key Content:**
 - Configuration types (Server, Workstation, Network Device, Printer, etc.)
-- Configuration statuses (Active, Inactive, Decomissioned)
+- Configuration statuses (Active, Inactive, Decommissioned)
 - Standard fields (name, hostname, primary_ip, mac_address, serial_number)
 - Configuration interfaces (network interfaces, IPs, MACs)
 - Asset tagging and categorization
