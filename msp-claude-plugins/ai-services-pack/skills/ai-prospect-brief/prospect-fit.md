@@ -146,8 +146,8 @@ scoring:
     permit_bands include the input value (and that is not listed in
     reason_templates_omit_bands), fill {band} from the rollup enum member,
     keep {{client}} as a placeholder until substitution outside the model,
-    then optionally polish under claims-policy.md. Skip any template that
-    would be misleading for the input value.
+    then optionally polish under claims-policy.md and voice.md. Skip any
+    template that would be misleading for the input value.
 weight_sum_check: 1.00
 ```
 
